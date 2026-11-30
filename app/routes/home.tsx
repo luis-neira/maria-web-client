@@ -1,5 +1,5 @@
 import { replace } from "react-router";
 
 export function clientLoader() {
-  return replace("/commandments");
+	return replace("/commandments");
 }
