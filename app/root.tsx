@@ -5,6 +5,7 @@ import {
   Outlet,
   Scripts,
   ScrollRestoration,
+  useNavigation,
 } from "react-router";
 
 import type { Route } from "./+types/root";
@@ -33,11 +34,22 @@ export function Layout({ children }: { children: React.ReactNode }) {
 }
 
 export default function App() {
-  return <Outlet />;
+  const { state } = useNavigation();
+
+  return (
+    <>
+      {state === "loading" && <LoadingCommandments />}
+      <Outlet />
+    </>
+  );
 }
 
 export function HydrateFallback() {
-  return <p role="status">Loading Commandments…</p>;
+  return <LoadingCommandments />;
+}
+
+function LoadingCommandments() {
+  return <p className="navigation-status" role="status">Loading Commandments…</p>;
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {

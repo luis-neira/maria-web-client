@@ -22,17 +22,37 @@ html {
   line-height: 1.1;
 }
 
-.commandments {
+.reading-page a {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.navigation-status {
+  position: sticky;
+  inset-block-start: 0;
+  background: light-dark(#faf7f0, #201c18);
+}
+
+.back-link {
+  margin-block-end: 1rem;
+}
+
+.examination-heading {
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.reading-list {
   list-style: decimal;
   padding-inline-start: 2rem;
 }
 
-.commandments li {
+.reading-list li {
   padding: 0.75rem 0 0.75rem 0.5rem;
   border-block-end: 1px solid light-dark(#ddd3c5, #50463d);
 }
 
-.commandments li::marker {
+.reading-list li::marker {
   color: light-dark(#78563a, #ddaf86);
   font-variant-numeric: tabular-nums;
 }

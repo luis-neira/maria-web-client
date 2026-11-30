@@ -1,34 +1,15 @@
-import { data, isRouteErrorResponse } from "react-router";
+import { data, href, isRouteErrorResponse, Link } from "react-router";
 
+import { commandmentsUrl, isCommandment } from "../commandments-api";
 import type { Route } from "./+types/commandments";
-
-type Commandment = {
-  number: number;
-  text: string;
-};
-
-function isCommandment(value: unknown): value is Commandment {
-  return (
-    typeof value === "object" &&
-    value !== null &&
-    "number" in value &&
-    typeof value.number === "number" &&
-    Number.isInteger(value.number) &&
-    "text" in value &&
-    typeof value.text === "string"
-  );
-}
 
 export function meta() {
   return [{ title: "Commandments | Maria" }];
 }
 
 export async function clientLoader({ request }: Route.ClientLoaderArgs) {
-  const baseUrl = import.meta.env.VITE_MARIA_API_BASE_URL || "http://localhost:3000";
-  const apiUrl = baseUrl.replace(/\/+$/, "");
-
   try {
-    const response = await fetch(`${apiUrl}/api/commandments`, {
+    const response = await fetch(commandmentsUrl, {
       signal: request.signal,
     });
 
@@ -57,10 +38,12 @@ export default function Commandments({ loaderData }: Route.ComponentProps) {
       {loaderData.length === 0 ? (
         <p>No Commandments are available.</p>
       ) : (
-        <ol className="commandments">
+        <ol className="reading-list">
           {loaderData.map(({ number, text }) => (
             <li key={number} value={number}>
-              {text}
+              <Link to={href("/commandments/:number", { number: String(number) })}>
+                {text}
+              </Link>
             </li>
           ))}
         </ol>
