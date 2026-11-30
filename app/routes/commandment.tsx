@@ -1,3 +1,4 @@
+import { Anchor, List, Text, Title } from "@mantine/core";
 import { data, isRouteErrorResponse, Link } from "react-router";
 
 import { commandmentsUrl, isCommandment } from "../commandments-api";
@@ -78,16 +79,20 @@ export default function Commandment({ loaderData }: Route.ComponentProps) {
 	return (
 		<>
 			<AllCommandmentsLink />
-			<h1>{commandment.text}</h1>
-			<h2 className="examination-heading">Examination questions</h2>
+			<Title mb="md">{commandment.text}</Title>
+			<Title order={2} mb="sm">
+				Examination questions
+			</Title>
 			{questions.length === 0 ? (
-				<p>This Commandment has no Examination questions.</p>
+				<Text component="p">
+					This Commandment has no Examination questions.
+				</Text>
 			) : (
-				<ol className="reading-list">
+				<List type="ordered" withPadding spacing="md">
 					{questions.map(({ id, text }) => (
-						<li key={id}>{text}</li>
+						<List.Item key={id}>{text}</List.Item>
 					))}
-				</ol>
+				</List>
 			)}
 		</>
 	);
@@ -112,16 +117,20 @@ export function ErrorBoundary({ error, params }: Route.ErrorBoundaryProps) {
 	return (
 		<>
 			<AllCommandmentsLink />
-			<h1>Commandment</h1>
-			<p role="alert">{message}</p>
+			<Title mb="md">Commandment</Title>
+			<Text component="p" role="alert">
+				{message}
+			</Text>
 		</>
 	);
 }
 
 function AllCommandmentsLink() {
 	return (
-		<p className="back-link">
-			<Link to="/commandments">All Commandments</Link>
-		</p>
+		<Text component="p" mb="md">
+			<Anchor component={Link} to="/commandments" underline="always">
+				All Commandments
+			</Anchor>
+		</Text>
 	);
 }

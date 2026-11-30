@@ -1,3 +1,4 @@
+import { Anchor, List, Text, Title } from "@mantine/core";
 import { data, href, isRouteErrorResponse, Link } from "react-router";
 
 import { commandmentsUrl, isCommandment } from "../commandments-api";
@@ -34,21 +35,23 @@ export async function clientLoader({ request }: Route.ClientLoaderArgs) {
 export default function Commandments({ loaderData }: Route.ComponentProps) {
 	return (
 		<>
-			<h1>Commandments</h1>
+			<Title mb="md">Commandments</Title>
 			{loaderData.length === 0 ? (
-				<p>No Commandments are available.</p>
+				<Text component="p">No Commandments are available.</Text>
 			) : (
-				<ol className="reading-list">
+				<List type="ordered" withPadding spacing="md">
 					{loaderData.map(({ number, text }) => (
-						<li key={number} value={number}>
-							<Link
+						<List.Item key={number} value={number}>
+							<Anchor
+								component={Link}
 								to={href("/commandments/:number", { number: String(number) })}
+								underline="always"
 							>
 								{text}
-							</Link>
-						</li>
+							</Anchor>
+						</List.Item>
 					))}
-				</ol>
+				</List>
 			)}
 		</>
 	);
@@ -62,8 +65,10 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
 
 	return (
 		<>
-			<h1>Commandments</h1>
-			<p role="alert">{message} Refresh the page to try again.</p>
+			<Title mb="md">Commandments</Title>
+			<Text component="p" role="alert">
+				{message} Refresh the page to try again.
+			</Text>
 		</>
 	);
 }

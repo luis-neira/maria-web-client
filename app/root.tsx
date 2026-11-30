@@ -1,6 +1,14 @@
-import '@mantine/core/styles.css';
-import "./app.css";
+import "@mantine/core/styles.css";
 
+import {
+	Code,
+	ColorSchemeScript,
+	Container,
+	MantineProvider,
+	mantineHtmlProps,
+	Text,
+	Title,
+} from "@mantine/core";
 import {
 	isRouteErrorResponse,
 	Links,
@@ -10,7 +18,6 @@ import {
 	ScrollRestoration,
 	useNavigation,
 } from "react-router";
-import { ColorSchemeScript, mantineHtmlProps } from '@mantine/core';
 
 import type { Route } from "./+types/root";
 
@@ -24,12 +31,22 @@ export function Layout({ children }: { children: React.ReactNode }) {
 			<head>
 				<meta charSet="utf-8" />
 				<meta name="viewport" content="width=device-width, initial-scale=1" />
-				<ColorSchemeScript />
+				<ColorSchemeScript defaultColorScheme="auto" />
 				<Meta />
 				<Links />
 			</head>
 			<body>
-				<main className="reading-page">{children}</main>
+				<MantineProvider defaultColorScheme="auto">
+					<Container
+						component="main"
+						size="40rem"
+						pt="clamp(2rem, 8vw, 5rem)"
+						pb="xl"
+						style={{ overflowWrap: "anywhere" }}
+					>
+						{children}
+					</Container>
+				</MantineProvider>
 				<ScrollRestoration />
 				<Scripts />
 			</body>
@@ -54,9 +71,16 @@ export function HydrateFallback() {
 
 function LoadingCommandments() {
 	return (
-		<p className="navigation-status" role="status">
+		<Text
+			component="p"
+			role="status"
+			pos="sticky"
+			top={0}
+			bg="var(--mantine-color-body)"
+			mb="md"
+		>
 			Loading Commandments…
-		</p>
+		</Text>
 	);
 }
 
@@ -78,12 +102,12 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
 
 	return (
 		<>
-			<h1>{message}</h1>
-			<p>{details}</p>
+			<Title mb="md">{message}</Title>
+			<Text component="p">{details}</Text>
 			{stack && (
-				<pre className="w-full p-4 overflow-x-auto">
-					<code>{stack}</code>
-				</pre>
+				<Code block mt="md" p="md">
+					{stack}
+				</Code>
 			)}
 		</>
 	);
