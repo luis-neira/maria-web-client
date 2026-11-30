@@ -15,7 +15,8 @@
 		"start": "react-router-serve ./build/server/index.js",
 		"typecheck": "react-router typegen && tsc",
 		"lint": "biome check",
-		"lint:fix": "biome check --write"
+		"lint:fix": "biome check --write",
+		"test": "vitest"
 	},
 	"dependencies": {
 		"@mantine/core": "^9.8.3",
@@ -37,7 +38,8 @@
 		"postcss-preset-mantine": "^1.18.0",
 		"postcss-simple-vars": "^7.0.1",
 		"typescript": "^5.9.3",
-		"vite": "^8.0.3"
+		"vite": "^8.0.3",
+		"vitest": "^5.1.2"
 	},
 	"license": "MIT"
 }
