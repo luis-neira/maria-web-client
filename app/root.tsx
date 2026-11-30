@@ -1,4 +1,7 @@
 import "@mantine/core/styles.css";
+import "@fontsource/instrument-serif/400.css";
+import "@fontsource/instrument-serif/400-italic.css";
+import "@fontsource-variable/inter";
 
 import {
 	Code,
@@ -20,9 +23,10 @@ import {
 } from "react-router";
 
 import type { Route } from "./+types/root";
+import { cssVariablesResolver, theme } from "./theme";
 
 export function meta() {
-	return [{ title: "Maria" }];
+	return [{ title: "Commandments" }];
 }
 
 export function Layout({ children }: { children: React.ReactNode }) {
@@ -36,7 +40,11 @@ export function Layout({ children }: { children: React.ReactNode }) {
 				<Links />
 			</head>
 			<body>
-				<MantineProvider defaultColorScheme="auto">
+				<MantineProvider
+					defaultColorScheme="auto"
+					theme={theme}
+					cssVariablesResolver={cssVariablesResolver}
+				>
 					<Container
 						component="main"
 						size="40rem"

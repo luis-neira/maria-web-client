@@ -5,7 +5,7 @@ import { commandmentsUrl, isCommandment } from "../commandments-api";
 import type { Route } from "./+types/commandments";
 
 export function meta() {
-	return [{ title: "Commandments | Maria" }];
+	return [{ title: "Commandments" }];
 }
 
 export async function clientLoader({ request }: Route.ClientLoaderArgs) {
@@ -60,7 +60,7 @@ export default function Commandments({ loaderData }: Route.ComponentProps) {
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
 	const message =
 		isRouteErrorResponse(error) && error.status === 503
-			? "The Maria API is unavailable."
+			? "Commandments are temporarily unavailable."
 			: "Could not display Commandments.";
 
 	return (

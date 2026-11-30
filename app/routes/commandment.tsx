@@ -22,7 +22,7 @@ function isExaminationQuestion(value: unknown): value is ExaminationQuestion {
 }
 
 export function meta({ params }: Route.MetaArgs) {
-	return [{ title: `Commandment ${params.number} | Maria` }];
+	return [{ title: `Commandment ${params.number} | Commandments` }];
 }
 
 export async function clientLoader({
@@ -110,7 +110,8 @@ export function ErrorBoundary({ error, params }: Route.ErrorBoundaryProps) {
 			message = `Commandment ${params.number} was not found.`;
 			break;
 		case 503:
-			message = "The Maria API is unavailable. Refresh the page to try again.";
+			message =
+				"This Commandment is temporarily unavailable. Refresh the page to try again.";
 			break;
 	}
 
