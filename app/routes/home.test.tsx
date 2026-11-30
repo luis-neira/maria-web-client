@@ -1,0 +1,45 @@
+import { MantineProvider } from "@mantine/core";
+import { fireEvent, render, screen } from "@testing-library/react";
+import { createMemoryRouter, RouterProvider } from "react-router";
+import Home from "./home";
+
+it("welcomes visitors and opens the available Ten Commandments path", async () => {
+	vi.stubGlobal(
+		"matchMedia",
+		vi.fn().mockReturnValue({
+			matches: false,
+			addEventListener: vi.fn(),
+			removeEventListener: vi.fn(),
+		}),
+	);
+	const router = createMemoryRouter([
+		{ path: "/", element: <Home /> },
+		{ path: "/commandments", element: <h1>Commandments</h1> },
+	]);
+	render(
+		<MantineProvider forceColorScheme="light">
+			<RouterProvider router={router} />
+		</MantineProvider>,
+	);
+
+	expect(screen.getByText("Pax vobiscum")).toBeInTheDocument();
+	expect(
+		screen.getByRole("heading", { name: "Examination of Conscience" }),
+	).toBeInTheDocument();
+	expect(
+		screen.getByText(
+			"Of all the journeys you may undertake, none is greater than the journey toward God.",
+		),
+	).toBeInTheDocument();
+	expect(
+		screen.getByText(
+			"A Catholic guide to examining your conscience in the light of the faith.",
+		),
+	).toBeInTheDocument();
+	const link = screen.getByRole("link", { name: "The Ten Commandments" });
+	expect(link).toHaveAttribute("href", "/commandments");
+	fireEvent.click(link);
+	expect(
+		await screen.findByRole("heading", { name: "Commandments" }),
+	).toBeInTheDocument();
+});

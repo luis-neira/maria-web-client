@@ -1,0 +1,97 @@
+/* The home page fills the viewport while the shared shell remains unchanged elsewhere. */
+main:has(.home) {
+	max-width: none;
+	min-height: 100dvh;
+	padding: max(var(--mantine-spacing-md), env(safe-area-inset-top))
+		max(var(--mantine-spacing-md), env(safe-area-inset-right))
+		max(var(--mantine-spacing-md), env(safe-area-inset-bottom))
+		max(var(--mantine-spacing-md), env(safe-area-inset-left));
+	display: flex;
+	flex-direction: column;
+}
+main:has(.home) .appearance-control {
+	align-self: flex-end;
+	justify-content: flex-end;
+}
+.home {
+	flex: 1;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	text-align: center;
+	padding-bottom: var(--mantine-spacing-xl);
+}
+.home-content {
+	width: min(100%, 70rem);
+}
+.home-greeting {
+	color: var(--mantine-color-anchor);
+	font-size: 0.75rem;
+	font-weight: 500;
+	letter-spacing: 0.2em;
+	text-transform: uppercase;
+}
+.home-title {
+	font-size: clamp(3rem, 7vw, 6rem);
+	line-height: 1.05;
+	margin: var(--mantine-spacing-md) auto var(--mantine-spacing-xl);
+	text-wrap: balance;
+}
+.home-welcome {
+	font-family: var(--mantine-font-family-headings);
+	font-style: italic;
+	font-size: clamp(1.35rem, 2.5vw, 2rem);
+	line-height: 1.3;
+	max-width: 40rem;
+	margin: 0 auto var(--mantine-spacing-lg);
+	text-wrap: balance;
+}
+.home-description {
+	color: var(--mantine-color-dimmed);
+	font-size: 1rem;
+	max-width: 35rem;
+	margin: 0 auto;
+}
+.home-separator {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--mantine-spacing-sm);
+	margin: var(--mantine-spacing-xl) auto var(--mantine-spacing-lg);
+}
+.home-separator::before,
+.home-separator::after {
+	content: "";
+	width: 2rem;
+	height: 1px;
+	background: var(--app-gold);
+}
+.home-separator span {
+	width: 0.4rem;
+	height: 0.4rem;
+	background: var(--mantine-color-anchor);
+	transform: rotate(45deg);
+}
+.home-link {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--mantine-spacing-md);
+	min-height: 3rem;
+	font-size: 1.125rem;
+	font-weight: 500;
+	text-decoration: none;
+}
+.home-link span:first-child,
+.home-link span:last-child {
+	font-family: var(--mantine-font-family-headings);
+	font-size: 1.65em;
+	line-height: 1;
+}
+.home-link:hover {
+	text-decoration: underline;
+}
+.home-link:focus-visible {
+	outline: 3px solid var(--mantine-color-anchor);
+	outline-offset: 3px;
+}
