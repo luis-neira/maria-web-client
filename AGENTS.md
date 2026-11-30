@@ -1,5 +1,7 @@
 ## Agent skills
 
+Do not use the global `query-mantine-v7` skill in this repository. Use documentation for the installed Mantine version instead.
+
 ### Issue tracker
 
 Issues and specs live in GitHub Issues for `luis-neira/maria-web-client`. Read `docs/agents/issue-tracker.md` when working with tickets.
