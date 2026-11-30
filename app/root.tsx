@@ -2,6 +2,7 @@ import "@mantine/core/styles.css";
 import "@fontsource/instrument-serif/400.css";
 import "@fontsource/instrument-serif/400-italic.css";
 import "@fontsource-variable/inter";
+import "./appearance.css";
 
 import {
 	Code,
@@ -11,6 +12,8 @@ import {
 	mantineHtmlProps,
 	Text,
 	Title,
+	useComputedColorScheme,
+	useMantineColorScheme,
 } from "@mantine/core";
 import {
 	isRouteErrorResponse,
@@ -67,6 +70,7 @@ export default function App() {
 
 	return (
 		<>
+			<AppearanceControl />
 			{state === "loading" && <LoadingCommandments />}
 			<Outlet />
 		</>
@@ -74,7 +78,50 @@ export default function App() {
 }
 
 export function HydrateFallback() {
-	return <LoadingCommandments />;
+	return (
+		<>
+			<AppearanceControl />
+			<LoadingCommandments />
+		</>
+	);
+}
+
+function AppearanceControl() {
+	const scheme = useComputedColorScheme("light", {
+		getInitialValueInEffect: false,
+	});
+	const { setColorScheme } = useMantineColorScheme();
+
+	function handleChange(event: React.ChangeEvent<HTMLInputElement>) {
+		setColorScheme(event.currentTarget.value === "dark" ? "dark" : "light");
+	}
+
+	return (
+		<>
+			<fieldset className="appearance-control">
+				<legend>Appearance</legend>
+				{(["light", "dark"] as const).map((value) => (
+					<label key={value}>
+						<input
+							type="radio"
+							name="appearance"
+							value={value}
+							checked={scheme === value}
+							onChange={handleChange}
+						/>
+						<span>{value === "light" ? "Light" : "Dark"}</span>
+					</label>
+				))}
+			</fieldset>
+			{/* The constant script aligns the prerendered radios with ColorSchemeScript before hydration. */}
+			<script
+				// biome-ignore lint/security/noDangerouslySetInnerHtml: This script is a constant and contains no user input.
+				dangerouslySetInnerHTML={{
+					__html: `document.querySelectorAll('.appearance-control input').forEach(function (input) { input.checked = input.value === document.documentElement.getAttribute('data-mantine-color-scheme'); });`,
+				}}
+			/>
+		</>
+	);
 }
 
 function LoadingCommandments() {

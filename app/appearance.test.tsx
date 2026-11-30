@@ -1,0 +1,36 @@
+import { MantineProvider } from "@mantine/core";
+import { fireEvent, render, screen } from "@testing-library/react";
+import { createMemoryRouter, RouterProvider } from "react-router";
+import App from "./root";
+
+it("lets a reader change appearance without leaving the page", async () => {
+	vi.stubGlobal(
+		"matchMedia",
+		vi.fn().mockReturnValue({
+			matches: false,
+			addEventListener: vi.fn(),
+			removeEventListener: vi.fn(),
+		}),
+	);
+	const router = createMemoryRouter(
+		[
+			{
+				path: "/commandments",
+				element: <App />,
+				children: [{ index: true, element: <h1>Commandments</h1> }],
+			},
+		],
+		{ initialEntries: ["/commandments"] },
+	);
+	render(
+		<MantineProvider defaultColorScheme="light">
+			<RouterProvider router={router} />
+		</MantineProvider>,
+	);
+	expect(screen.getByRole("radio", { name: "Light" })).toBeChecked();
+	fireEvent.click(screen.getByRole("radio", { name: "Dark" }));
+	expect(screen.getByRole("radio", { name: "Dark" })).toBeChecked();
+	expect(
+		screen.getByRole("heading", { name: "Commandments" }),
+	).toBeInTheDocument();
+});
