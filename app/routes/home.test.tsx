@@ -43,3 +43,29 @@ it("welcomes visitors and opens the available Ten Commandments path", async () =
 		await screen.findByRole("heading", { name: "Commandments" }),
 	).toBeInTheDocument();
 });
+
+it("moves focus between menu links with bounded arrow keys", () => {
+	const router = createMemoryRouter([{ path: "/", element: <Home /> }]);
+	render(
+		<MantineProvider forceColorScheme="light">
+			<RouterProvider router={router} />
+		</MantineProvider>,
+	);
+	const menu = screen.getByRole("navigation", { name: "Explore" });
+	const first = screen.getByRole("link", { name: "The Ten Commandments" });
+	const second = first.cloneNode(true) as HTMLAnchorElement;
+	second.href = "/another-path";
+	menu.appendChild(second);
+
+	expect(first).not.toHaveFocus();
+	first.focus();
+	fireEvent.keyDown(first, { key: "ArrowUp" });
+	expect(first).toHaveFocus();
+	fireEvent.keyDown(first, { key: "ArrowDown" });
+	expect(second).toHaveFocus();
+	fireEvent.keyDown(second, { key: "ArrowDown" });
+	expect(second).toHaveFocus();
+	fireEvent.keyDown(second, { key: "ArrowUp" });
+	expect(first).toHaveFocus();
+	expect(router.state.location.pathname).toBe("/");
+});
