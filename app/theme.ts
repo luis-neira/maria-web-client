@@ -1,6 +1,9 @@
-import { type CSSVariablesResolver, createTheme } from "@mantine/core";
+import { Anchor, type CSSVariablesResolver, createTheme } from "@mantine/core";
 
 export const theme = createTheme({
+	components: {
+		Anchor: Anchor.extend({ styles: { root: { cursor: "pointer" } } }),
+	},
 	colors: {
 		venetianRed: [
 			"#FBF1EF",
