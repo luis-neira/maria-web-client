@@ -1,15 +1,38 @@
 @import "tailwindcss";
 
-@theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif,
-    "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+html {
+  color-scheme: light dark;
+  background: light-dark(#faf7f0, #201c18);
+  color: light-dark(#29231e, #eee6dc);
 }
 
-html,
-body {
-  @apply bg-white dark:bg-gray-950;
+.reading-page {
+  max-width: 40rem;
+  margin-inline: auto;
+  padding: clamp(2rem, 8vw, 5rem) 1.25rem 2rem;
+  font-size: 1rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
 
-  @media (prefers-color-scheme: dark) {
-    color-scheme: dark;
-  }
+.reading-page h1 {
+  margin-block-end: 1.25rem;
+  font-family: Georgia, serif;
+  font-size: clamp(2rem, 7vw, 3.25rem);
+  line-height: 1.1;
+}
+
+.commandments {
+  list-style: decimal;
+  padding-inline-start: 2rem;
+}
+
+.commandments li {
+  padding: 0.75rem 0 0.75rem 0.5rem;
+  border-block-end: 1px solid light-dark(#ddd3c5, #50463d);
+}
+
+.commandments li::marker {
+  color: light-dark(#78563a, #ddaf86);
+  font-variant-numeric: tabular-nums;
 }

@@ -1,87 +1,52 @@
-# Welcome to React Router!
+# Maria web client
 
-A modern, production-ready template for building full-stack React applications using React Router.
+Browse the Commandments from Maria API in a React Router single-page app.
 
-[![Open in StackBlitz](https://developer.stackblitz.com/img/open_in_stackblitz.svg)](https://stackblitz.com/github/remix-run/react-router-templates/tree/main/default)
+## Run locally
 
-## Features
+1. In the sibling `maria-api` checkout, install dependencies with `npm install`.
+   The API README lists the Node.js and `psql` requirements. Leave the database
+   running in its own terminal.
 
-- 🚀 Server-side rendering
-- ⚡️ Hot Module Replacement (HMR)
-- 📦 Asset bundling and optimization
-- 🔄 Data loading and mutations
-- 🔒 TypeScript by default
-- 🎉 TailwindCSS for styling
-- 📖 [React Router docs](https://reactrouter.com/)
+   ```sh
+   npm run db:serve
+   ```
 
-## Getting Started
+2. In a second API terminal, apply the migrations and seed the database.
 
-### Installation
+   ```sh
+   npm run db:migrate
+   npm run db:seed
+   ```
 
-Install the dependencies:
+   Add `http://localhost:5173` to `CORS_ALLOWED_ORIGINS` in
+   `maria-api/.env.local`. Keep any existing entries and separate origins with
+   commas. Use the exact browser origin, including the port and without a
+   trailing slash.
 
-```bash
-npm install
-```
+   ```dotenv
+   CORS_ALLOWED_ORIGINS=http://localhost:5173
+   ```
 
-### Development
+   Start or restart the API with `npm run dev`.
 
-Start the development server with HMR:
+3. In `maria-web-client`, install dependencies and start the client.
 
-```bash
-npm run dev
-```
+   ```sh
+   npm install
+   npm run dev
+   ```
 
-Your application will be available at `http://localhost:5173`.
+   Open `http://localhost:5173/`. The app redirects to `/commandments` and
+   displays the numbered list from the API.
 
-## Building for Production
+The client defaults to `http://localhost:3000` for the API. If your API uses
+another address, set `VITE_MARIA_API_BASE_URL` in the client's `.env` and
+restart the client. Use the base URL without the `/api` suffix.
 
-Create a production build:
+## Preview a build
 
-```bash
-npm run build
-```
-
-## Deployment
-
-### Docker Deployment
-
-To build and run using Docker:
-
-```bash
-docker build -t my-app .
-
-# Run the container
-docker run -p 3000:3000 my-app
-```
-
-The containerized application can be deployed to any platform that supports Docker, including:
-
-- AWS ECS
-- Google Cloud Run
-- Azure Container Apps
-- Digital Ocean App Platform
-- Fly.io
-- Railway
-
-### DIY Deployment
-
-If you're familiar with deploying Node applications, the built-in app server is production-ready.
-
-Make sure to deploy the output of `npm run build`
-
-```
-├── package.json
-├── package-lock.json (or pnpm-lock.yaml, or bun.lockb)
-├── build/
-│   ├── client/    # Static assets
-│   └── server/    # Server-side code
-```
-
-## Styling
-
-This template comes with [Tailwind CSS](https://tailwindcss.com/) already configured for a simple default starting experience. You can use whatever CSS framework you prefer.
-
----
-
-Built with ❤️ using React Router.
+Run `npm run build` to generate the SPA in `build/client`, then
+`PORT=4173 npm start` to preview it at `http://localhost:4173`.
+Add that origin to the API allowlist before opening the preview. The client
+picks up `VITE_MARIA_API_BASE_URL` at build time.
