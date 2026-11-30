@@ -1,5 +1,11 @@
 import { Anchor, Text, Title } from "@mantine/core";
-import { type FocusEvent, type KeyboardEvent, useState } from "react";
+import {
+	type FocusEvent,
+	type KeyboardEvent,
+	useLayoutEffect,
+	useReducer,
+	useRef,
+} from "react";
 import { Link } from "react-router";
 import "./home.css";
 
@@ -7,25 +13,57 @@ export function meta() {
 	return [{ title: "Examination of Conscience" }];
 }
 
+type MenuEvent = "focus" | "blur" | "mouseover" | "mouseleave";
+
+function menuReducer(
+	state: { focusPriority: boolean; interacted: boolean },
+	event: MenuEvent,
+) {
+	switch (event) {
+		case "focus":
+		case "mouseleave":
+			return { focusPriority: true, interacted: true };
+		case "mouseover":
+			return { focusPriority: false, interacted: true };
+		case "blur":
+			return { ...state, focusPriority: false };
+	}
+}
+
 export default function Home() {
-	const [focusPriority, setFocusPriority] = useState(false);
+	const [menu, dispatchMenu] = useReducer(menuReducer, {
+		focusPriority: false,
+		interacted: false,
+	});
+	const homeRef = useRef<HTMLElement>(null);
+
+	useLayoutEffect(() => {
+		try {
+			if (sessionStorage.getItem("home-entrance-played") === null) {
+				sessionStorage.setItem("home-entrance-played", "1");
+				homeRef.current?.classList.add("home-entering");
+			}
+		} catch {
+			// Storage can be unavailable; leave the page immediately visible.
+		}
+	}, []);
 
 	function handleMenuFocus() {
-		setFocusPriority(true);
+		dispatchMenu("focus");
 	}
 
 	function handleMenuBlur(event: FocusEvent<HTMLElement>) {
 		if (!event.currentTarget.contains(event.relatedTarget)) {
-			setFocusPriority(false);
+			dispatchMenu("blur");
 		}
 	}
 
 	function handleMenuMouseOver() {
-		setFocusPriority(false);
+		dispatchMenu("mouseover");
 	}
 
 	function handleMenuMouseLeave() {
-		setFocusPriority(true);
+		dispatchMenu("mouseleave");
 	}
 
 	function handleMenuKeyDown(event: KeyboardEvent<HTMLElement>) {
@@ -53,7 +91,7 @@ export default function Home() {
 	}
 
 	return (
-		<section className="home" aria-labelledby="home-title">
+		<section ref={homeRef} className="home" aria-labelledby="home-title">
 			<div className="home-content">
 				<Text className="home-greeting">Pax vobiscum</Text>
 				<Title id="home-title" className="home-title">
@@ -72,13 +110,15 @@ export default function Home() {
 				</div>
 				<nav
 					aria-label="Explore"
-					className="home-menu"
+					className={
+						menu.interacted ? "home-menu home-menu-interacted" : "home-menu"
+					}
 					onKeyDown={handleMenuKeyDown}
 					onFocus={handleMenuFocus}
 					onBlur={handleMenuBlur}
 					onMouseOver={handleMenuMouseOver}
 					onMouseLeave={handleMenuMouseLeave}
-					data-focus-priority={focusPriority || undefined}
+					data-focus-priority={menu.focusPriority || undefined}
 				>
 					<Anchor component={Link} to="/commandments" className="home-link">
 						<span aria-hidden="true">†</span>

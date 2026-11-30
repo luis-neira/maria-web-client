@@ -24,6 +24,38 @@ main:has(.home) .appearance-control {
 .home-content {
 	width: min(100%, 70rem);
 }
+@media (prefers-reduced-motion: no-preference) {
+	.home-entering .home-greeting,
+	.home-entering .home-title,
+	.home-entering .home-welcome,
+	.home-entering .home-description,
+	.home-entering .home-separator,
+	.home-entering .home-menu {
+		animation: home-entrance 400ms ease both;
+	}
+	.home-entering .home-welcome,
+	.home-entering .home-description {
+		animation-delay: 100ms;
+	}
+	.home-entering .home-separator,
+	.home-entering .home-menu {
+		animation-delay: 200ms;
+	}
+	.home-entering .home-menu:focus-within,
+	.home-entering .home-menu:hover,
+	.home-entering .home-menu:active,
+	.home-entering .home-menu-interacted {
+		animation: none;
+	}
+}
+@keyframes home-entrance {
+	from {
+		opacity: 0;
+	}
+	to {
+		opacity: 1;
+	}
+}
 .home-greeting {
 	color: var(--mantine-color-anchor);
 	font-size: 0.75rem;

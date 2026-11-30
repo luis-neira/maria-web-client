@@ -69,3 +69,37 @@ it("moves focus between menu links with bounded arrow keys", () => {
 	expect(first).toHaveFocus();
 	expect(router.state.location.pathname).toBe("/");
 });
+
+it("opens the available path when session storage is unavailable", async () => {
+	vi.stubGlobal(
+		"matchMedia",
+		vi.fn().mockReturnValue({
+			matches: false,
+			addEventListener: vi.fn(),
+			removeEventListener: vi.fn(),
+		}),
+	);
+	const storage = vi
+		.spyOn(window, "sessionStorage", "get")
+		.mockImplementation(() => {
+			throw new DOMException("Storage unavailable", "SecurityError");
+		});
+	try {
+		const router = createMemoryRouter([
+			{ path: "/", element: <Home /> },
+			{ path: "/commandments", element: <h1>Commandments</h1> },
+		]);
+		render(
+			<MantineProvider forceColorScheme="light">
+				<RouterProvider router={router} />
+			</MantineProvider>,
+		);
+		fireEvent.click(screen.getByRole("link", { name: "The Ten Commandments" }));
+		expect(
+			await screen.findByRole("heading", { name: "Commandments" }),
+		).toBeInTheDocument();
+	} finally {
+		storage.mockRestore();
+		vi.unstubAllGlobals();
+	}
+});
