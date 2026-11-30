@@ -1,3 +1,6 @@
+import '@mantine/core/styles.css';
+import "./app.css";
+
 import {
 	isRouteErrorResponse,
 	Links,
@@ -7,9 +10,9 @@ import {
 	ScrollRestoration,
 	useNavigation,
 } from "react-router";
+import { ColorSchemeScript, mantineHtmlProps } from '@mantine/core';
 
 import type { Route } from "./+types/root";
-import "./app.css";
 
 export function meta() {
 	return [{ title: "Maria" }];
@@ -17,10 +20,11 @@ export function meta() {
 
 export function Layout({ children }: { children: React.ReactNode }) {
 	return (
-		<html lang="en">
+		<html lang="en" {...mantineHtmlProps}>
 			<head>
 				<meta charSet="utf-8" />
 				<meta name="viewport" content="width=device-width, initial-scale=1" />
+				<ColorSchemeScript />
 				<Meta />
 				<Links />
 			</head>
