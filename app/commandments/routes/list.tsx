@@ -1,8 +1,8 @@
 import { Anchor, List, Text, Title } from "@mantine/core";
 import { data, href, isRouteErrorResponse, Link } from "react-router";
 
-import { commandmentsUrl, isCommandment } from "../commandments-api";
-import type { Route } from "./+types/commandments";
+import { commandmentsUrl, isCommandment } from "../api";
+import type { Route } from "./+types/list";
 
 export function meta() {
 	return [{ title: "Commandments" }];

@@ -1,8 +1,8 @@
 import { Anchor, List, Text, Title } from "@mantine/core";
 import { data, isRouteErrorResponse, Link } from "react-router";
 
-import { commandmentsUrl, isCommandment } from "../commandments-api";
-import type { Route } from "./+types/commandment";
+import { commandmentsUrl, isCommandment } from "../api";
+import type { Route } from "./+types/detail";
 
 type ExaminationQuestion = {
 	id: number;

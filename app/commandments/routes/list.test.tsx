@@ -1,9 +1,9 @@
 import { MantineProvider } from "@mantine/core";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
-import { cssVariablesResolver, theme } from "../theme";
-import Commandment from "./commandment";
-import Commandments from "./commandments";
+import { cssVariablesResolver, theme } from "../../theme";
+import Commandment from "./detail";
+import Commandments from "./list";
 
 it("lets a reader open a Commandment, read its questions, and return to the list", async () => {
 	vi.stubGlobal(
