@@ -1,11 +1,5 @@
 import { Anchor, Text, Title } from "@mantine/core";
-import {
-	type FocusEvent,
-	type KeyboardEvent,
-	useLayoutEffect,
-	useReducer,
-	useRef,
-} from "react";
+import { type FocusEvent, type KeyboardEvent, useReducer } from "react";
 import { Link } from "react-router";
 import "./home.css";
 
@@ -35,19 +29,6 @@ export default function Home() {
 		focusPriority: false,
 		interacted: false,
 	});
-	const homeRef = useRef<HTMLElement>(null);
-
-	useLayoutEffect(() => {
-		try {
-			if (sessionStorage.getItem("home-entrance-played") === null) {
-				sessionStorage.setItem("home-entrance-played", "1");
-				homeRef.current?.classList.add("home-entering");
-			}
-		} catch {
-			// Storage can be unavailable; leave the page immediately visible.
-		}
-	}, []);
-
 	function handleMenuFocus() {
 		dispatchMenu("focus");
 	}
@@ -91,7 +72,7 @@ export default function Home() {
 	}
 
 	return (
-		<section ref={homeRef} className="home" aria-labelledby="home-title">
+		<section className="home home-entering" aria-labelledby="home-title">
 			<div className="home-content">
 				<Text className="home-greeting">Pax vobiscum</Text>
 				<Title id="home-title" className="home-title">
