@@ -1,7 +1,7 @@
 import { Anchor, List, Text, Title } from "@mantine/core";
 import { data, isRouteErrorResponse, Link } from "react-router";
 
-import { commandmentsUrl, isCommandment } from "../api";
+import { commandmentsUrl, isCommandment, isEnvelope } from "../api";
 import type { Route } from "./+types/detail";
 
 type ExaminationQuestion = {
@@ -50,10 +50,13 @@ export async function clientLoader({
 			);
 		}
 
-		const [commandment, questions]: [unknown, unknown] = await Promise.all([
-			commandmentResponse.json(),
-			questionsResponse.json(),
-		]);
+		const [commandmentEnvelope, questionsEnvelope]: [unknown, unknown] =
+			await Promise.all([commandmentResponse.json(), questionsResponse.json()]);
+		if (!isEnvelope(commandmentEnvelope) || !isEnvelope(questionsEnvelope)) {
+			throw new Error("Maria API returned an invalid envelope");
+		}
+		const commandment = commandmentEnvelope.data;
+		const questions = questionsEnvelope.data;
 		if (
 			!isCommandment(commandment) ||
 			!Array.isArray(questions) ||
