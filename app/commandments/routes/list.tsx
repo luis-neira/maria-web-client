@@ -1,7 +1,7 @@
 import { Anchor, List, Text, Title } from "@mantine/core";
 import { data, href, isRouteErrorResponse, Link } from "react-router";
 
-import { commandmentsUrl, isCommandment } from "../api";
+import { commandmentsUrl, isCommandment, isEnvelope } from "../api";
 import type { Route } from "./+types/list";
 
 export function meta() {
@@ -18,7 +18,11 @@ export async function clientLoader({ request }: Route.ClientLoaderArgs) {
 			throw new Error(`Maria API returned HTTP ${response.status}`);
 		}
 
-		const commandments: unknown = await response.json();
+		const envelope: unknown = await response.json();
+		if (!isEnvelope(envelope)) {
+			throw new Error("Maria API returned an invalid envelope");
+		}
+		const commandments = envelope.data;
 		if (!Array.isArray(commandments) || !commandments.every(isCommandment)) {
 			throw new Error("Maria API returned an invalid Commandments list");
 		}

@@ -18,3 +18,16 @@ export function isCommandment(value: unknown): value is Commandment {
 		typeof value.text === "string"
 	);
 }
+
+export function isEnvelope(value: unknown): value is { data: unknown } {
+	return (
+		typeof value === "object" &&
+		value !== null &&
+		!Array.isArray(value) &&
+		"data" in value &&
+		(!("meta" in value) ||
+			(typeof value.meta === "object" &&
+				value.meta !== null &&
+				!Array.isArray(value.meta)))
+	);
+}
