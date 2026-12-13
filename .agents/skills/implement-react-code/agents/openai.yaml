@@ -1,0 +1,5 @@
+interface:
+  display_name: "Implement React Code"
+  short_description: "Build work from a user, a spec or tickets for React"
+policy:
+  allow_implicit_invocation: false
