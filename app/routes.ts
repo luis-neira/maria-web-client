@@ -6,6 +6,4 @@ export default [
 		index("examination/routes/select.tsx"),
 		route("preparation", "examination/routes/preparation.tsx"),
 	]),
-	route("commandments", "commandments/routes/list.tsx"),
-	route("commandments/:number", "commandments/routes/detail.tsx"),
 ] satisfies RouteConfig;

@@ -140,7 +140,9 @@ export default function SelectStateOfLife() {
 					Your choice helps guide you to reflections for your circumstances.
 				</Text>
 			</div>
+
 			{renderCatalogContent()}
+
 			<Anchor component={Link} to={href("/")} w="fit-content">
 				Return Home
 			</Anchor>
