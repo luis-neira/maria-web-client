@@ -40,6 +40,10 @@ Use `react-testing-library` to test what users see and do. Prefer queries by rol
 
 ## Implementing
 
+Call the Skill tool with `react-standards` before implementing React code and follow its guidance.
+
+If the changes involve React Router, call the Skill tool with `react-router` before making those changes and follow its guidance.
+
 Implement the work following the guidance of the invoked skills.
 
 Run typechecking regularly and run affected test files as changes are made.
