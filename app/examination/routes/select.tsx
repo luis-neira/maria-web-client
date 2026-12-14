@@ -1,5 +1,5 @@
 import { Anchor, Button, Stack, Text, Title } from "@mantine/core";
-import { useState } from "react";
+import { type ChangeEvent, useReducer } from "react";
 import { href, Link, useNavigate, useRevalidator } from "react-router";
 import type { CatalogOption } from "../api";
 import { useExaminationSession } from "./session";
@@ -9,12 +9,39 @@ export function meta() {
 	return [{ title: "Choose your state of life | Examination of Conscience" }];
 }
 
+type SelectionDraft = {
+	categoryKey: string | undefined;
+	stateOfLifeKey: string | undefined;
+};
+
+type SelectionAction =
+	| { type: "categoryChanged"; key: string }
+	| { type: "stateOfLifeChanged"; key: string };
+
+function assertNever(action: never): never {
+	throw new Error(`Unexpected selection action: ${JSON.stringify(action)}`);
+}
+
+function selectionReducer(draft: SelectionDraft, action: SelectionAction) {
+	switch (action.type) {
+		case "categoryChanged":
+			return { categoryKey: action.key, stateOfLifeKey: undefined };
+		case "stateOfLifeChanged":
+			return { ...draft, stateOfLifeKey: action.key };
+		default:
+			return assertNever(action);
+	}
+}
+
 export default function SelectStateOfLife() {
 	const { catalog, selection, setSelection } = useExaminationSession();
-	const [categoryKey, setCategoryKey] = useState(
-		selection?.stateOfLifeCategoryKey,
+	const [{ categoryKey, stateOfLifeKey }, dispatch] = useReducer(
+		selectionReducer,
+		{
+			categoryKey: selection?.stateOfLifeCategoryKey,
+			stateOfLifeKey: selection?.key,
+		},
 	);
-	const [stateOfLifeKey, setStateOfLifeKey] = useState(selection?.key);
 	const { revalidate, state } = useRevalidator();
 	const navigate = useNavigate();
 
@@ -25,6 +52,27 @@ export default function SelectStateOfLife() {
 			)
 		: undefined;
 	const selected = choices?.find(({ key }) => key === stateOfLifeKey);
+
+	function handleRetry() {
+		void revalidate();
+	}
+
+	function handleCategoryChange(key: string) {
+		dispatch({ type: "categoryChanged", key });
+		setSelection(undefined);
+	}
+
+	function handleStateOfLifeChange(key: string) {
+		dispatch({ type: "stateOfLifeChanged", key });
+		setSelection(undefined);
+	}
+
+	function handleContinue() {
+		if (selected) {
+			setSelection(selected.key);
+			void navigate(href("/examination/preparation"));
+		}
+	}
 
 	return (
 		<Stack gap="lg">
@@ -43,7 +91,7 @@ export default function SelectStateOfLife() {
 						mih="2.75rem"
 						autoContrast
 						loading={state === "loading"}
-						onClick={() => void revalidate()}
+						onClick={handleRetry}
 					>
 						Try again
 					</Button>
@@ -57,11 +105,7 @@ export default function SelectStateOfLife() {
 						name="state-of-life-category"
 						options={catalog.categories}
 						selectedKey={category?.key}
-						onChange={(key) => {
-							setCategoryKey(key);
-							setStateOfLifeKey(undefined);
-							setSelection(undefined);
-						}}
+						onChange={handleCategoryChange}
 					/>
 					{choices && (
 						<OptionGroup
@@ -69,10 +113,7 @@ export default function SelectStateOfLife() {
 							name="state-of-life"
 							options={choices}
 							selectedKey={selected?.key}
-							onChange={(key) => {
-								setStateOfLifeKey(key);
-								setSelection(undefined);
-							}}
+							onChange={handleStateOfLifeChange}
 						>
 							{choices.length === 0 && (
 								<Text>No states of life are available in this category.</Text>
@@ -84,12 +125,7 @@ export default function SelectStateOfLife() {
 						mih="2.75rem"
 						autoContrast
 						disabled={!selected}
-						onClick={() => {
-							if (selected) {
-								setSelection(selected.key);
-								void navigate(href("/examination/preparation"));
-							}
-						}}
+						onClick={handleContinue}
 					>
 						Continue
 					</Button>
@@ -117,6 +153,10 @@ function OptionGroup({
 	onChange: (key: string) => void;
 	children?: React.ReactNode;
 }) {
+	function handleChange(event: ChangeEvent<HTMLInputElement>) {
+		onChange(event.currentTarget.value);
+	}
+
 	return (
 		<fieldset className="examination-options">
 			<legend>{legend}</legend>
@@ -125,8 +165,9 @@ function OptionGroup({
 					<input
 						type="radio"
 						name={name}
+						value={key}
 						checked={selectedKey === key}
-						onChange={() => onChange(key)}
+						onChange={handleChange}
 					/>
 					{title}
 				</label>
