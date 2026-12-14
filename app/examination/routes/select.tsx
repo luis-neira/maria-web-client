@@ -50,12 +50,15 @@ function selectionReducer(draft: SelectionDraft, action: SelectionAction) {
 export default function SelectStateOfLife() {
 	const loaderData =
 		useRouteLoaderData<typeof clientLoader>(examinationRouteId);
+
 	const { confirmedStateOfLifeKey, onSelectionCleared, onSelectionConfirmed } =
 		useExaminationSession();
+
 	const [draft, dispatch] = useReducer(selectionReducer, {
 		categoryKey: undefined,
 		stateOfLifeKey: confirmedStateOfLifeKey,
 	});
+
 	const { revalidate, state } = useRevalidator();
 	const navigate = useNavigate();
 
@@ -64,17 +67,20 @@ export default function SelectStateOfLife() {
 			"The examination route did not provide catalog loader data.",
 		);
 	}
+
 	const { catalog } = loaderData;
 	const categoryKey =
 		draft.categoryKey ??
 		catalog?.statesOfLife.find(({ key }) => key === draft.stateOfLifeKey)
 			?.stateOfLifeCategoryKey;
+
 	const category = catalog?.categories.find(({ key }) => key === categoryKey);
 	const choices = category
 		? catalog?.statesOfLife.filter(
 				(option) => option.stateOfLifeCategoryKey === category.key,
 			)
 		: undefined;
+
 	const selected = choices?.find(({ key }) => key === draft.stateOfLifeKey);
 
 	function handleRetry() {
