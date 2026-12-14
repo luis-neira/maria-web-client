@@ -29,40 +29,42 @@ beforeAll(async () => {
 
 afterAll(() => server.close());
 
-it("returns parsed JSON", async () => {
-	const client = createAxiosClient(baseUrl);
-	await expect(
-		client.getJson("/catalog", new AbortController().signal),
-	).resolves.toEqual({ data: ["choice"] });
-});
-
-it("exposes an application-owned status error", async () => {
-	const client = createAxiosClient(baseUrl);
-	await expect(
-		client.getJson("/missing", new AbortController().signal),
-	).rejects.toMatchObject({ name: "HttpStatusError", status: 404 });
-	await expect(
-		client.getJson("/missing", new AbortController().signal),
-	).rejects.toBeInstanceOf(HttpStatusError);
-});
-
-it.each(["/invalid", "/disconnect"])(
-	"reports %s failures without Axios errors",
-	async (path) => {
+describe("HTTP client", () => {
+	it("returns parsed JSON", async () => {
 		const client = createAxiosClient(baseUrl);
-		const error = await client
-			.getJson(path, new AbortController().signal)
-			.catch((failure: unknown) => failure);
-		expect(error).toBeInstanceOf(Error);
-		expect(error).not.toHaveProperty("isAxiosError");
-	},
-);
+		await expect(
+			client.getJson("/catalog", new AbortController().signal),
+		).resolves.toEqual({ data: ["choice"] });
+	});
 
-it("cancels an in-flight request when its signal aborts", async () => {
-	const client = createAxiosClient(baseUrl);
-	const controller = new AbortController();
-	const request = client.getJson("/pending", controller.signal);
-	controller.abort();
-	await expect(request).rejects.toThrow("HTTP request aborted");
-	expect(controller.signal.aborted).toBe(true);
+	it("exposes an application-owned status error", async () => {
+		const client = createAxiosClient(baseUrl);
+		await expect(
+			client.getJson("/missing", new AbortController().signal),
+		).rejects.toMatchObject({ name: "HttpStatusError", status: 404 });
+		await expect(
+			client.getJson("/missing", new AbortController().signal),
+		).rejects.toBeInstanceOf(HttpStatusError);
+	});
+
+	it.each(["/invalid", "/disconnect"])(
+		"reports %s failures without Axios errors",
+		async (path) => {
+			const client = createAxiosClient(baseUrl);
+			const error = await client
+				.getJson(path, new AbortController().signal)
+				.catch((failure: unknown) => failure);
+			expect(error).toBeInstanceOf(Error);
+			expect(error).not.toHaveProperty("isAxiosError");
+		},
+	);
+
+	it("cancels an in-flight request when its signal aborts", async () => {
+		const client = createAxiosClient(baseUrl);
+		const controller = new AbortController();
+		const request = client.getJson("/pending", controller.signal);
+		controller.abort();
+		await expect(request).rejects.toThrow("HTTP request aborted");
+		expect(controller.signal.aborted).toBe(true);
+	});
 });

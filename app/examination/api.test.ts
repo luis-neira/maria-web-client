@@ -39,20 +39,24 @@ afterEach(() => {
 	categoriesStatus = 200;
 });
 
-it("loads both catalog lists through the HTTP client", async () => {
-	await expect(
-		loadStateOfLifeCatalog(new AbortController().signal),
-	).resolves.toEqual({
-		categories: [{ key: "lay", title: "Lay" }],
-		statesOfLife: [
-			{ key: "married", title: "Married", stateOfLifeCategoryKey: "lay" },
-		],
+describe("state of life catalog", () => {
+	it("loads both catalog lists through the HTTP client", async () => {
+		await expect(
+			loadStateOfLifeCatalog(new AbortController().signal),
+		).resolves.toEqual({
+			categories: [{ key: "lay", title: "Lay" }],
+			statesOfLife: [
+				{ key: "married", title: "Married", stateOfLifeCategoryKey: "lay" },
+			],
+		});
 	});
-});
 
-it("reports the endpoint and status when the catalog request fails", async () => {
-	categoriesStatus = 503;
-	await expect(
-		loadStateOfLifeCatalog(new AbortController().signal),
-	).rejects.toThrow("Maria API returned HTTP 503 for state-of-life-categories");
+	it("reports the endpoint and status when the catalog request fails", async () => {
+		categoriesStatus = 503;
+		await expect(
+			loadStateOfLifeCatalog(new AbortController().signal),
+		).rejects.toThrow(
+			"Maria API returned HTTP 503 for state-of-life-categories",
+		);
+	});
 });
