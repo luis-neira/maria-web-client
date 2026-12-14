@@ -200,7 +200,7 @@ function OptionGroup({
 	}
 
 	return (
-		<fieldset className={styles["examination-options"]}>
+		<fieldset className={styles.examinationOptions}>
 			<legend>{legend}</legend>
 			{options.map(({ key, title }) => (
 				<label key={key}>

@@ -16,4 +16,5 @@
 
 - Prefer Mantine component-specific props for supported variants, sizes, colors, and similar options. Use style props for a few individual properties; consider a stylesheet when more than three or four are needed.
 - Use CSS modules for more extensive component-specific styles. Apply classes to component roots with `className` and to inner elements with the Mantine Styles API `classNames` when needed.
+- Name local CSS module classes in camelCase so they can be accessed with dot notation.
 - Use existing Mantine and application theme values where appropriate. Keep CSS global when browser-wide behavior requires it, such as view-transition pseudo-elements and reduced-motion rules.

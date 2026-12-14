@@ -12,32 +12,32 @@ export default function Home() {
 
 	return (
 		<section
-			className={`${styles.home} ${styles["home-entering"]}`}
+			className={`${styles.home} ${styles.homeEntering}`}
 			data-home
 			aria-labelledby="home-title"
 		>
-			<div className={styles["home-content"]}>
-				<Text className={styles["home-greeting"]}>Pax vobiscum</Text>
-				<Title id="home-title" className={styles["home-title"]}>
+			<div className={styles.homeContent}>
+				<Text className={styles.homeGreeting}>Pax vobiscum</Text>
+				<Title id="home-title" className={styles.homeTitle}>
 					Examination of Conscience
 				</Title>
-				<Text component="p" className={styles["home-welcome"]}>
+				<Text component="p" className={styles.homeWelcome}>
 					Of all the journeys you may undertake, none is greater than the
 					journey toward God.
 				</Text>
-				<Text component="p" className={styles["home-description"]}>
+				<Text component="p" className={styles.homeDescription}>
 					A Catholic guide to examining your conscience in the light of the
 					faith.
 				</Text>
-				<div className={styles["home-separator"]} aria-hidden="true">
+				<div className={styles.homeSeparator} aria-hidden="true">
 					<span />
 				</div>
 				<nav
 					aria-label="Explore"
 					className={
 						interacted
-							? `${styles["home-menu"]} ${styles["home-menu-interacted"]}`
-							: styles["home-menu"]
+							? `${styles.homeMenu} ${styles.homeMenuInteracted}`
+							: styles.homeMenu
 					}
 					onFocus={() => setInteracted(true)}
 					onPointerEnter={() => setInteracted(true)}
@@ -45,7 +45,7 @@ export default function Home() {
 					<Anchor
 						component={Link}
 						to={href("/examination")}
-						className={styles["home-link"]}
+						className={styles.homeLink}
 					>
 						<span aria-hidden="true">†</span>
 						<span>Begin Examination</span>

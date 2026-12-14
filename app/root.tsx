@@ -109,7 +109,7 @@ function AppearanceControl() {
 
 	return (
 		<fieldset
-			className={appearanceStyles["appearance-control"]}
+			className={appearanceStyles.appearanceControl}
 			data-appearance-control
 		>
 			<legend>Appearance</legend>
