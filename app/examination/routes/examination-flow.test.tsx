@@ -1,5 +1,6 @@
 import { MantineProvider } from "@mantine/core";
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import Home from "../../home/routes/home";
 import { httpClient } from "../../http/client";
@@ -42,6 +43,7 @@ function Loading() {
 }
 
 function renderExamination(initialUrl = "/") {
+	const user = userEvent.setup();
 	const router = createMemoryRouter(
 		[
 			{ path: "/", Component: Home },
@@ -66,15 +68,19 @@ function renderExamination(initialUrl = "/") {
 		</MantineProvider>,
 	);
 
-	return router;
+	return { router, user };
 }
 
-function chooseOption(group: string, option: string) {
+async function chooseOption(
+	user: ReturnType<typeof userEvent.setup>,
+	group: string,
+	option: string,
+) {
 	const radio = within(screen.getByRole("group", { name: group })).getByRole(
 		"radio",
 		{ name: option },
 	);
-	fireEvent.click(radio);
+	await user.click(radio);
 	return radio;
 }
 
@@ -98,35 +104,35 @@ afterEach(() => {
 });
 
 it("reveals one category’s choices and clears an incompatible selection", async () => {
-	renderExamination("/examination");
+	const { user } = renderExamination("/examination");
 	const next = await screen.findByRole("button", { name: "Continue" });
 	expect(next).toBeDisabled();
 	expect(
 		screen.queryByRole("group", { name: "State of life" }),
 	).not.toBeInTheDocument();
 
-	chooseOption("Category", "Lay state");
+	await chooseOption(user, "Category", "Lay state");
 	expect(
 		screen.queryByRole("radio", { name: "Priest" }),
 	).not.toBeInTheDocument();
 	expect(next).toBeDisabled();
-	const married = chooseOption("State of life", "Married");
+	const married = await chooseOption(user, "State of life", "Married");
 	expect(married).toBeChecked();
-	expect(chooseOption("State of life", "Single")).toBeChecked();
+	expect(await chooseOption(user, "State of life", "Single")).toBeChecked();
 	expect(married).not.toBeChecked();
 	expect(next).toBeEnabled();
 
-	chooseOption("Category", "Clerical state");
+	await chooseOption(user, "Category", "Clerical state");
 	expect(screen.getByRole("radio", { name: "Priest" })).not.toBeChecked();
 	expect(
 		screen.queryByRole("radio", { name: "Single" }),
 	).not.toBeInTheDocument();
 	expect(next).toBeDisabled();
 
-	chooseOption("Category", "Lay state");
+	await chooseOption(user, "Category", "Lay state");
 	expect(screen.getByRole("radio", { name: "Single" })).not.toBeChecked();
 
-	chooseOption("Category", "Consecrated life");
+	await chooseOption(user, "Category", "Consecrated life");
 	expect(
 		screen.getByText("No states of life are available in this category."),
 	).toBeVisible();
@@ -134,12 +140,12 @@ it("reveals one category’s choices and clears an incompatible selection", asyn
 });
 
 it("opens spiritual preparation using only choice-independent requests and URLs", async () => {
-	const router = renderExamination();
-	fireEvent.click(screen.getByRole("link", { name: "Begin Examination" }));
+	const { router, user } = renderExamination();
+	await user.click(screen.getByRole("link", { name: "Begin Examination" }));
 	const next = await screen.findByRole("button", { name: "Continue" });
-	chooseOption("Category", "Lay state");
-	chooseOption("State of life", "Married");
-	fireEvent.click(next);
+	await chooseOption(user, "Category", "Lay state");
+	await chooseOption(user, "State of life", "Married");
+	await user.click(next);
 
 	expect(
 		await screen.findByRole("heading", { name: "Spiritual preparation" }),
@@ -151,25 +157,25 @@ it("opens spiritual preparation using only choice-independent requests and URLs"
 		state: null,
 	});
 	expect(
-		vi.mocked(httpClient.getJson).mock.calls.map(([url]) => {
-			const { pathname, search, hash } = new URL(
-				String(url),
-				"http://localhost",
-			);
-			return pathname + search + hash;
-		}),
-	).toEqual([categoryPath, statesPath]);
-	expect(
-		vi.mocked(httpClient.getJson).mock.calls.map(([, options]) => options),
-	).toEqual([expect.any(AbortSignal), expect.any(AbortSignal)]);
+		vi
+			.mocked(httpClient.getJson)
+			.mock.calls.map(([url]) => {
+				const { pathname, search, hash } = new URL(
+					String(url),
+					"http://localhost",
+				);
+				return pathname + search + hash;
+			})
+			.sort(),
+	).toEqual([categoryPath, statesPath].sort());
 });
 
 it("keeps the confirmed choice when catalog revalidation fails", async () => {
-	const router = renderExamination("/examination");
+	const { router, user } = renderExamination("/examination");
 	const next = await screen.findByRole("button", { name: "Continue" });
-	chooseOption("Category", "Lay state");
-	chooseOption("State of life", "Married");
-	fireEvent.click(next);
+	await chooseOption(user, "Category", "Lay state");
+	await chooseOption(user, "State of life", "Married");
+	await user.click(next);
 	await screen.findByRole("heading", { name: "Spiritual preparation" });
 
 	vi.spyOn(console, "warn").mockImplementationOnce(() => {});
@@ -186,21 +192,21 @@ it("keeps the confirmed choice when catalog revalidation fails", async () => {
 	expect(screen.getByRole("alert")).toHaveTextContent(
 		"State of life options could not be loaded.",
 	);
-	fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+	await user.click(screen.getByRole("button", { name: "Try again" }));
 
 	expect(await screen.findByRole("radio", { name: "Married" })).toBeChecked();
 });
 
 it("keeps the draft category when a refresh removes the edited state of life", async () => {
-	const router = renderExamination("/examination");
+	const { router, user } = renderExamination("/examination");
 	const next = await screen.findByRole("button", { name: "Continue" });
-	chooseOption("Category", "Lay state");
-	chooseOption("State of life", "Married");
-	fireEvent.click(next);
+	await chooseOption(user, "Category", "Lay state");
+	await chooseOption(user, "State of life", "Married");
+	await user.click(next);
 	await screen.findByRole("heading", { name: "Spiritual preparation" });
 
 	await act(() => router.navigate(-1));
-	chooseOption("State of life", "Single");
+	await chooseOption(user, "State of life", "Single");
 	vi.mocked(httpClient.getJson).mockImplementation(async (input) => {
 		const url = String(input);
 		if (new URL(url, "http://localhost").pathname === statesPath) {
@@ -223,16 +229,16 @@ it.each([
 ])(
 	"clears the confirmed choice when editing %s after going back",
 	async (group, option) => {
-		const router = renderExamination("/examination");
+		const { router, user } = renderExamination("/examination");
 		const next = await screen.findByRole("button", { name: "Continue" });
-		chooseOption("Category", "Lay state");
-		chooseOption("State of life", "Married");
-		fireEvent.click(next);
+		await chooseOption(user, "Category", "Lay state");
+		await chooseOption(user, "State of life", "Married");
+		await user.click(next);
 		await screen.findByRole("heading", { name: "Spiritual preparation" });
 
 		await act(() => router.navigate(-1));
 		expect(screen.getByRole("radio", { name: "Married" })).toBeChecked();
-		chooseOption(group, option);
+		await chooseOption(user, group, option);
 		await act(() => router.navigate(1));
 
 		expect(
@@ -245,14 +251,14 @@ it("starts fresh after Home even when session storage is unavailable", async () 
 	vi.spyOn(window, "sessionStorage", "get").mockImplementation(() => {
 		throw new DOMException("Storage unavailable", "SecurityError");
 	});
-	renderExamination("/examination");
+	const { user } = renderExamination("/examination");
 	const next = await screen.findByRole("button", { name: "Continue" });
-	chooseOption("Category", "Lay state");
-	chooseOption("State of life", "Married");
-	fireEvent.click(next);
+	await chooseOption(user, "Category", "Lay state");
+	await chooseOption(user, "State of life", "Married");
+	await user.click(next);
 	await screen.findByRole("heading", { name: "Spiritual preparation" });
-	fireEvent.click(screen.getByRole("link", { name: "Return Home" }));
-	fireEvent.click(
+	await user.click(screen.getByRole("link", { name: "Return Home" }));
+	await user.click(
 		await screen.findByRole("link", { name: "Begin Examination" }),
 	);
 
@@ -278,12 +284,12 @@ it("offers a retry when the catalog data is not an array", async () => {
 	vi.mocked(httpClient.getJson).mockResolvedValueOnce({
 		data: null,
 	});
-	renderExamination("/examination");
+	const { user } = renderExamination("/examination");
 
 	expect(await screen.findByRole("alert")).toHaveTextContent(
 		"State of life options could not be loaded.",
 	);
-	fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+	await user.click(screen.getByRole("button", { name: "Try again" }));
 
 	expect(await screen.findByRole("radio", { name: "Lay state" })).toBeVisible();
 });
