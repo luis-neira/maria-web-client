@@ -1,6 +1,10 @@
 import { MantineProvider } from "@mantine/core";
 import { fireEvent, render, screen } from "@testing-library/react";
-import { createMemoryRouter, RouterProvider } from "react-router";
+import {
+	createBrowserRouter,
+	createMemoryRouter,
+	RouterProvider,
+} from "react-router";
 import Home from "./home";
 
 beforeEach(() => {
@@ -19,6 +23,28 @@ afterEach(() => {
 });
 
 describe("Home", () => {
+	it("navigates without a view transition when the browser does not support it", async () => {
+		const warn = vi.spyOn(console, "warn");
+		window.history.replaceState(null, "", "/");
+		const router = createBrowserRouter([
+			{ path: "/", element: <Home /> },
+			{ path: "/examination", element: <h1>Choose your state of life</h1> },
+		]);
+		render(
+			<MantineProvider forceColorScheme="light">
+				<RouterProvider router={router} />
+			</MantineProvider>,
+		);
+		fireEvent.click(screen.getByRole("link", { name: "Begin Examination" }));
+		expect(
+			await screen.findByRole("heading", { name: "Choose your state of life" }),
+		).toBeVisible();
+		expect(warn).not.toHaveBeenCalledWith(
+			expect.stringContaining("viewTransition"),
+		);
+		warn.mockRestore();
+		router.dispose();
+	});
 	it("preserves the Home welcome and offers a single examination entry", async () => {
 		const router = createMemoryRouter([
 			{ path: "/", element: <Home /> },

@@ -16,6 +16,7 @@ import {
 	useComputedColorScheme,
 	useMantineColorScheme,
 } from "@mantine/core";
+import { ViewTransition } from "react";
 import {
 	isRouteErrorResponse,
 	Links,
@@ -80,7 +81,9 @@ export default function App() {
 		<>
 			<AppearanceControl />
 			{state === "loading" && <LoadingPage pending />}
-			<Outlet />
+			<ViewTransition>
+				<Outlet />
+			</ViewTransition>
 		</>
 	);
 }
