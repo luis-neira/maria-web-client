@@ -273,10 +273,10 @@ it("returns Home when preparation is opened without an in-memory session", async
 	).toBeVisible();
 });
 
-it("offers a retry when the catalog is malformed", async () => {
+it("offers a retry when the catalog data is not an array", async () => {
 	vi.spyOn(console, "warn").mockImplementationOnce(() => {});
 	vi.mocked(httpClient.getJson).mockResolvedValueOnce({
-		data: [{ key: "lay-state" }],
+		data: null,
 	});
 	renderExamination("/examination");
 
