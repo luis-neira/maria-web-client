@@ -2,6 +2,10 @@ import { MantineProvider } from "@mantine/core";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import Home from "../../home/routes/home";
+import { httpClient } from "../../http/client";
+
+vi.mock("../../http/client", () => ({ httpClient: { getJson: vi.fn() } }));
+
 import { examinationRouteId } from "../route-ids";
 import SpiritualPreparation from "./preparation";
 import SelectStateOfLife from "./select";
@@ -23,11 +27,11 @@ const states = [
 ];
 
 function publicCatalogResponse(url: string) {
-	switch (new URL(url).pathname) {
+	switch (new URL(url, "http://localhost").pathname) {
 		case categoryPath:
-			return Response.json({ data: categories });
+			return { data: categories };
 		case statesPath:
-			return Response.json({ data: states });
+			return { data: states };
 		default:
 			throw new Error(`Unexpected Maria API request: ${url}`);
 	}
@@ -75,9 +79,8 @@ function chooseOption(group: string, option: string) {
 }
 
 beforeEach(() => {
-	vi.stubGlobal(
-		"fetch",
-		vi.fn(async (url: string) => publicCatalogResponse(url)),
+	vi.mocked(httpClient.getJson).mockImplementation(async (url) =>
+		publicCatalogResponse(url),
 	);
 	vi.stubGlobal(
 		"matchMedia",
@@ -148,15 +151,17 @@ it("opens spiritual preparation using only choice-independent requests and URLs"
 		state: null,
 	});
 	expect(
-		vi.mocked(fetch).mock.calls.map(([url]) => {
-			const { pathname, search, hash } = new URL(String(url));
+		vi.mocked(httpClient.getJson).mock.calls.map(([url]) => {
+			const { pathname, search, hash } = new URL(
+				String(url),
+				"http://localhost",
+			);
 			return pathname + search + hash;
 		}),
 	).toEqual([categoryPath, statesPath]);
-	expect(vi.mocked(fetch).mock.calls.map(([, options]) => options)).toEqual([
-		{ signal: expect.any(AbortSignal) },
-		{ signal: expect.any(AbortSignal) },
-	]);
+	expect(
+		vi.mocked(httpClient.getJson).mock.calls.map(([, options]) => options),
+	).toEqual([expect.any(AbortSignal), expect.any(AbortSignal)]);
 });
 
 it("keeps the confirmed choice when catalog revalidation fails", async () => {
@@ -168,7 +173,9 @@ it("keeps the confirmed choice when catalog revalidation fails", async () => {
 	await screen.findByRole("heading", { name: "Spiritual preparation" });
 
 	vi.spyOn(console, "warn").mockImplementationOnce(() => {});
-	vi.mocked(fetch).mockRejectedValueOnce(new TypeError("Failed to fetch"));
+	vi.mocked(httpClient.getJson).mockRejectedValueOnce(
+		new TypeError("Failed to fetch"),
+	);
 	await act(() => router.revalidate());
 
 	expect(
@@ -194,12 +201,10 @@ it("keeps the draft category when a refresh removes the edited state of life", a
 
 	await act(() => router.navigate(-1));
 	chooseOption("State of life", "Single");
-	vi.mocked(fetch).mockImplementation(async (input) => {
+	vi.mocked(httpClient.getJson).mockImplementation(async (input) => {
 		const url = String(input);
-		if (new URL(url).pathname === statesPath) {
-			return Response.json({
-				data: states.filter(({ key }) => key !== "single"),
-			});
+		if (new URL(url, "http://localhost").pathname === statesPath) {
+			return { data: states.filter(({ key }) => key !== "single") };
 		}
 		return publicCatalogResponse(url);
 	});
@@ -270,9 +275,9 @@ it("returns Home when preparation is opened without an in-memory session", async
 
 it("offers a retry when the catalog is malformed", async () => {
 	vi.spyOn(console, "warn").mockImplementationOnce(() => {});
-	vi.mocked(fetch).mockResolvedValueOnce(
-		Response.json({ data: [{ key: "lay-state" }] }),
-	);
+	vi.mocked(httpClient.getJson).mockResolvedValueOnce({
+		data: [{ key: "lay-state" }],
+	});
 	renderExamination("/examination");
 
 	expect(await screen.findByRole("alert")).toHaveTextContent(
@@ -281,4 +286,22 @@ it("offers a retry when the catalog is malformed", async () => {
 	fireEvent.click(screen.getByRole("button", { name: "Try again" }));
 
 	expect(await screen.findByRole("radio", { name: "Lay state" })).toBeVisible();
+});
+
+it("propagates an aborted catalog request instead of treating it as a load failure", async () => {
+	const controller = new AbortController();
+	const failure = new Error("aborted");
+	vi.mocked(httpClient.getJson).mockImplementation(
+		(_path, signal) =>
+			new Promise((_resolve, reject) => {
+				signal.addEventListener("abort", () => reject(failure));
+			}),
+	);
+	const result = clientLoader({
+		request: new Request("http://localhost/examination", {
+			signal: controller.signal,
+		}),
+	});
+	controller.abort();
+	await expect(result).rejects.toBe(failure);
 });

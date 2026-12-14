@@ -1,4 +1,5 @@
-import { mariaApiBaseUrl } from "../maria-api";
+import { httpClient } from "../http/client";
+import { HttpStatusError } from "../http/http-client";
 
 export type CatalogOption = { key: string; title: string };
 export type StateOfLife = CatalogOption & {
@@ -29,12 +30,15 @@ async function fetchList<T>(
 	isItem: (value: unknown) => value is T,
 	signal: AbortSignal,
 ): Promise<T[]> {
-	const response = await fetch(`${mariaApiBaseUrl}/api/${path}`, { signal });
-	if (!response.ok) {
-		throw new Error(`Maria API returned HTTP ${response.status} for ${path}`);
+	let payload: unknown;
+	try {
+		payload = await httpClient.getJson(`/api/${path}`, signal);
+	} catch (error) {
+		if (error instanceof HttpStatusError) {
+			throw new Error(`Maria API returned HTTP ${error.status} for ${path}`);
+		}
+		throw error;
 	}
-
-	const payload: unknown = await response.json();
 	if (
 		typeof payload !== "object" ||
 		payload === null ||
