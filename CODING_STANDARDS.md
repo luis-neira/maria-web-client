@@ -1,5 +1,9 @@
 # Coding standards
 
+## React
+
+- Use the `react-standards` skill when creating or updating React components or hooks, or changing React UI behavior.
+
 ## Client and server state
 
 - Classify state by ownership using the definitions in [GLOSSARY.md](./GLOSSARY.md). A server-data snapshot remains server state when held by the client.
