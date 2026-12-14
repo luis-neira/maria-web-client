@@ -1,0 +1,40 @@
+.examination-options {
+	min-inline-size: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+.examination-options legend {
+	font-weight: 600;
+	padding: 0;
+	margin-bottom: var(--mantine-spacing-xs);
+}
+
+.examination-options label {
+	display: flex;
+	align-items: center;
+	gap: var(--mantine-spacing-sm);
+	min-height: 2.75rem;
+	padding: var(--mantine-spacing-xs) var(--mantine-spacing-sm);
+	margin-bottom: var(--mantine-spacing-xs);
+	border: 1px solid var(--mantine-color-default-border);
+	border-radius: var(--mantine-radius-default);
+	cursor: pointer;
+}
+
+.examination-options label:has(input:checked) {
+	background: var(--app-selected);
+	border-color: var(--mantine-color-anchor);
+}
+
+.examination-options input {
+	flex: none;
+	margin: 0;
+	accent-color: var(--mantine-color-anchor);
+}
+
+.examination-options label:has(input:focus-visible) {
+	outline: 2px solid var(--mantine-color-anchor);
+	outline-offset: 2px;
+}

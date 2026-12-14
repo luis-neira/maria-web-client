@@ -71,7 +71,7 @@ export default function App() {
 	return (
 		<>
 			<AppearanceControl />
-			{state === "loading" && <LoadingCommandments />}
+			{state === "loading" && <LoadingPage />}
 			<Outlet />
 		</>
 	);
@@ -81,7 +81,7 @@ export function HydrateFallback() {
 	return (
 		<>
 			<AppearanceControl />
-			<LoadingCommandments />
+			<LoadingPage />
 		</>
 	);
 }
@@ -124,7 +124,7 @@ function AppearanceControl() {
 	);
 }
 
-function LoadingCommandments() {
+function LoadingPage() {
 	return (
 		<Text
 			component="p"
@@ -134,7 +134,7 @@ function LoadingCommandments() {
 			bg="var(--mantine-color-body)"
 			mb="md"
 		>
-			Loading Commandments…
+			Loading…
 		</Text>
 	);
 }

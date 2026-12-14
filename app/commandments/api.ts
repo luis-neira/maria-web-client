@@ -1,6 +1,6 @@
-const baseUrl =
-	import.meta.env.VITE_MARIA_API_BASE_URL || "http://localhost:3000";
-export const commandmentsUrl = `${baseUrl.replace(/\/+$/, "")}/api/commandments`;
+import { mariaApiBaseUrl } from "../maria-api";
+
+export const commandmentsUrl = `${mariaApiBaseUrl}/api/commandments`;
 
 type Commandment = {
 	number: number;

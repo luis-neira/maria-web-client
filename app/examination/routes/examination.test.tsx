@@ -1,0 +1,204 @@
+import { MantineProvider } from "@mantine/core";
+import { fireEvent, render, screen, within } from "@testing-library/react";
+import { createMemoryRouter, RouterProvider } from "react-router";
+import Home from "../../home/routes/home";
+import SpiritualPreparation from "./preparation";
+import SelectStateOfLife from "./select";
+import Examination, { clientLoader } from "./session";
+
+const categoryPath = "/api/state-of-life-categories";
+const statesPath = "/api/states-of-life";
+
+// Public Maria API response fixtures.
+const categories = [
+	{ key: "clerical-state", title: "Clerical state" },
+	{ key: "lay-state", title: "Lay state" },
+	{ key: "consecrated-life", title: "Consecrated life" },
+];
+const states = [
+	{ key: "married", stateOfLifeCategoryKey: "lay-state", title: "Married" },
+	{ key: "priest", stateOfLifeCategoryKey: "clerical-state", title: "Priest" },
+	{ key: "single", stateOfLifeCategoryKey: "lay-state", title: "Single" },
+];
+
+function publicCatalogResponse(url: string) {
+	switch (new URL(url).pathname) {
+		case categoryPath:
+			return Response.json({ data: categories });
+		case statesPath:
+			return Response.json({ data: states });
+		default:
+			throw new Error(`Unexpected Maria API request: ${url}`);
+	}
+}
+
+function Loading() {
+	return <p role="status">Loading…</p>;
+}
+
+function renderExamination(initialUrl = "/") {
+	const router = createMemoryRouter(
+		[
+			{ path: "/", Component: Home },
+			{
+				path: "/examination",
+				Component: Examination,
+				loader: clientLoader,
+				HydrateFallback: Loading,
+				children: [
+					{ index: true, Component: SelectStateOfLife },
+					{ path: "preparation", Component: SpiritualPreparation },
+				],
+			},
+		],
+		{ initialEntries: [initialUrl] },
+	);
+
+	render(
+		<MantineProvider forceColorScheme="light">
+			<RouterProvider router={router} />
+		</MantineProvider>,
+	);
+
+	return router;
+}
+
+function chooseOption(group: string, option: string) {
+	const radio = within(screen.getByRole("group", { name: group })).getByRole(
+		"radio",
+		{ name: option },
+	);
+	fireEvent.click(radio);
+	return radio;
+}
+
+beforeEach(() => {
+	vi.stubGlobal(
+		"fetch",
+		vi.fn(async (url: string) => publicCatalogResponse(url)),
+	);
+	vi.stubGlobal(
+		"matchMedia",
+		vi.fn().mockReturnValue({
+			matches: false,
+			addEventListener: vi.fn(),
+			removeEventListener: vi.fn(),
+		}),
+	);
+});
+
+afterEach(() => {
+	vi.restoreAllMocks();
+	vi.unstubAllGlobals();
+});
+
+it("reveals one category’s choices and clears an incompatible selection", async () => {
+	renderExamination("/examination");
+	const next = await screen.findByRole("button", { name: "Continue" });
+	expect(next).toBeDisabled();
+	expect(
+		screen.queryByRole("group", { name: "State of life" }),
+	).not.toBeInTheDocument();
+
+	chooseOption("Category", "Lay state");
+	expect(
+		screen.queryByRole("radio", { name: "Priest" }),
+	).not.toBeInTheDocument();
+	expect(next).toBeDisabled();
+	const married = chooseOption("State of life", "Married");
+	expect(married).toBeChecked();
+	expect(chooseOption("State of life", "Single")).toBeChecked();
+	expect(married).not.toBeChecked();
+	expect(next).toBeEnabled();
+
+	chooseOption("Category", "Clerical state");
+	expect(screen.getByRole("radio", { name: "Priest" })).not.toBeChecked();
+	expect(
+		screen.queryByRole("radio", { name: "Single" }),
+	).not.toBeInTheDocument();
+	expect(next).toBeDisabled();
+
+	chooseOption("Category", "Lay state");
+	expect(screen.getByRole("radio", { name: "Single" })).not.toBeChecked();
+
+	chooseOption("Category", "Consecrated life");
+	expect(
+		screen.getByText("No states of life are available in this category."),
+	).toBeVisible();
+	expect(next).toBeDisabled();
+});
+
+it("opens spiritual preparation using only choice-independent requests and URLs", async () => {
+	const router = renderExamination();
+	fireEvent.click(screen.getByRole("link", { name: "Begin Examination" }));
+	const next = await screen.findByRole("button", { name: "Continue" });
+	chooseOption("Category", "Lay state");
+	chooseOption("State of life", "Married");
+	fireEvent.click(next);
+
+	expect(
+		await screen.findByRole("heading", { name: "Spiritual preparation" }),
+	).toHaveFocus();
+	expect(router.state.location).toMatchObject({
+		pathname: "/examination/preparation",
+		search: "",
+		hash: "",
+		state: null,
+	});
+	expect(
+		vi.mocked(fetch).mock.calls.map(([url]) => {
+			const { pathname, search, hash } = new URL(String(url));
+			return pathname + search + hash;
+		}),
+	).toEqual([categoryPath, statesPath]);
+	expect(vi.mocked(fetch).mock.calls.map(([, options]) => options)).toEqual([
+		{ signal: expect.any(AbortSignal) },
+		{ signal: expect.any(AbortSignal) },
+	]);
+});
+
+it("starts fresh after Home even when session storage is unavailable", async () => {
+	vi.spyOn(window, "sessionStorage", "get").mockImplementation(() => {
+		throw new DOMException("Storage unavailable", "SecurityError");
+	});
+	renderExamination("/examination");
+	const next = await screen.findByRole("button", { name: "Continue" });
+	chooseOption("Category", "Lay state");
+	chooseOption("State of life", "Married");
+	fireEvent.click(next);
+	await screen.findByRole("heading", { name: "Spiritual preparation" });
+	fireEvent.click(screen.getByRole("link", { name: "Return Home" }));
+	fireEvent.click(
+		await screen.findByRole("link", { name: "Begin Examination" }),
+	);
+
+	expect(
+		await screen.findByRole("radio", { name: "Lay state" }),
+	).not.toBeChecked();
+	expect(
+		screen.queryByRole("group", { name: "State of life" }),
+	).not.toBeInTheDocument();
+	expect(screen.getByRole("button", { name: "Continue" })).toBeDisabled();
+});
+
+it("returns Home when preparation is opened without an in-memory session", async () => {
+	renderExamination("/examination/preparation");
+
+	expect(
+		await screen.findByRole("heading", { name: "Examination of Conscience" }),
+	).toBeVisible();
+});
+
+it("offers a retry when the catalog is malformed", async () => {
+	vi.mocked(fetch).mockResolvedValueOnce(
+		Response.json({ data: [{ key: "lay-state" }] }),
+	);
+	renderExamination("/examination");
+
+	expect(await screen.findByRole("alert")).toHaveTextContent(
+		"State of life options could not be loaded.",
+	);
+	fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+
+	expect(await screen.findByRole("radio", { name: "Lay state" })).toBeVisible();
+});

@@ -3,7 +3,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import Home from "./home";
 
-it("welcomes visitors and opens the available Ten Commandments path", async () => {
+beforeEach(() => {
 	vi.stubGlobal(
 		"matchMedia",
 		vi.fn().mockReturnValue({
@@ -12,9 +12,16 @@ it("welcomes visitors and opens the available Ten Commandments path", async () =
 			removeEventListener: vi.fn(),
 		}),
 	);
+});
+
+afterEach(() => {
+	vi.unstubAllGlobals();
+});
+
+it("preserves the Home welcome and offers a single examination entry", async () => {
 	const router = createMemoryRouter([
 		{ path: "/", element: <Home /> },
-		{ path: "/commandments", element: <h1>Commandments</h1> },
+		{ path: "/examination", element: <h1>Choose your state of life</h1> },
 	]);
 	render(
 		<MantineProvider forceColorScheme="light">
@@ -36,70 +43,9 @@ it("welcomes visitors and opens the available Ten Commandments path", async () =
 			"A Catholic guide to examining your conscience in the light of the faith.",
 		),
 	).toBeInTheDocument();
-	const link = screen.getByRole("link", { name: "The Ten Commandments" });
-	expect(link).toHaveAttribute("href", "/commandments");
-	fireEvent.click(link);
+	expect(screen.getAllByRole("link")).toHaveLength(1);
+	fireEvent.click(screen.getByRole("link", { name: "Begin Examination" }));
 	expect(
-		await screen.findByRole("heading", { name: "Commandments" }),
+		await screen.findByRole("heading", { name: "Choose your state of life" }),
 	).toBeInTheDocument();
-});
-
-it("moves focus between menu links with bounded arrow keys", () => {
-	const router = createMemoryRouter([{ path: "/", element: <Home /> }]);
-	render(
-		<MantineProvider forceColorScheme="light">
-			<RouterProvider router={router} />
-		</MantineProvider>,
-	);
-	const menu = screen.getByRole("navigation", { name: "Explore" });
-	const first = screen.getByRole("link", { name: "The Ten Commandments" });
-	const second = first.cloneNode(true) as HTMLAnchorElement;
-	second.href = "/another-path";
-	menu.appendChild(second);
-
-	expect(first).not.toHaveFocus();
-	first.focus();
-	fireEvent.keyDown(first, { key: "ArrowUp" });
-	expect(first).toHaveFocus();
-	fireEvent.keyDown(first, { key: "ArrowDown" });
-	expect(second).toHaveFocus();
-	fireEvent.keyDown(second, { key: "ArrowDown" });
-	expect(second).toHaveFocus();
-	fireEvent.keyDown(second, { key: "ArrowUp" });
-	expect(first).toHaveFocus();
-	expect(router.state.location.pathname).toBe("/");
-});
-
-it("opens the available path when session storage is unavailable", async () => {
-	vi.stubGlobal(
-		"matchMedia",
-		vi.fn().mockReturnValue({
-			matches: false,
-			addEventListener: vi.fn(),
-			removeEventListener: vi.fn(),
-		}),
-	);
-	const storage = vi
-		.spyOn(window, "sessionStorage", "get")
-		.mockImplementation(() => {
-			throw new DOMException("Storage unavailable", "SecurityError");
-		});
-	try {
-		const router = createMemoryRouter([
-			{ path: "/", element: <Home /> },
-			{ path: "/commandments", element: <h1>Commandments</h1> },
-		]);
-		render(
-			<MantineProvider forceColorScheme="light">
-				<RouterProvider router={router} />
-			</MantineProvider>,
-		);
-		fireEvent.click(screen.getByRole("link", { name: "The Ten Commandments" }));
-		expect(
-			await screen.findByRole("heading", { name: "Commandments" }),
-		).toBeInTheDocument();
-	} finally {
-		storage.mockRestore();
-		vi.unstubAllGlobals();
-	}
 });
