@@ -3,7 +3,13 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import App from "./root";
 
+afterEach(() => {
+	vi.restoreAllMocks();
+	vi.unstubAllGlobals();
+});
+
 it("lets a reader change appearance without leaving the page", async () => {
+	const consoleError = vi.spyOn(console, "error");
 	vi.stubGlobal(
 		"matchMedia",
 		vi.fn().mockReturnValue({
@@ -33,4 +39,9 @@ it("lets a reader change appearance without leaving the page", async () => {
 	expect(
 		screen.getByRole("heading", { name: "Commandments" }),
 	).toBeInTheDocument();
+	expect(consoleError).not.toHaveBeenCalledWith(
+		expect.stringContaining(
+			"Encountered a script tag while rendering React component",
+		),
+	);
 });

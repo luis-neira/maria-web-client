@@ -59,6 +59,13 @@ export function Layout({ children }: { children: React.ReactNode }) {
 						{children}
 					</Container>
 				</MantineProvider>
+				{/* Align the prerendered appearance radios with ColorSchemeScript before hydration. */}
+				<script
+					// biome-ignore lint/security/noDangerouslySetInnerHtml: This script is a constant and contains no user input.
+					dangerouslySetInnerHTML={{
+						__html: `document.querySelectorAll('.appearance-control input').forEach(function (input) { input.checked = input.value === document.documentElement.getAttribute('data-mantine-color-scheme'); });`,
+					}}
+				/>
 				<ScrollRestoration />
 				<Scripts />
 			</body>
@@ -98,30 +105,21 @@ function AppearanceControl() {
 	}
 
 	return (
-		<>
-			<fieldset className="appearance-control">
-				<legend>Appearance</legend>
-				{(["light", "dark"] as const).map((value) => (
-					<label key={value}>
-						<input
-							type="radio"
-							name="appearance"
-							value={value}
-							checked={scheme === value}
-							onChange={handleChange}
-						/>
-						<span>{value === "light" ? "Light" : "Dark"}</span>
-					</label>
-				))}
-			</fieldset>
-			{/* The constant script aligns the prerendered radios with ColorSchemeScript before hydration. */}
-			<script
-				// biome-ignore lint/security/noDangerouslySetInnerHtml: This script is a constant and contains no user input.
-				dangerouslySetInnerHTML={{
-					__html: `document.querySelectorAll('.appearance-control input').forEach(function (input) { input.checked = input.value === document.documentElement.getAttribute('data-mantine-color-scheme'); });`,
-				}}
-			/>
-		</>
+		<fieldset className="appearance-control">
+			<legend>Appearance</legend>
+			{(["light", "dark"] as const).map((value) => (
+				<label key={value}>
+					<input
+						type="radio"
+						name="appearance"
+						value={value}
+						checked={scheme === value}
+						onChange={handleChange}
+					/>
+					<span>{value === "light" ? "Light" : "Dark"}</span>
+				</label>
+			))}
+		</fieldset>
 	);
 }
 
