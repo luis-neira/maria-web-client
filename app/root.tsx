@@ -2,7 +2,6 @@ import "@mantine/core/styles.css";
 import "@fontsource/instrument-serif/400.css";
 import "@fontsource/instrument-serif/400-italic.css";
 import "@fontsource-variable/inter";
-import "./appearance.css";
 import "./navigation.css";
 
 import {
@@ -26,8 +25,8 @@ import {
 	ScrollRestoration,
 	useNavigation,
 } from "react-router";
-
 import type { Route } from "./+types/root";
+import styles from "./appearance.module.css";
 import { cssVariablesResolver, theme } from "./theme";
 
 export function meta() {
@@ -64,7 +63,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
 				<script
 					// biome-ignore lint/security/noDangerouslySetInnerHtml: This script is a constant and contains no user input.
 					dangerouslySetInnerHTML={{
-						__html: `document.querySelectorAll('.appearance-control input').forEach(function (input) { input.checked = input.value === document.documentElement.getAttribute('data-mantine-color-scheme'); });`,
+						__html: `document.querySelectorAll('[data-appearance-control] input').forEach(function (input) { input.checked = input.value === document.documentElement.getAttribute('data-mantine-color-scheme'); });`,
 					}}
 				/>
 				<ScrollRestoration />
@@ -108,7 +107,7 @@ function AppearanceControl() {
 	}
 
 	return (
-		<fieldset className="appearance-control">
+		<fieldset className={styles["appearance-control"]} data-appearance-control>
 			<legend>Appearance</legend>
 			{(["light", "dark"] as const).map((value) => (
 				<label key={value}>

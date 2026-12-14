@@ -9,10 +9,6 @@ main:has(.home) {
 	display: flex;
 	flex-direction: column;
 }
-main:has(.home) .appearance-control {
-	align-self: flex-end;
-	justify-content: flex-end;
-}
 .home {
 	flex: 1;
 	display: flex;

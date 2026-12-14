@@ -35,3 +35,8 @@
 	outline: 3px solid var(--mantine-color-anchor);
 	outline-offset: 2px;
 }
+
+main:has([data-home]) .appearance-control {
+	align-self: flex-end;
+	justify-content: flex-end;
+}
