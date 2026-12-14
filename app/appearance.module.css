@@ -1,4 +1,4 @@
-.appearance-control {
+.appearanceControl {
 	border: 0;
 	padding: 0;
 	margin: 0 0 var(--mantine-spacing-lg);
@@ -8,11 +8,11 @@
 	width: fit-content;
 	view-transition-name: appearance-control;
 }
-.appearance-control legend {
+.appearanceControl legend {
 	padding: 0;
 	margin-bottom: var(--mantine-spacing-xs);
 }
-.appearance-control label {
+.appearanceControl label {
 	display: inline-flex;
 	align-items: center;
 	gap: 0.5rem;
@@ -22,16 +22,21 @@
 	border-radius: var(--mantine-radius-default);
 	cursor: pointer;
 }
-.appearance-control label:has(input:checked) {
+.appearanceControl label:has(input:checked) {
 	background: var(--app-selected);
 	font-weight: 700;
 }
-.appearance-control input {
+.appearanceControl input {
 	accent-color: var(--mantine-color-anchor);
 	width: 1.125rem;
 	height: 1.125rem;
 }
-.appearance-control label:has(input:focus-visible) {
+.appearanceControl label:has(input:focus-visible) {
 	outline: 3px solid var(--mantine-color-anchor);
 	outline-offset: 2px;
+}
+
+main:has([data-home]) .appearanceControl {
+	align-self: flex-end;
+	justify-content: flex-end;
 }
