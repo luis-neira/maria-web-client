@@ -1,5 +1,5 @@
 import { MantineProvider } from "@mantine/core";
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import Home from "../../home/routes/home";
 import SpiritualPreparation from "./preparation";
@@ -157,6 +157,30 @@ it("opens spiritual preparation using only choice-independent requests and URLs"
 	]);
 });
 
+it.each([
+	["Category", "Clerical state"],
+	["State of life", "Single"],
+])(
+	"clears the confirmed choice when editing %s after going back",
+	async (group, option) => {
+		const router = renderExamination("/examination");
+		const next = await screen.findByRole("button", { name: "Continue" });
+		chooseOption("Category", "Lay state");
+		chooseOption("State of life", "Married");
+		fireEvent.click(next);
+		await screen.findByRole("heading", { name: "Spiritual preparation" });
+
+		await act(() => router.navigate(-1));
+		expect(screen.getByRole("radio", { name: "Married" })).toBeChecked();
+		chooseOption(group, option);
+		await act(() => router.navigate(1));
+
+		expect(
+			await screen.findByRole("heading", { name: "Examination of Conscience" }),
+		).toBeVisible();
+	},
+);
+
 it("starts fresh after Home even when session storage is unavailable", async () => {
 	vi.spyOn(window, "sessionStorage", "get").mockImplementation(() => {
 		throw new DOMException("Storage unavailable", "SecurityError");
@@ -190,6 +214,7 @@ it("returns Home when preparation is opened without an in-memory session", async
 });
 
 it("offers a retry when the catalog is malformed", async () => {
+	vi.spyOn(console, "warn").mockImplementationOnce(() => {});
 	vi.mocked(fetch).mockResolvedValueOnce(
 		Response.json({ data: [{ key: "lay-state" }] }),
 	);

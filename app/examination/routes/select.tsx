@@ -34,7 +34,8 @@ function selectionReducer(draft: SelectionDraft, action: SelectionAction) {
 }
 
 export default function SelectStateOfLife() {
-	const { catalog, selection, setSelection } = useExaminationSession();
+	const { catalog, selection, onSelectionCleared, onSelectionConfirmed } =
+		useExaminationSession();
 	const [{ categoryKey, stateOfLifeKey }, dispatch] = useReducer(
 		selectionReducer,
 		{
@@ -59,17 +60,17 @@ export default function SelectStateOfLife() {
 
 	function handleCategoryChange(key: string) {
 		dispatch({ type: "categoryChanged", key });
-		setSelection(undefined);
+		onSelectionCleared();
 	}
 
 	function handleStateOfLifeChange(key: string) {
 		dispatch({ type: "stateOfLifeChanged", key });
-		setSelection(undefined);
+		onSelectionCleared();
 	}
 
 	function handleContinue() {
 		if (selected) {
-			setSelection(selected.key);
+			onSelectionConfirmed(selected.key);
 			void navigate(href("/examination/preparation"));
 		}
 	}
