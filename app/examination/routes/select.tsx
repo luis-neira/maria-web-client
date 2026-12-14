@@ -74,15 +74,9 @@ export default function SelectStateOfLife() {
 		}
 	}
 
-	return (
-		<Stack gap="lg">
-			<div>
-				<Title mb="xs">Choose your state of life</Title>
-				<Text>
-					Your choice helps guide you to reflections for your circumstances.
-				</Text>
-			</div>
-			{!catalog ? (
+	function renderCatalogContent() {
+		if (!catalog) {
+			return (
 				<div>
 					<Text role="alert">State of life options could not be loaded.</Text>
 					<Button
@@ -96,41 +90,57 @@ export default function SelectStateOfLife() {
 						Try again
 					</Button>
 				</div>
-			) : catalog.categories.length === 0 ? (
-				<Text>No categories are available.</Text>
-			) : (
-				<>
+			);
+		}
+
+		if (catalog.categories.length === 0) {
+			return <Text>No categories are available.</Text>;
+		}
+
+		return (
+			<>
+				<OptionGroup
+					legend="Category"
+					name="state-of-life-category"
+					options={catalog.categories}
+					selectedKey={category?.key}
+					onChange={handleCategoryChange}
+				/>
+				{choices && (
 					<OptionGroup
-						legend="Category"
-						name="state-of-life-category"
-						options={catalog.categories}
-						selectedKey={category?.key}
-						onChange={handleCategoryChange}
-					/>
-					{choices && (
-						<OptionGroup
-							legend="State of life"
-							name="state-of-life"
-							options={choices}
-							selectedKey={selected?.key}
-							onChange={handleStateOfLifeChange}
-						>
-							{choices.length === 0 && (
-								<Text>No states of life are available in this category.</Text>
-							)}
-						</OptionGroup>
-					)}
-					<Button
-						size="md"
-						mih="2.75rem"
-						autoContrast
-						disabled={!selected}
-						onClick={handleContinue}
+						legend="State of life"
+						name="state-of-life"
+						options={choices}
+						selectedKey={selected?.key}
+						onChange={handleStateOfLifeChange}
 					>
-						Continue
-					</Button>
-				</>
-			)}
+						{choices.length === 0 && (
+							<Text>No states of life are available in this category.</Text>
+						)}
+					</OptionGroup>
+				)}
+				<Button
+					size="md"
+					mih="2.75rem"
+					autoContrast
+					disabled={!selected}
+					onClick={handleContinue}
+				>
+					Continue
+				</Button>
+			</>
+		);
+	}
+
+	return (
+		<Stack gap="lg">
+			<div>
+				<Title mb="xs">Choose your state of life</Title>
+				<Text>
+					Your choice helps guide you to reflections for your circumstances.
+				</Text>
+			</div>
+			{renderCatalogContent()}
 			<Anchor component={Link} to={href("/")} w="fit-content">
 				Return Home
 			</Anchor>
