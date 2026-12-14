@@ -40,6 +40,7 @@ export default function Home() {
 						component={Link}
 						to={href("/examination")}
 						className="home-link"
+						viewTransition
 					>
 						<span aria-hidden="true">†</span>
 						<span>Begin Examination</span>

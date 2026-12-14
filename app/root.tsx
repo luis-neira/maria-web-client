@@ -3,6 +3,7 @@ import "@fontsource/instrument-serif/400.css";
 import "@fontsource/instrument-serif/400-italic.css";
 import "@fontsource-variable/inter";
 import "./appearance.css";
+import "./navigation.css";
 
 import {
 	Code,
@@ -71,7 +72,7 @@ export default function App() {
 	return (
 		<>
 			<AppearanceControl />
-			{state === "loading" && <LoadingPage />}
+			{state === "loading" && <LoadingPage pending />}
 			<Outlet />
 		</>
 	);
@@ -124,15 +125,16 @@ function AppearanceControl() {
 	);
 }
 
-function LoadingPage() {
+function LoadingPage({ pending = false }: { pending?: boolean }) {
 	return (
 		<Text
 			component="p"
 			role="status"
-			pos="sticky"
-			top={0}
+			className={pending ? "navigation-status" : undefined}
+			pos={pending ? "fixed" : "sticky"}
+			top={pending ? undefined : 0}
 			bg="var(--mantine-color-body)"
-			mb="md"
+			mb={pending ? undefined : "md"}
 		>
 			Loading…
 		</Text>

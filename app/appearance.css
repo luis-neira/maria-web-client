@@ -5,6 +5,8 @@
 	display: flex;
 	flex-wrap: wrap;
 	gap: var(--mantine-spacing-xs);
+	width: fit-content;
+	view-transition-name: appearance-control;
 }
 .appearance-control legend {
 	padding: 0;
