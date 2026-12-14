@@ -26,7 +26,8 @@ import {
 	useNavigation,
 } from "react-router";
 import type { Route } from "./+types/root";
-import styles from "./appearance.module.css";
+import appearanceStyles from "./appearance.module.css";
+import navigationStyles from "./navigation.module.css";
 import { cssVariablesResolver, theme } from "./theme";
 
 export function meta() {
@@ -107,7 +108,10 @@ function AppearanceControl() {
 	}
 
 	return (
-		<fieldset className={styles["appearance-control"]} data-appearance-control>
+		<fieldset
+			className={appearanceStyles["appearance-control"]}
+			data-appearance-control
+		>
 			<legend>Appearance</legend>
 			{(["light", "dark"] as const).map((value) => (
 				<label key={value}>
@@ -130,7 +134,7 @@ function LoadingPage({ pending = false }: { pending?: boolean }) {
 		<Text
 			component="p"
 			role="status"
-			className={pending ? "navigation-status" : undefined}
+			className={pending ? navigationStyles.navigationStatus : undefined}
 			pos={pending ? "fixed" : "sticky"}
 			top={pending ? undefined : 0}
 			bg="var(--mantine-color-body)"
