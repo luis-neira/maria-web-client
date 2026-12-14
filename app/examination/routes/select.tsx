@@ -1,8 +1,15 @@
 import { Anchor, Button, Stack, Text, Title } from "@mantine/core";
 import { type ChangeEvent, useReducer } from "react";
-import { href, Link, useNavigate, useRevalidator } from "react-router";
+import {
+	href,
+	Link,
+	useNavigate,
+	useRevalidator,
+	useRouteLoaderData,
+} from "react-router";
 import type { CatalogOption } from "../api";
-import { useExaminationSession } from "./session";
+import { examinationRouteId } from "../route-ids";
+import { type clientLoader, useExaminationSession } from "./session";
 import "./select.css";
 
 export function meta() {
@@ -16,7 +23,11 @@ type SelectionDraft = {
 
 type SelectionAction =
 	| { type: "categoryChanged"; key: string }
-	| { type: "stateOfLifeChanged"; key: string };
+	| {
+			type: "stateOfLifeChanged";
+			key: string;
+			categoryKey: string | undefined;
+	  };
 
 function assertNever(action: never): never {
 	throw new Error(`Unexpected selection action: ${JSON.stringify(action)}`);
@@ -27,32 +38,44 @@ function selectionReducer(draft: SelectionDraft, action: SelectionAction) {
 		case "categoryChanged":
 			return { categoryKey: action.key, stateOfLifeKey: undefined };
 		case "stateOfLifeChanged":
-			return { ...draft, stateOfLifeKey: action.key };
+			return {
+				categoryKey: draft.categoryKey ?? action.categoryKey,
+				stateOfLifeKey: action.key,
+			};
 		default:
 			return assertNever(action);
 	}
 }
 
 export default function SelectStateOfLife() {
-	const { catalog, selection, onSelectionCleared, onSelectionConfirmed } =
+	const loaderData =
+		useRouteLoaderData<typeof clientLoader>(examinationRouteId);
+	const { confirmedStateOfLifeKey, onSelectionCleared, onSelectionConfirmed } =
 		useExaminationSession();
-	const [{ categoryKey, stateOfLifeKey }, dispatch] = useReducer(
-		selectionReducer,
-		{
-			categoryKey: selection?.stateOfLifeCategoryKey,
-			stateOfLifeKey: selection?.key,
-		},
-	);
+	const [draft, dispatch] = useReducer(selectionReducer, {
+		categoryKey: undefined,
+		stateOfLifeKey: confirmedStateOfLifeKey,
+	});
 	const { revalidate, state } = useRevalidator();
 	const navigate = useNavigate();
 
+	if (!loaderData) {
+		throw new Error(
+			"The examination route did not provide catalog loader data.",
+		);
+	}
+	const { catalog } = loaderData;
+	const categoryKey =
+		draft.categoryKey ??
+		catalog?.statesOfLife.find(({ key }) => key === draft.stateOfLifeKey)
+			?.stateOfLifeCategoryKey;
 	const category = catalog?.categories.find(({ key }) => key === categoryKey);
 	const choices = category
 		? catalog?.statesOfLife.filter(
 				(option) => option.stateOfLifeCategoryKey === category.key,
 			)
 		: undefined;
-	const selected = choices?.find(({ key }) => key === stateOfLifeKey);
+	const selected = choices?.find(({ key }) => key === draft.stateOfLifeKey);
 
 	function handleRetry() {
 		void revalidate();
@@ -64,7 +87,7 @@ export default function SelectStateOfLife() {
 	}
 
 	function handleStateOfLifeChange(key: string) {
-		dispatch({ type: "stateOfLifeChanged", key });
+		dispatch({ type: "stateOfLifeChanged", key, categoryKey });
 		onSelectionCleared();
 	}
 

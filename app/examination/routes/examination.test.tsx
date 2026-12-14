@@ -2,6 +2,7 @@ import { MantineProvider } from "@mantine/core";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import Home from "../../home/routes/home";
+import { examinationRouteId } from "../route-ids";
 import SpiritualPreparation from "./preparation";
 import SelectStateOfLife from "./select";
 import Examination, { clientLoader } from "./session";
@@ -41,6 +42,7 @@ function renderExamination(initialUrl = "/") {
 		[
 			{ path: "/", Component: Home },
 			{
+				id: examinationRouteId,
 				path: "/examination",
 				Component: Examination,
 				loader: clientLoader,
@@ -155,6 +157,59 @@ it("opens spiritual preparation using only choice-independent requests and URLs"
 		{ signal: expect.any(AbortSignal) },
 		{ signal: expect.any(AbortSignal) },
 	]);
+});
+
+it("keeps the confirmed choice when catalog revalidation fails", async () => {
+	const router = renderExamination("/examination");
+	const next = await screen.findByRole("button", { name: "Continue" });
+	chooseOption("Category", "Lay state");
+	chooseOption("State of life", "Married");
+	fireEvent.click(next);
+	await screen.findByRole("heading", { name: "Spiritual preparation" });
+
+	vi.spyOn(console, "warn").mockImplementationOnce(() => {});
+	vi.mocked(fetch).mockRejectedValueOnce(new TypeError("Failed to fetch"));
+	await act(() => router.revalidate());
+
+	expect(
+		screen.getByRole("heading", { name: "Spiritual preparation" }),
+	).toBeVisible();
+
+	await act(() => router.navigate(-1));
+	expect(screen.getByRole("alert")).toHaveTextContent(
+		"State of life options could not be loaded.",
+	);
+	fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+
+	expect(await screen.findByRole("radio", { name: "Married" })).toBeChecked();
+});
+
+it("keeps the draft category when a refresh removes the edited state of life", async () => {
+	const router = renderExamination("/examination");
+	const next = await screen.findByRole("button", { name: "Continue" });
+	chooseOption("Category", "Lay state");
+	chooseOption("State of life", "Married");
+	fireEvent.click(next);
+	await screen.findByRole("heading", { name: "Spiritual preparation" });
+
+	await act(() => router.navigate(-1));
+	chooseOption("State of life", "Single");
+	vi.mocked(fetch).mockImplementation(async (input) => {
+		const url = String(input);
+		if (new URL(url).pathname === statesPath) {
+			return Response.json({
+				data: states.filter(({ key }) => key !== "single"),
+			});
+		}
+		return publicCatalogResponse(url);
+	});
+	await act(() => router.revalidate());
+
+	expect(screen.getByRole("radio", { name: "Lay state" })).toBeChecked();
+	expect(
+		screen.queryByRole("radio", { name: "Single" }),
+	).not.toBeInTheDocument();
+	expect(screen.getByRole("button", { name: "Continue" })).toBeDisabled();
 });
 
 it.each([

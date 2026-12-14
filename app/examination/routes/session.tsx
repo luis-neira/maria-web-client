@@ -1,6 +1,6 @@
-import { useCallback, useState } from "react";
-import { Outlet, useLoaderData, useOutletContext } from "react-router";
-import { loadStateOfLifeCatalog, type StateOfLife } from "../api";
+import { useState } from "react";
+import { Outlet, useOutletContext } from "react-router";
+import { loadStateOfLifeCatalog } from "../api";
 import type { Route } from "./+types/session";
 
 export async function clientLoader({
@@ -18,8 +18,7 @@ export async function clientLoader({
 }
 
 type ExaminationSession = {
-	catalog: Awaited<ReturnType<typeof clientLoader>>["catalog"];
-	selection: StateOfLife | undefined;
+	confirmedStateOfLifeKey: string | undefined;
 	onSelectionCleared: () => void;
 	onSelectionConfirmed: (key: string) => void;
 };
@@ -29,27 +28,23 @@ export function useExaminationSession() {
 }
 
 export default function Examination() {
-	const { catalog } = useLoaderData<typeof clientLoader>();
 	// Leaving the examination routes unmounts this state, including on a fresh visit.
-	const [stateOfLifeKey, setStateOfLifeKey] = useState<string>();
-	const selection = catalog?.statesOfLife.find(
-		(state) => state.key === stateOfLifeKey,
-	);
+	const [confirmedStateOfLifeKey, setConfirmedStateOfLifeKey] =
+		useState<string>();
 
-	const handleSelectionCleared = useCallback(() => {
-		setStateOfLifeKey(undefined);
-	}, []);
+	function handleSelectionCleared() {
+		setConfirmedStateOfLifeKey(undefined);
+	}
 
-	const handleSelectionConfirmed = useCallback((key: string) => {
-		setStateOfLifeKey(key);
-	}, []);
+	function handleSelectionConfirmed(key: string) {
+		setConfirmedStateOfLifeKey(key);
+	}
 
 	return (
 		<Outlet
 			context={
 				{
-					catalog,
-					selection,
+					confirmedStateOfLifeKey,
 					onSelectionCleared: handleSelectionCleared,
 					onSelectionConfirmed: handleSelectionConfirmed,
 				} satisfies ExaminationSession

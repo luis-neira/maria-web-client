@@ -8,14 +8,14 @@ export function meta() {
 }
 
 export default function SpiritualPreparation() {
-	const { selection } = useExaminationSession();
+	const { confirmedStateOfLifeKey } = useExaminationSession();
 	const heading = useRef<HTMLHeadingElement>(null);
 
 	useEffect(() => {
 		heading.current?.focus();
 	}, []);
 
-	if (!selection) {
+	if (confirmedStateOfLifeKey === undefined) {
 		return <Navigate to={href("/")} replace />;
 	}
 
