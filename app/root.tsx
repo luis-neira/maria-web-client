@@ -28,6 +28,7 @@ import {
 } from "react-router";
 
 import type { Route } from "./+types/root";
+import styles from "./navigation.module.css";
 import { cssVariablesResolver, theme } from "./theme";
 
 export function meta() {
@@ -131,7 +132,7 @@ function LoadingPage({ pending = false }: { pending?: boolean }) {
 		<Text
 			component="p"
 			role="status"
-			className={pending ? "navigation-status" : undefined}
+			className={pending ? styles.navigationStatus : undefined}
 			pos={pending ? "fixed" : "sticky"}
 			top={pending ? undefined : 0}
 			bg="var(--mantine-color-body)"
