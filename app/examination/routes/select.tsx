@@ -9,8 +9,8 @@ import {
 } from "react-router";
 import type { CatalogOption } from "../api";
 import { examinationRouteId } from "../route-ids";
+import styles from "./select.module.css";
 import { type clientLoader, useExaminationSession } from "./session";
-import "./select.css";
 
 export function meta() {
 	return [{ title: "Choose your state of life | Examination of Conscience" }];
@@ -200,7 +200,7 @@ function OptionGroup({
 	}
 
 	return (
-		<fieldset className="examination-options">
+		<fieldset className={styles["examination-options"]}>
 			<legend>{legend}</legend>
 			{options.map(({ key, title }) => (
 				<label key={key}>
