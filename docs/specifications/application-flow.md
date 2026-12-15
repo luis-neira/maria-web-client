@@ -23,9 +23,9 @@ Every new session includes preparation before the overview. Show the prototype's
 
 ### Examination catalog and overview
 
-Maria API owns the catalog, ordering, state-of-life eligibility, and stable examination, section and question identities. The client requests the catalog for the chosen state of life; targeted requests are permitted. API-provided identities remain stable when wording or display order changes and distinguish records from different resource families.
+Maria API owns the catalog, ordering and state-of-life eligibility. The client requests the catalog for the chosen state of life; targeted requests are permitted. Each entry provides a title, resource type and path to an existing API resource. Use stable identifiers from the existing resources, qualified by resource family and parent context where necessary so records from different families cannot be confused.
 
-The intended initial catalog presents these as **separate examinations**, in this order, when available:
+The API defines these **separate examinations** in code, in this order:
 
 1. Ten Commandments.
 2. Church precepts.
@@ -33,13 +33,13 @@ The intended initial catalog presents these as **separate examinations**, in thi
 4. Catholic Social Teaching.
 5. The applicable state-of-life examination, if available.
 
-Married and single examinations exist in seed data; other state-of-life examinations may be added through curated data. Availability is determined by the API, not a hard-coded client list. Missing entries are omitted without error. A failed catalog request is a recoverable error, with Retry. Always show the overview, even for one examination. A successful empty catalog shows a neutral state with Change state of life and Return Home. Display API order and each examination's title. Identify previously opened examinations as visited, not completed.
+Always list the four general examinations, including when their resources have no questions. The API adds the applicable state-of-life examination when its existing database record is present, using its stored title. Married and single examinations exist in seed data; additional state-of-life examinations may be added through curated data. Omit an absent state-of-life examination without error. A failed catalog request is a recoverable error, with Retry. Always show the overview, even for one examination. If a successful empty catalog is received, show a neutral state with Change state of life and Return Home. Display API order and each examination's title. Identify previously opened examinations as visited, not completed.
 
 Selecting any examination is optional and independent of visiting another. The overview gives access to Review Reflections and Change state of life. Changes to the catalog during an active session are outside the scenarios for this phase.
 
 ### Content and navigation
 
-The API provides a consistent content interface for each examination: retrieve all its sections and questions together when selected, including support for questions without sections. Reuse existing curated records, wording and ordering; retain source organization and do not rewrite, infer relationships, or deduplicate similar questions across examinations. The Order of Penance's introductory questions are the first selectable group in its section overview, before the Gospel sayings.
+When an examination is selected, the client uses its resource type and path to load all its sections and questions through the existing API endpoints. The client constructs the necessary nested requests; the catalog does not list every section or question endpoint. A new resource type may require new client loading code. Do not add a duplicate common-content endpoint. Reuse existing curated records, wording and ordering; retain source organization and do not rewrite, infer relationships, or deduplicate similar questions across examinations. The Order of Penance's introductory questions are the first selectable group in its section overview, before the Gospel sayings.
 
 A sectioned examination opens its section overview, including on revisits. Visitors may open any section; identify visited sections as navigation history only. A sectionless examination opens its questions directly. A successful empty examination or section shows a neutral empty state and retains navigation and summary access; it is not a retrieval failure.
 
@@ -76,9 +76,9 @@ Follow the design-system specification and established Mantine theme and CSS Mod
 Test observable behavior at appropriate unit, integration and real-browser levels, following each repository's testing standards. Cover:
 
 - Home entry; progressive single state-of-life selection; correction, validation and retry; preparation with the example prayer and bookmark guidance.
-- API catalog order and eligibility; missing entries omitted; empty and failed catalog responses distinguished; the overview always shown, including a single choice.
+- API catalog order and eligibility; four general entries present even when empty; absent state-of-life examination omitted; empty and failed catalog responses distinguished; the overview always shown, including a single choice.
 - Separate examinations and preserved content, stable identities, the Order of Penance opening group, sectioned and sectionless content, empty examination and section states, free navigation and visited indicators.
-- On-demand complete examination loading; content error, Retry and return; navigation of already loaded content after connectivity loss without further content requests.
+- On-demand complete examination loading through existing endpoints; content error, Retry and return; navigation of already loaded content after connectivity loss without further content requests.
 - Accessible reversible marking across multiple examinations, a grouped and revisable summary, neutral empty summary, restoration of prior context and no completion requirement.
 - Conclusion and return to reflections; ending, abandonment and state-of-life replacement; confirmation/cancellation with marks; refresh resets the session and discarded history is not restored.
 - Mobile and desktop journeys, keyboard and assistive technology, light and dark themes, reduced motion, readable contrast and no horizontal overflow.
