@@ -1,12 +1,16 @@
 # Examination of Conscience
 
-The examination guides a visitor through private reflection with curated Catholic questions.
+The application guides a visitor through reflection with curated Catholic questions.
 
 ## Language
 
+**Examination**
+
+A curated collection of Examination questions presented as a distinct choice, with its original organization preserved.
+
 **Examination session**
 
-A visitor’s temporary, private examination. It begins when they confirm their state of life and includes their personal progress and any questions they mark.
+A visitor’s reflection across the Examinations available for their confirmed state of life, including any questions they mark.
 
 **Confirmed state of life**
 
