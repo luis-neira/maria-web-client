@@ -17,12 +17,15 @@ import {
 } from "@mantine/core";
 import { ViewTransition } from "react";
 import {
+	href,
 	isRouteErrorResponse,
+	Link,
 	Links,
 	Meta,
 	Outlet,
 	Scripts,
 	ScrollRestoration,
+	useLocation,
 	useNavigation,
 } from "react-router";
 import type { Route } from "./+types/root";
@@ -91,6 +94,7 @@ export function HydrateFallback() {
 }
 
 function AppearanceControl() {
+	const { pathname } = useLocation();
 	const scheme = useComputedColorScheme("light");
 	const { setColorScheme } = useMantineColorScheme();
 
@@ -99,16 +103,27 @@ function AppearanceControl() {
 	}
 
 	return (
-		<button
-			type="button"
-			className={appearanceStyles.appearanceControl}
-			aria-label={
-				scheme === "dark" ? "Switch to light theme" : "Switch to dark theme"
-			}
-			onClick={handleToggle}
-		>
-			<span aria-hidden="true">{scheme === "dark" ? "☀" : "☾"}</span>
-		</button>
+		<div className={appearanceStyles.controls}>
+			<button
+				type="button"
+				className={appearanceStyles.control}
+				aria-label={
+					scheme === "dark" ? "Switch to light theme" : "Switch to dark theme"
+				}
+				onClick={handleToggle}
+			>
+				<span aria-hidden="true">{scheme === "dark" ? "☀" : "☾"}</span>
+			</button>
+			{pathname !== "/" && (
+				<Link
+					to={href("/")}
+					className={appearanceStyles.control}
+					aria-label="Close examination and return home"
+				>
+					<span aria-hidden="true">×</span>
+				</Link>
+			)}
+		</div>
 	);
 }
 

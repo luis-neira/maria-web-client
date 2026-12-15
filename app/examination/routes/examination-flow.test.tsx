@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import Home from "../../home/routes/home";
 import { httpClient } from "../../http/client";
+import App from "../../root";
 
 vi.mock("../../http/client", () => ({ httpClient: { getJson: vi.fn() } }));
 
@@ -70,17 +71,22 @@ function renderExamination(initialUrl = "/") {
 	const user = userEvent.setup();
 	const router = createMemoryRouter(
 		[
-			{ path: "/", Component: Home },
 			{
-				id: examinationRouteId,
-				path: "/examination",
-				Component: Examination,
-				loader: clientLoader,
-				HydrateFallback: Loading,
+				Component: App,
 				children: [
-					{ index: true, Component: SelectStateOfLife },
-					{ path: "preparation", Component: SpiritualPreparation },
-					{ path: "common", Component: CommonExamination },
+					{ path: "/", Component: Home },
+					{
+						id: examinationRouteId,
+						path: "/examination",
+						Component: Examination,
+						loader: clientLoader,
+						HydrateFallback: Loading,
+						children: [
+							{ index: true, Component: SelectStateOfLife },
+							{ path: "preparation", Component: SpiritualPreparation },
+							{ path: "common", Component: CommonExamination },
+						],
+					},
 				],
 			},
 		],
@@ -354,7 +360,14 @@ describe("examination flow", () => {
 			await chooseOption(user, "State of life", "Married");
 			await user.click(screen.getByRole("button", { name: "Continue" }));
 			await screen.findByRole("heading", { name: "In the presence of God." });
-			await user.click(screen.getByRole("link", { name: "Return Home" }));
+			await user.click(
+				screen.getByRole("link", { name: "Close examination and return home" }),
+			);
+			expect(
+				screen.queryByRole("link", {
+					name: "Close examination and return home",
+				}),
+			).not.toBeInTheDocument();
 			await user.click(
 				await screen.findByRole("link", { name: "Begin Examination" }),
 			);

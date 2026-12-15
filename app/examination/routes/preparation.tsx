@@ -71,9 +71,6 @@ export default function SpiritualPreparation() {
 			<Anchor component={Link} to={href("/examination")}>
 				Change state of life
 			</Anchor>
-			<Anchor component={Link} to={href("/")}>
-				Return Home
-			</Anchor>
 		</Stack>
 	);
 }

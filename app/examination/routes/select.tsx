@@ -1,8 +1,7 @@
-import { Anchor, Button, Stack, Text, Title } from "@mantine/core";
+import { Button, Stack, Text, Title } from "@mantine/core";
 import { type ChangeEvent, useReducer } from "react";
 import {
 	href,
-	Link,
 	useNavigate,
 	useRevalidator,
 	useRouteLoaderData,
@@ -181,10 +180,6 @@ export default function SelectStateOfLife() {
 			</div>
 
 			{renderCatalogContent()}
-
-			<Anchor component={Link} to={href("/")} w="fit-content">
-				Return Home
-			</Anchor>
 		</Stack>
 	);
 }
