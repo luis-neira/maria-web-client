@@ -2,6 +2,10 @@
 
 Do not use the global `query-mantine-v7` skill in this repository. Use documentation for the installed Mantine version instead.
 
+### React Router
+
+When configuring routes or working with React Router features, call the Skill tool with `react-router`. Identify the application mode, read the matching skill reference, and consult the documentation for the installed version.
+
 ## Coding style
 
 Follow `CODING_STANDARDS.md` when adding or changing code.
