@@ -262,7 +262,7 @@ describe("examination flow", () => {
 			await user.click(next);
 
 			expect(
-				await screen.findByRole("heading", { name: "Spiritual preparation" }),
+				await screen.findByRole("heading", { name: "In the presence of God." }),
 			).toHaveFocus();
 			expect(router.state.location).toMatchObject({
 				pathname: "/examination/preparation",
@@ -311,7 +311,7 @@ describe("examination flow", () => {
 				await chooseOption(user, "Category", "Lay state");
 				await chooseOption(user, "State of life", "Married");
 				await user.click(next);
-				await screen.findByRole("heading", { name: "Spiritual preparation" });
+				await screen.findByRole("heading", { name: "In the presence of God." });
 
 				await act(() => router.navigate(-1));
 				expect(screen.getByRole("radio", { name: "Married" })).toBeChecked();
@@ -334,7 +334,7 @@ describe("examination flow", () => {
 			await chooseOption(user, "Category", "Lay state");
 			await chooseOption(user, "State of life", "Married");
 			await user.click(next);
-			await screen.findByRole("heading", { name: "Spiritual preparation" });
+			await screen.findByRole("heading", { name: "In the presence of God." });
 			await user.click(screen.getByRole("link", { name: "Return Home" }));
 			await user.click(
 				await screen.findByRole("link", { name: "Begin Examination" }),
@@ -366,7 +366,7 @@ describe("examination flow", () => {
 			await chooseOption(user, "Category", "Lay state");
 			await chooseOption(user, "State of life", "Married");
 			await user.click(next);
-			await screen.findByRole("heading", { name: "Spiritual preparation" });
+			await screen.findByRole("heading", { name: "In the presence of God." });
 
 			vi.spyOn(console, "warn").mockImplementationOnce(() => {});
 			vi.mocked(httpClient.getJson).mockRejectedValueOnce(
@@ -375,7 +375,7 @@ describe("examination flow", () => {
 			await act(() => router.revalidate());
 
 			expect(
-				screen.getByRole("heading", { name: "Spiritual preparation" }),
+				screen.getByRole("heading", { name: "In the presence of God." }),
 			).toBeVisible();
 
 			await act(() => router.navigate(-1));
@@ -394,7 +394,7 @@ describe("examination flow", () => {
 			await chooseOption(user, "Category", "Lay state");
 			await chooseOption(user, "State of life", "Married");
 			await user.click(next);
-			await screen.findByRole("heading", { name: "Spiritual preparation" });
+			await screen.findByRole("heading", { name: "In the presence of God." });
 
 			await act(() => router.navigate(-1));
 			await chooseOption(user, "State of life", "Single");

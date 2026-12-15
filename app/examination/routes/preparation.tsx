@@ -22,23 +22,25 @@ export default function SpiritualPreparation() {
 
 	return (
 		<Stack gap="lg" className={styles.preparation}>
-			<Title ref={heading} tabIndex={-1}>
-				Spiritual preparation
+			<Text className={styles.eyebrow}>Preparation</Text>
+			<Title ref={heading} tabIndex={-1} className={styles.title}>
+				In the presence of God.
 			</Title>
+			<Text className={styles.introduction}>
+				Before you look within, turn your heart toward Him.
+			</Text>
 			<div className={styles.ornament} aria-hidden="true">
 				<span />
 			</div>
+			<Text className={styles.eyebrow}>Opening prayer</Text>
 			<Text className={styles.prayer}>
 				Come, Holy Ghost, fill the hearts of Thy faithful and kindle in them the
 				fire of Thy love.
 			</Text>
-			<Text>
-				Be still for a moment, and invite the Holy Spirit to guide you. As you
-				journey through these questions, take the time you need. Look honestly
-				into your heart, and remember that God’s mercy is greater than any
-				burden you carry.
+			<Text className={styles.description}>
+				Reflect honestly before God. Take your time.
 			</Text>
-			<Text className={styles.guidance}>
+			<div className={styles.guidance}>
 				<svg aria-hidden="true" viewBox="0 0 24 28" className={styles.bookmark}>
 					<path
 						d="M5 3H19V24L12 19 5 24Z"
@@ -48,16 +50,23 @@ export default function SpiritualPreparation() {
 						strokeLinejoin="round"
 					/>
 				</svg>
-				When a question speaks to your heart, you may use the bookmark symbol to
-				keep it for reflection. It is simply a private reminder, never a
-				judgment or an admission of sin.
-			</Text>
+				<div>
+					<Text fw={600}>Mark for reflection</Text>
+					<Text className={styles.guidanceText}>
+						When a question speaks to your heart, you may use the bookmark
+						symbol to keep it for reflection. It is simply a private reminder,
+						never a judgment or an admission of sin.
+					</Text>
+				</div>
+			</div>
 			<Anchor
 				className={styles.primary}
 				component={Link}
 				to={href("/examination/common")}
 			>
+				<span aria-hidden="true">†</span>
 				Continue to the examination
+				<span aria-hidden="true">†</span>
 			</Anchor>
 			<Anchor component={Link} to={href("/examination")}>
 				Change state of life
