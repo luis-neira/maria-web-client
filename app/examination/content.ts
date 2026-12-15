@@ -8,6 +8,7 @@ export type Section = {
 };
 export type Collection = {
 	title: string;
+	description: string;
 	sections: Section[];
 	questions?: Question[];
 };
@@ -85,13 +86,26 @@ export async function loadCommonExamination(
 			grouped("social-teaching-themes", "id", "title", signal),
 		]);
 	return [
-		{ title: "Ten Commandments", sections: commandments },
-		{ title: "Church precepts", sections: precepts },
+		{
+			title: "Ten Commandments",
+			description: "Reflect on the commandments.",
+			sections: commandments,
+		},
+		{
+			title: "Church precepts",
+			description: "Reflect on the precepts of the Church.",
+			sections: precepts,
+		},
 		{
 			title: "Order of Penance",
+			description: "Reflect on the questions and sayings of the Gospel.",
 			questions: preparation,
 			sections: gospel,
 		},
-		{ title: "Catholic social teaching", sections: social },
+		{
+			title: "Catholic social teaching",
+			description: "Reflect on our responsibilities to others.",
+			sections: social,
+		},
 	];
 }

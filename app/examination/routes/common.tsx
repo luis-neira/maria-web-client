@@ -86,11 +86,21 @@ export default function CommonExamination() {
 							value={index}
 							onClick={handleCollection}
 							className={styles.collectionRow}
+							aria-labelledby={`collection-title-${index}`}
+							aria-describedby={`collection-description-${index}`}
 						>
 							<span className={styles.ordinal} aria-hidden="true">
 								{["I", "II", "III", "IV"][index] ?? index + 1}.
 							</span>
-							<span>{item.title}</span>
+							<span>
+								<span id={`collection-title-${index}`}>{item.title}</span>
+								<span
+									id={`collection-description-${index}`}
+									className={styles.collectionDescription}
+								>
+									{item.description}
+								</span>
+							</span>
 							<span className={styles.chevron} aria-hidden="true">
 								›
 							</span>

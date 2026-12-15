@@ -43,3 +43,11 @@
 	color: var(--mantine-color-dimmed);
 	font-size: 1.5rem;
 }
+
+.collectionDescription {
+	display: block;
+	margin-top: 0.25rem;
+	color: var(--mantine-color-dimmed);
+	font-size: 0.83rem;
+	font-weight: 400;
+}
