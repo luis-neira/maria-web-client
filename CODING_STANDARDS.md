@@ -2,7 +2,11 @@
 
 ## React
 
-- Use the `react-standards` skill when creating or updating React components or hooks, or changing React UI behavior.
+- Call the Skill tool with `react-standards` when creating or updating React components or hooks, or changing React UI behavior.
+
+### React Router
+
+- When configuring routes or working with React Router features, call the Skill tool with `react-router`. Identify the application mode, read the matching skill reference, and consult the documentation for the installed version.
 
 ## Client and server state
 
