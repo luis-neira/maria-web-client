@@ -1,40 +1,78 @@
+.selection {
+	min-height: calc(100dvh - 8rem);
+	align-items: center;
+	justify-content: center;
+	text-align: center;
+	padding: 3rem 0;
+}
+.selection > div:first-child {
+	max-width: 36rem;
+}
+.selection > a {
+	min-height: 3rem;
+	display: inline-flex;
+	align-items: center;
+}
+.ornament {
+	display: flex;
+	align-items: center;
+	gap: 0.7rem;
+	width: 8rem;
+}
+.ornament::before,
+.ornament::after {
+	content: "";
+	height: 1px;
+	background: var(--app-gold);
+	flex: 1;
+}
+.ornament span {
+	width: 0.4rem;
+	height: 0.4rem;
+	background: var(--mantine-color-anchor);
+	transform: rotate(45deg);
+}
 .examinationOptions {
 	min-inline-size: 0;
+	width: min(100%, 28rem);
 	margin: 0;
 	padding: 0;
 	border: 0;
 }
-
 .examinationOptions legend {
 	font-weight: 600;
+	margin: 0 auto var(--mantine-spacing-xs);
 	padding: 0;
-	margin-bottom: var(--mantine-spacing-xs);
 }
-
 .examinationOptions label {
+	position: relative;
 	display: flex;
+	justify-content: center;
 	align-items: center;
-	gap: var(--mantine-spacing-sm);
-	min-height: 2.75rem;
-	padding: var(--mantine-spacing-xs) var(--mantine-spacing-sm);
-	margin-bottom: var(--mantine-spacing-xs);
-	border: 1px solid var(--mantine-color-default-border);
-	border-radius: var(--mantine-radius-default);
+	gap: 0.75rem;
+	min-height: 3rem;
+	padding: 0.6rem;
 	cursor: pointer;
 }
-
 .examinationOptions label:has(input:checked) {
 	background: var(--app-selected);
-	border-color: var(--mantine-color-anchor);
+	color: var(--mantine-color-anchor);
+	font-weight: 600;
 }
-
 .examinationOptions input {
-	flex: none;
-	margin: 0;
-	accent-color: var(--mantine-color-anchor);
+	position: absolute;
+	opacity: 0;
+	width: 1px;
+	height: 1px;
 }
-
 .examinationOptions label:has(input:focus-visible) {
-	outline: 2px solid var(--mantine-color-anchor);
+	outline: 3px solid var(--mantine-color-anchor);
 	outline-offset: 2px;
+}
+.dagger {
+	visibility: hidden;
+	font: 1.5rem var(--mantine-font-family-headings);
+}
+label:has(input:checked) .dagger {
+	visibility: visible;
 }

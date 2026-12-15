@@ -1,42 +1,21 @@
 .appearanceControl {
-	border: 0;
+	position: absolute;
+	top: max(var(--mantine-spacing-md), env(safe-area-inset-top));
+	right: max(var(--mantine-spacing-md), env(safe-area-inset-right));
+	display: grid;
+	place-items: center;
+	width: 3rem;
+	height: 3rem;
 	padding: 0;
-	margin: 0 0 var(--mantine-spacing-lg);
-	display: flex;
-	flex-wrap: wrap;
-	gap: var(--mantine-spacing-xs);
-	width: fit-content;
-	view-transition-name: appearance-control;
-}
-.appearanceControl legend {
-	padding: 0;
-	margin-bottom: var(--mantine-spacing-xs);
-}
-.appearanceControl label {
-	display: inline-flex;
-	align-items: center;
-	gap: 0.5rem;
-	min-height: 2.75rem;
-	padding: 0.5rem 0.75rem;
-	border: 1px solid var(--mantine-color-dimmed);
-	border-radius: var(--mantine-radius-default);
+	border: 1px solid var(--mantine-color-default-border);
+	border-radius: 50%;
+	background: var(--mantine-color-body);
+	color: var(--mantine-color-text);
+	font-size: 1.5rem;
 	cursor: pointer;
+	z-index: 1;
 }
-.appearanceControl label:has(input:checked) {
-	background: var(--app-selected);
-	font-weight: 700;
-}
-.appearanceControl input {
-	accent-color: var(--mantine-color-anchor);
-	width: 1.125rem;
-	height: 1.125rem;
-}
-.appearanceControl label:has(input:focus-visible) {
+.appearanceControl:focus-visible {
 	outline: 3px solid var(--mantine-color-anchor);
-	outline-offset: 2px;
-}
-
-main:has([data-home]) .appearanceControl {
-	align-self: flex-end;
-	justify-content: flex-end;
+	outline-offset: 3px;
 }

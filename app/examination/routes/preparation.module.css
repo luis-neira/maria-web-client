@@ -1,0 +1,52 @@
+.preparation {
+	min-height: calc(100dvh - 8rem);
+	padding: 3rem 0;
+	align-items: center;
+	justify-content: center;
+	text-align: center;
+}
+.preparation > p {
+	max-width: 38rem;
+}
+.prayer {
+	font: 1.35rem / 1.8 var(--mantine-font-family-headings);
+}
+.ornament {
+	display: flex;
+	align-items: center;
+	gap: 0.7rem;
+	width: 8rem;
+}
+.ornament::before,
+.ornament::after {
+	content: "";
+	height: 1px;
+	background: var(--app-gold);
+	flex: 1;
+}
+.ornament span {
+	width: 0.4rem;
+	height: 0.4rem;
+	background: var(--mantine-color-anchor);
+	transform: rotate(45deg);
+}
+.guidance {
+	text-align: left;
+	display: flex;
+	align-items: flex-start;
+	gap: 1rem;
+}
+.bookmark {
+	flex: none;
+	width: 1.5rem;
+	height: 1.75rem;
+	color: var(--mantine-color-anchor);
+}
+.preparation > a {
+	min-height: 3rem;
+	display: inline-flex;
+	align-items: center;
+}
+.primary {
+	font-weight: 600;
+}

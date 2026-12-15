@@ -163,12 +163,15 @@ export default function SelectStateOfLife() {
 	}
 
 	return (
-		<Stack gap="lg">
+		<Stack gap="lg" className={styles.selection}>
 			<div>
 				<Title mb="xs">Choose your state of life</Title>
 				<Text>
 					Your choice helps guide you to reflections for your circumstances.
 				</Text>
+			</div>
+			<div className={styles.ornament} aria-hidden="true">
+				<span />
 			</div>
 
 			{renderCatalogContent()}
@@ -211,7 +214,13 @@ function OptionGroup({
 						checked={selectedKey === key}
 						onChange={handleChange}
 					/>
+					<span aria-hidden="true" className={styles.dagger}>
+						†
+					</span>
 					{title}
+					<span aria-hidden="true" className={styles.dagger}>
+						†
+					</span>
 				</label>
 			))}
 			{children}

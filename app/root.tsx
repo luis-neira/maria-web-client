@@ -60,13 +60,6 @@ export function Layout({ children }: { children: React.ReactNode }) {
 						{children}
 					</Container>
 				</MantineProvider>
-				{/* Align the prerendered appearance radios with ColorSchemeScript before hydration. */}
-				<script
-					// biome-ignore lint/security/noDangerouslySetInnerHtml: This script is a constant and contains no user input.
-					dangerouslySetInnerHTML={{
-						__html: `document.querySelectorAll('[data-appearance-control] input').forEach(function (input) { input.checked = input.value === document.documentElement.getAttribute('data-mantine-color-scheme'); });`,
-					}}
-				/>
 				<ScrollRestoration />
 				<Scripts />
 			</body>
@@ -98,34 +91,24 @@ export function HydrateFallback() {
 }
 
 function AppearanceControl() {
-	const scheme = useComputedColorScheme("light", {
-		getInitialValueInEffect: false,
-	});
+	const scheme = useComputedColorScheme("light");
 	const { setColorScheme } = useMantineColorScheme();
 
-	function handleChange(event: React.ChangeEvent<HTMLInputElement>) {
-		setColorScheme(event.currentTarget.value === "dark" ? "dark" : "light");
+	function handleToggle() {
+		setColorScheme(scheme === "dark" ? "light" : "dark");
 	}
 
 	return (
-		<fieldset
+		<button
+			type="button"
 			className={appearanceStyles.appearanceControl}
-			data-appearance-control
+			aria-label={
+				scheme === "dark" ? "Switch to light theme" : "Switch to dark theme"
+			}
+			onClick={handleToggle}
 		>
-			<legend>Appearance</legend>
-			{(["light", "dark"] as const).map((value) => (
-				<label key={value}>
-					<input
-						type="radio"
-						name="appearance"
-						value={value}
-						checked={scheme === value}
-						onChange={handleChange}
-					/>
-					<span>{value === "light" ? "Light" : "Dark"}</span>
-				</label>
-			))}
-		</fieldset>
+			<span aria-hidden="true">{scheme === "dark" ? "☀" : "☾"}</span>
+		</button>
 	);
 }
 

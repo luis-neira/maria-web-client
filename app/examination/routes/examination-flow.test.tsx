@@ -241,7 +241,10 @@ describe("examination flow", () => {
 			await chooseOption(user, "State of life", "Single");
 			await user.click(screen.getByRole("button", { name: "Continue" }));
 			expect(
-				await screen.findByText(/Come, Holy Spirit, fill the hearts/),
+				await screen.findByText(/Come, Holy Ghost, fill the hearts/),
+			).toBeVisible();
+			expect(
+				screen.getByRole("link", { name: "Change state of life" }),
 			).toBeVisible();
 			expect(
 				screen.getByText(/private reminder, never a judgment/),

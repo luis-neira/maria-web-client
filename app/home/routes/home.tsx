@@ -1,5 +1,5 @@
 import { Anchor, Text, Title } from "@mantine/core";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { href, Link } from "react-router";
 import styles from "./home.module.css";
 
@@ -9,10 +9,27 @@ export function meta() {
 
 export default function Home() {
 	const [interacted, setInteracted] = useState(false);
+	const [entering, setEntering] = useState(false);
+	const visited = useRef(false);
+
+	useEffect(() => {
+		if (visited.current) return;
+		visited.current = true;
+		try {
+			if (!sessionStorage.getItem("home-visited")) {
+				sessionStorage.setItem("home-visited", "true");
+				setEntering(true);
+			}
+		} catch {
+			// If session storage is unavailable, show the page without animation.
+		}
+	}, []);
 
 	return (
 		<section
-			className={`${styles.home} ${styles.homeEntering}`}
+			className={
+				entering ? `${styles.home} ${styles.homeEntering}` : styles.home
+			}
 			data-home
 			aria-labelledby="home-title"
 		>

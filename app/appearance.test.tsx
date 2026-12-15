@@ -34,9 +34,12 @@ describe("appearance controls", () => {
 				<RouterProvider router={router} />
 			</MantineProvider>,
 		);
-		expect(screen.getByRole("radio", { name: "Light" })).toBeChecked();
-		fireEvent.click(screen.getByRole("radio", { name: "Dark" }));
-		expect(screen.getByRole("radio", { name: "Dark" })).toBeChecked();
+		fireEvent.click(
+			screen.getByRole("button", { name: "Switch to dark theme" }),
+		);
+		expect(
+			screen.getByRole("button", { name: "Switch to light theme" }),
+		).toBeInTheDocument();
 		expect(
 			screen.getByRole("heading", { name: "Commandments" }),
 		).toBeInTheDocument();
