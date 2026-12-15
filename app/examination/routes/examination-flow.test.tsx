@@ -201,6 +201,9 @@ describe("examination flow", () => {
 					name: "Continue to the examination",
 				}),
 			);
+			expect(
+				await screen.findByRole("heading", { name: "Your Examination" }),
+			).toBeVisible();
 			await user.click(
 				await screen.findByRole("button", { name: "Ten Commandments" }),
 			);

@@ -1,6 +1,7 @@
 import { Anchor, Button, Group, Stack, Text, Title } from "@mantine/core";
 import type { ChangeEvent, MouseEvent } from "react";
 import { href, Link, Navigate } from "react-router";
+import styles from "./common.module.css";
 import { useExaminationSession } from "./session";
 
 export default function CommonExamination() {
@@ -56,7 +57,17 @@ export default function CommonExamination() {
 
 	return (
 		<Stack gap="lg">
-			<Title>The Common Examination of Conscience</Title>
+			{collection ? (
+				<Title>The Common Examination of Conscience</Title>
+			) : (
+				<>
+					<Text className={styles.eyebrow}>The journey ahead</Text>
+					<Title>Your Examination</Title>
+					<Text className={styles.introduction}>
+						Consider your love of God and the life entrusted to you.
+					</Text>
+				</>
+			)}
 			{contentStatus === "loading" && (
 				<Text role="status">Loading examination content…</Text>
 			)}
@@ -67,19 +78,25 @@ export default function CommonExamination() {
 				</div>
 			)}
 			{content && !collection && (
-				<>
-					<Text>Choose a collection for reflection.</Text>
+				<div className={styles.collectionList}>
 					{content.map((item, index) => (
-						<Button
+						<button
+							type="button"
 							key={item.title}
 							value={index}
 							onClick={handleCollection}
-							variant="light"
+							className={styles.collectionRow}
 						>
-							{item.title}
-						</Button>
+							<span className={styles.ordinal} aria-hidden="true">
+								{["I", "II", "III", "IV"][index] ?? index + 1}.
+							</span>
+							<span>{item.title}</span>
+							<span className={styles.chevron} aria-hidden="true">
+								›
+							</span>
+						</button>
 					))}
-				</>
+				</div>
 			)}
 			{collection && (
 				<>

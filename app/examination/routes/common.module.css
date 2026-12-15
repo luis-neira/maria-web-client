@@ -1,0 +1,45 @@
+.eyebrow {
+	color: var(--mantine-color-anchor);
+	font-size: 0.72rem;
+	font-weight: 600;
+	letter-spacing: 0.17em;
+	text-transform: uppercase;
+}
+.introduction {
+	font: italic 1.42rem / 1.5 var(--mantine-font-family-headings);
+}
+.collectionList {
+	border-top: 1px solid var(--mantine-color-default-border);
+}
+.collectionRow {
+	display: grid;
+	grid-template-columns: 2.5rem minmax(0, 1fr) auto;
+	align-items: center;
+	gap: 0.75rem;
+	width: 100%;
+	min-height: 4.25rem;
+	padding: 1.2rem 0.25rem;
+	border: 0;
+	border-bottom: 1px solid var(--mantine-color-default-border);
+	background: transparent;
+	color: var(--mantine-color-text);
+	font: inherit;
+	font-weight: 600;
+	text-align: left;
+	cursor: pointer;
+}
+.collectionRow:hover {
+	color: var(--mantine-color-anchor);
+}
+.collectionRow:focus-visible {
+	outline: 3px solid var(--mantine-color-anchor);
+	outline-offset: 2px;
+}
+.ordinal {
+	color: var(--mantine-color-anchor);
+	font: 1.35rem var(--mantine-font-family-headings);
+}
+.chevron {
+	color: var(--mantine-color-dimmed);
+	font-size: 1.5rem;
+}
