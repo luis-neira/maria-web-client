@@ -1,5 +1,5 @@
 import { MantineProvider } from "@mantine/core";
-import { act, render, screen, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import Home from "../../home/routes/home";
@@ -8,6 +8,7 @@ import { httpClient } from "../../http/client";
 vi.mock("../../http/client", () => ({ httpClient: { getJson: vi.fn() } }));
 
 import { examinationRouteId } from "../route-ids";
+import CommonExamination from "./common";
 import SpiritualPreparation from "./preparation";
 import SelectStateOfLife from "./select";
 import Examination, { clientLoader } from "./session";
@@ -34,6 +35,29 @@ function publicCatalogResponse(url: string) {
 		case statesPath:
 			return { data: states };
 		default:
+			if (url.startsWith("/api/commandments/"))
+				return { data: [{ id: 1, text: "First question" }] };
+			if (url.startsWith("/api/church-precepts/"))
+				return { data: [{ id: 2, text: "Precept question" }] };
+			if (url.startsWith("/api/order-of-penance/gospel-sayings/"))
+				return { data: [{ id: 3, text: "Gospel question" }] };
+			if (url.startsWith("/api/social-teaching-themes/"))
+				return { data: [{ id: 4, text: "Social question" }] };
+			if (url === "/api/commandments")
+				return {
+					data: [
+						{ number: 1, text: "First commandment" },
+						{ number: 2, text: "Second commandment" },
+					],
+				};
+			if (url === "/api/church-precepts")
+				return { data: [{ id: 2, text: "First precept" }] };
+			if (url === "/api/order-of-penance/prep-questions")
+				return { data: [{ id: 3, text: "Preparation question" }] };
+			if (url === "/api/order-of-penance/gospel-sayings")
+				return { data: [{ id: 3, text: "Gospel saying", citation: "Jn 1:1" }] };
+			if (url === "/api/social-teaching-themes")
+				return { data: [{ id: 4, title: "Dignity" }] };
 			throw new Error(`Unexpected Maria API request: ${url}`);
 	}
 }
@@ -56,6 +80,7 @@ function renderExamination(initialUrl = "/") {
 				children: [
 					{ index: true, Component: SelectStateOfLife },
 					{ path: "preparation", Component: SpiritualPreparation },
+					{ path: "common", Component: CommonExamination },
 				],
 			},
 		],
@@ -144,6 +169,84 @@ describe("examination flow", () => {
 	});
 
 	describe("session and navigation", () => {
+		it("recovers from an examination content failure when retried", async () => {
+			const { user } = renderExamination("/examination");
+			await screen.findByRole("button", { name: "Continue" });
+			await chooseOption(user, "Category", "Clerical state");
+			await chooseOption(user, "State of life", "Priest");
+			vi.spyOn(console, "warn").mockImplementation(() => {});
+			vi.mocked(httpClient.getJson).mockImplementationOnce(async () => {
+				throw new TypeError("offline");
+			});
+			await user.click(screen.getByRole("button", { name: "Continue" }));
+			await user.click(
+				screen.getByRole("link", { name: "Continue to the examination" }),
+			);
+			expect(await screen.findByRole("alert")).toHaveTextContent(
+				"The examination content could not be loaded.",
+			);
+			await user.click(screen.getByRole("button", { name: "Try again" }));
+			expect(
+				await screen.findByRole("button", { name: "Ten Commandments" }),
+			).toBeVisible();
+		});
+		it("lets a visitor choose a collection and navigate its sections offline", async () => {
+			const { user } = renderExamination("/examination");
+			await screen.findByRole("button", { name: "Continue" });
+			await chooseOption(user, "Category", "Clerical state");
+			await chooseOption(user, "State of life", "Priest");
+			await user.click(screen.getByRole("button", { name: "Continue" }));
+			await user.click(
+				await screen.findByRole("link", {
+					name: "Continue to the examination",
+				}),
+			);
+			await user.click(
+				await screen.findByRole("button", { name: "Ten Commandments" }),
+			);
+			await user.click(
+				screen.getByRole("button", { name: "First commandment" }),
+			);
+			expect(screen.getByText("First question")).toBeVisible();
+			vi.mocked(httpClient.getJson).mockRejectedValue(new TypeError("offline"));
+			await user.click(screen.getByRole("button", { name: "Next" }));
+			expect(
+				screen.getByRole("heading", { name: "Second commandment" }),
+			).toBeVisible();
+			await user.click(screen.getByRole("button", { name: "All sections" }));
+			expect(
+				screen.getByRole("button", { name: /First commandment.*Visited/ }),
+			).toBeVisible();
+			await user.click(
+				screen.getByRole("link", { name: "Return to preparation" }),
+			);
+			await user.click(
+				screen.getByRole("link", { name: "Continue to the examination" }),
+			);
+			expect(
+				screen.getByRole("button", { name: /First commandment.*Visited/ }),
+			).toBeVisible();
+			await user.click(
+				screen.getByRole("button", { name: "Choose another collection" }),
+			);
+			await user.click(
+				screen.getByRole("button", { name: "Order of Penance" }),
+			);
+			expect(screen.getByText("Preparation question")).toBeVisible();
+		});
+		it("offers the opening prayer and guidance during preparation", async () => {
+			const { user } = renderExamination("/examination");
+			await screen.findByRole("button", { name: "Continue" });
+			await chooseOption(user, "Category", "Lay state");
+			await chooseOption(user, "State of life", "Single");
+			await user.click(screen.getByRole("button", { name: "Continue" }));
+			expect(
+				await screen.findByText(/Come, Holy Spirit, fill the hearts/),
+			).toBeVisible();
+			expect(
+				screen.getByText(/private reminder, never a judgment/),
+			).toBeVisible();
+		});
 		it("opens spiritual preparation using only choice-independent requests and URLs", async () => {
 			const { router, user } = renderExamination();
 			await user.click(screen.getByRole("link", { name: "Begin Examination" }));
@@ -161,18 +264,35 @@ describe("examination flow", () => {
 				hash: "",
 				state: null,
 			});
-			expect(
-				vi
-					.mocked(httpClient.getJson)
-					.mock.calls.map(([url]) => {
-						const { pathname, search, hash } = new URL(
-							String(url),
-							"http://localhost",
-						);
-						return pathname + search + hash;
-					})
-					.sort(),
-			).toEqual([categoryPath, statesPath].sort());
+			await waitFor(() =>
+				expect(
+					vi
+						.mocked(httpClient.getJson)
+						.mock.calls.map(([url]) => {
+							const { pathname, search, hash } = new URL(
+								String(url),
+								"http://localhost",
+							);
+							return pathname + search + hash;
+						})
+						.sort(),
+				).toEqual(
+					[
+						categoryPath,
+						statesPath,
+						"/api/commandments",
+						"/api/commandments/1/questions",
+						"/api/commandments/2/questions",
+						"/api/church-precepts",
+						"/api/church-precepts/2/questions",
+						"/api/order-of-penance/prep-questions",
+						"/api/order-of-penance/gospel-sayings",
+						"/api/order-of-penance/gospel-sayings/3/questions",
+						"/api/social-teaching-themes",
+						"/api/social-teaching-themes/4/questions",
+					].sort(),
+				),
+			);
 		});
 		it.each([
 			["Category", "Clerical state"],
