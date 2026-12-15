@@ -131,6 +131,7 @@ export default function SelectStateOfLife() {
 			<>
 				<OptionGroup
 					legend="Category"
+					prompt="What is your state in life?"
 					name="state-of-life-category"
 					options={catalog.categories}
 					selectedKey={category?.key}
@@ -139,6 +140,8 @@ export default function SelectStateOfLife() {
 				{choices && (
 					<OptionGroup
 						legend="State of life"
+						prompt="Which best describes you?"
+						separated
 						name="state-of-life"
 						options={choices}
 						selectedKey={selected?.key}
@@ -149,27 +152,30 @@ export default function SelectStateOfLife() {
 						)}
 					</OptionGroup>
 				)}
-				<Button
-					size="md"
-					mih="2.75rem"
-					autoContrast
-					disabled={!selected}
-					onClick={handleContinue}
-				>
-					Continue
-				</Button>
+				{selected && (
+					<Button
+						variant="subtle"
+						className={styles.continue}
+						size="md"
+						mih="3.25rem"
+						onClick={handleContinue}
+					>
+						<span aria-hidden="true">†</span>
+						Continue
+						<span aria-hidden="true">†</span>
+					</Button>
+				)}
 			</>
 		);
 	}
 
 	return (
 		<Stack gap="lg" className={styles.selection}>
-			<div>
-				<Title mb="xs">Choose your state of life</Title>
-				<Text>
-					Your choice helps guide you to reflections for your circumstances.
-				</Text>
-			</div>
+			<Text className={styles.eyebrow}>Before we begin</Text>
+			<Title className={styles.title}>Every soul walks a different road.</Title>
+			<Text className={styles.description}>
+				Let us consider the life entrusted to you.
+			</Text>
 			<div className={styles.ornament} aria-hidden="true">
 				<span />
 			</div>
@@ -185,6 +191,8 @@ export default function SelectStateOfLife() {
 
 function OptionGroup({
 	legend,
+	prompt,
+	separated = false,
 	name,
 	options,
 	selectedKey,
@@ -192,6 +200,8 @@ function OptionGroup({
 	children,
 }: {
 	legend: string;
+	prompt: string;
+	separated?: boolean;
 	name: string;
 	options: CatalogOption[];
 	selectedKey: string | undefined;
@@ -203,8 +213,17 @@ function OptionGroup({
 	}
 
 	return (
-		<fieldset className={styles.examinationOptions}>
-			<legend>{legend}</legend>
+		<fieldset
+			className={
+				separated
+					? `${styles.examinationOptions} ${styles.separated}`
+					: styles.examinationOptions
+			}
+		>
+			<legend className={styles.visuallyHidden}>{legend}</legend>
+			<Title order={2} className={styles.prompt}>
+				{prompt}
+			</Title>
 			{options.map(({ key, title }) => (
 				<label key={key}>
 					<input

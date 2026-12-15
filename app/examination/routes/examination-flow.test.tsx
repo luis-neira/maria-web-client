@@ -132,8 +132,15 @@ describe("examination flow", () => {
 	describe("selecting a state of life", () => {
 		it("reveals one category’s choices and clears an incompatible selection", async () => {
 			const { user } = renderExamination("/examination");
-			const next = await screen.findByRole("button", { name: "Continue" });
-			expect(next).toBeDisabled();
+			await screen.findByRole("radio", { name: "Lay state" });
+			expect(
+				screen.getByRole("heading", {
+					name: "Every soul walks a different road.",
+				}),
+			).toBeVisible();
+			expect(
+				screen.queryByRole("button", { name: "Continue" }),
+			).not.toBeInTheDocument();
 			expect(
 				screen.queryByRole("group", { name: "State of life" }),
 			).not.toBeInTheDocument();
@@ -142,20 +149,24 @@ describe("examination flow", () => {
 			expect(
 				screen.queryByRole("radio", { name: "Priest" }),
 			).not.toBeInTheDocument();
-			expect(next).toBeDisabled();
+			expect(
+				screen.queryByRole("button", { name: "Continue" }),
+			).not.toBeInTheDocument();
 
 			const married = await chooseOption(user, "State of life", "Married");
 			expect(married).toBeChecked();
 			expect(await chooseOption(user, "State of life", "Single")).toBeChecked();
 			expect(married).not.toBeChecked();
-			expect(next).toBeEnabled();
+			expect(screen.getByRole("button", { name: "Continue" })).toBeEnabled();
 
 			await chooseOption(user, "Category", "Clerical state");
 			expect(screen.getByRole("radio", { name: "Priest" })).not.toBeChecked();
 			expect(
 				screen.queryByRole("radio", { name: "Single" }),
 			).not.toBeInTheDocument();
-			expect(next).toBeDisabled();
+			expect(
+				screen.queryByRole("button", { name: "Continue" }),
+			).not.toBeInTheDocument();
 
 			await chooseOption(user, "Category", "Lay state");
 			expect(screen.getByRole("radio", { name: "Single" })).not.toBeChecked();
@@ -164,14 +175,16 @@ describe("examination flow", () => {
 			expect(
 				screen.getByText("No states of life are available in this category."),
 			).toBeVisible();
-			expect(next).toBeDisabled();
+			expect(
+				screen.queryByRole("button", { name: "Continue" }),
+			).not.toBeInTheDocument();
 		});
 	});
 
 	describe("session and navigation", () => {
 		it("recovers from an examination content failure when retried", async () => {
 			const { user } = renderExamination("/examination");
-			await screen.findByRole("button", { name: "Continue" });
+			await screen.findByRole("radio", { name: "Lay state" });
 			await chooseOption(user, "Category", "Clerical state");
 			await chooseOption(user, "State of life", "Priest");
 			vi.spyOn(console, "warn").mockImplementation(() => {});
@@ -192,7 +205,7 @@ describe("examination flow", () => {
 		});
 		it("lets a visitor choose a collection and navigate its sections offline", async () => {
 			const { user } = renderExamination("/examination");
-			await screen.findByRole("button", { name: "Continue" });
+			await screen.findByRole("radio", { name: "Lay state" });
 			await chooseOption(user, "Category", "Clerical state");
 			await chooseOption(user, "State of life", "Priest");
 			await user.click(screen.getByRole("button", { name: "Continue" }));
@@ -239,7 +252,7 @@ describe("examination flow", () => {
 		});
 		it("offers the opening prayer and guidance during preparation", async () => {
 			const { user } = renderExamination("/examination");
-			await screen.findByRole("button", { name: "Continue" });
+			await screen.findByRole("radio", { name: "Lay state" });
 			await chooseOption(user, "Category", "Lay state");
 			await chooseOption(user, "State of life", "Single");
 			await user.click(screen.getByRole("button", { name: "Continue" }));
@@ -256,10 +269,10 @@ describe("examination flow", () => {
 		it("opens spiritual preparation using only choice-independent requests and URLs", async () => {
 			const { router, user } = renderExamination();
 			await user.click(screen.getByRole("link", { name: "Begin Examination" }));
-			const next = await screen.findByRole("button", { name: "Continue" });
+			await screen.findByRole("radio", { name: "Lay state" });
 			await chooseOption(user, "Category", "Lay state");
 			await chooseOption(user, "State of life", "Married");
-			await user.click(next);
+			await user.click(screen.getByRole("button", { name: "Continue" }));
 
 			expect(
 				await screen.findByRole("heading", { name: "In the presence of God." }),
@@ -307,10 +320,10 @@ describe("examination flow", () => {
 			"clears the confirmed choice when editing %s after going back",
 			async (group, option) => {
 				const { router, user } = renderExamination("/examination");
-				const next = await screen.findByRole("button", { name: "Continue" });
+				await screen.findByRole("radio", { name: "Lay state" });
 				await chooseOption(user, "Category", "Lay state");
 				await chooseOption(user, "State of life", "Married");
-				await user.click(next);
+				await user.click(screen.getByRole("button", { name: "Continue" }));
 				await screen.findByRole("heading", { name: "In the presence of God." });
 
 				await act(() => router.navigate(-1));
@@ -330,10 +343,10 @@ describe("examination flow", () => {
 				throw new DOMException("Storage unavailable", "SecurityError");
 			});
 			const { user } = renderExamination("/examination");
-			const next = await screen.findByRole("button", { name: "Continue" });
+			await screen.findByRole("radio", { name: "Lay state" });
 			await chooseOption(user, "Category", "Lay state");
 			await chooseOption(user, "State of life", "Married");
-			await user.click(next);
+			await user.click(screen.getByRole("button", { name: "Continue" }));
 			await screen.findByRole("heading", { name: "In the presence of God." });
 			await user.click(screen.getByRole("link", { name: "Return Home" }));
 			await user.click(
@@ -346,7 +359,9 @@ describe("examination flow", () => {
 			expect(
 				screen.queryByRole("group", { name: "State of life" }),
 			).not.toBeInTheDocument();
-			expect(screen.getByRole("button", { name: "Continue" })).toBeDisabled();
+			expect(
+				screen.queryByRole("button", { name: "Continue" }),
+			).not.toBeInTheDocument();
 		});
 		it("returns Home when preparation is opened without an in-memory session", async () => {
 			renderExamination("/examination/preparation");
@@ -362,10 +377,10 @@ describe("examination flow", () => {
 	describe("catalog refreshes and failures", () => {
 		it("keeps the confirmed choice when catalog revalidation fails", async () => {
 			const { router, user } = renderExamination("/examination");
-			const next = await screen.findByRole("button", { name: "Continue" });
+			await screen.findByRole("radio", { name: "Lay state" });
 			await chooseOption(user, "Category", "Lay state");
 			await chooseOption(user, "State of life", "Married");
-			await user.click(next);
+			await user.click(screen.getByRole("button", { name: "Continue" }));
 			await screen.findByRole("heading", { name: "In the presence of God." });
 
 			vi.spyOn(console, "warn").mockImplementationOnce(() => {});
@@ -390,10 +405,10 @@ describe("examination flow", () => {
 		});
 		it("keeps the draft category when a refresh removes the edited state of life", async () => {
 			const { router, user } = renderExamination("/examination");
-			const next = await screen.findByRole("button", { name: "Continue" });
+			await screen.findByRole("radio", { name: "Lay state" });
 			await chooseOption(user, "Category", "Lay state");
 			await chooseOption(user, "State of life", "Married");
-			await user.click(next);
+			await user.click(screen.getByRole("button", { name: "Continue" }));
 			await screen.findByRole("heading", { name: "In the presence of God." });
 
 			await act(() => router.navigate(-1));
@@ -411,7 +426,9 @@ describe("examination flow", () => {
 			expect(
 				screen.queryByRole("radio", { name: "Single" }),
 			).not.toBeInTheDocument();
-			expect(screen.getByRole("button", { name: "Continue" })).toBeDisabled();
+			expect(
+				screen.queryByRole("button", { name: "Continue" }),
+			).not.toBeInTheDocument();
 		});
 		it("offers a retry when the catalog data is not an array", async () => {
 			vi.spyOn(console, "warn").mockImplementationOnce(() => {});
