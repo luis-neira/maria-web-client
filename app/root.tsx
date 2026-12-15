@@ -103,27 +103,34 @@ function AppearanceControl() {
 	}
 
 	return (
-		<div className={appearanceStyles.controls}>
-			<button
-				type="button"
-				className={appearanceStyles.control}
-				aria-label={
-					scheme === "dark" ? "Switch to light theme" : "Switch to dark theme"
-				}
-				onClick={handleToggle}
-			>
-				<span aria-hidden="true">{scheme === "dark" ? "☀" : "☾"}</span>
-			</button>
+		<>
 			{pathname !== "/" && (
-				<Link
-					to={href("/")}
-					className={appearanceStyles.control}
-					aria-label="Close examination and return home"
-				>
-					<span aria-hidden="true">×</span>
-				</Link>
+				<span className={appearanceStyles.brand}>
+					Examination of Conscience
+				</span>
 			)}
-		</div>
+			<div className={appearanceStyles.controls}>
+				<button
+					type="button"
+					className={appearanceStyles.control}
+					aria-label={
+						scheme === "dark" ? "Switch to light theme" : "Switch to dark theme"
+					}
+					onClick={handleToggle}
+				>
+					<span aria-hidden="true">{scheme === "dark" ? "☀" : "☾"}</span>
+				</button>
+				{pathname !== "/" && (
+					<Link
+						to={href("/")}
+						className={appearanceStyles.control}
+						aria-label="Close examination and return home"
+					>
+						<span aria-hidden="true">×</span>
+					</Link>
+				)}
+			</div>
+		</>
 	);
 }
 

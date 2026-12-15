@@ -139,6 +139,7 @@ describe("examination flow", () => {
 		it("reveals one category’s choices and clears an incompatible selection", async () => {
 			const { user } = renderExamination("/examination");
 			await screen.findByRole("radio", { name: "Lay state" });
+			expect(screen.getByText("Examination of Conscience")).toBeVisible();
 			expect(
 				screen.getByRole("heading", {
 					name: "Every soul walks a different road.",
