@@ -7,6 +7,7 @@ import {
 	useRevalidator,
 	useRouteLoaderData,
 } from "react-router";
+import { LoadFailure } from "../../components/load-failure";
 import {
 	type clientLoader,
 	useExaminationSession,
@@ -109,19 +110,16 @@ export default function SelectStateOfLife() {
 	function renderCatalogContent() {
 		if (!catalog) {
 			return (
-				<div>
-					<Text role="alert">State of life options could not be loaded.</Text>
-					<Button
-						mt="sm"
-						size="md"
-						mih="2.75rem"
-						autoContrast
-						loading={state === "loading"}
-						onClick={handleRetry}
-					>
-						Try again
-					</Button>
-				</div>
+				<LoadFailure
+					message="State of life options could not be loaded."
+					onRetry={handleRetry}
+					retryLabel="Try again"
+					retryButtonProps={{
+						size: "md",
+						mih: "2.75rem",
+						loading: state === "loading",
+					}}
+				/>
 			);
 		}
 

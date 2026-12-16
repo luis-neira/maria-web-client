@@ -13,6 +13,7 @@ import {
 	useRevalidator,
 } from "react-router";
 import { clientDependencies } from "../../../client-dependencies";
+import { LoadFailure } from "../../components/load-failure";
 import type { Question, Section } from "../../examination-content";
 import type { MarkedReflection } from "../../session/session";
 import { useExaminationSession } from "../examination-layout";
@@ -246,6 +247,8 @@ export default function ExaminationOverview() {
 				<LoadFailure
 					message="The examination catalog could not be loaded."
 					onRetry={handleRetry}
+					retryLabel="Retry"
+					retryButtonProps={{ mih: "3rem" }}
 				/>
 			)}
 			{catalog?.status === "ready" &&
@@ -274,6 +277,8 @@ export default function ExaminationOverview() {
 				<LoadFailure
 					message="The examination content could not be loaded."
 					onRetry={handleRetry}
+					retryLabel="Retry"
+					retryButtonProps={{ mih: "3rem" }}
 				/>
 			)}
 			{entry && sections && !currentSection && (
@@ -418,23 +423,6 @@ function NavigationRow({
 				</span>
 			</Link>
 		</li>
-	);
-}
-
-function LoadFailure({
-	message,
-	onRetry,
-}: {
-	message: string;
-	onRetry: () => void;
-}) {
-	return (
-		<div>
-			<Text role="alert">{message}</Text>
-			<Button mt="sm" mih="3rem" autoContrast onClick={onRetry}>
-				Retry
-			</Button>
-		</div>
 	);
 }
 
