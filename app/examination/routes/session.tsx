@@ -53,6 +53,7 @@ type Session = {
 	catalog?: Snapshot<CatalogEntry[]>;
 	examinations: Record<string, Snapshot<ExaminationContent> | undefined>;
 	visitedSections: ReadonlySet<string>;
+	marks: ReadonlySet<string>;
 };
 
 type ExaminationSession = {
@@ -62,6 +63,8 @@ type ExaminationSession = {
 	content: Snapshot<ExaminationContent> | undefined;
 	examinations: Session["examinations"];
 	visitedSections: Session["visitedSections"];
+	marks: Session["marks"];
+	onToggleMark: (key: string) => void;
 	onSectionOpened: (key: string) => void;
 	onCatalogRetry: () => void;
 	onContentRetry: () => void;
@@ -162,6 +165,16 @@ export default function Examination() {
 		setSession((current) => current && { ...current, catalog: undefined });
 	}
 
+	function handleToggleMark(key: string) {
+		setSession((current) => {
+			if (!current) return current;
+			const marks = new Set(current.marks);
+			if (marks.has(key)) marks.delete(key);
+			else marks.add(key);
+			return { ...current, marks };
+		});
+	}
+
 	function handleContentRetry() {
 		if (!entry) return;
 		setSession(
@@ -207,6 +220,7 @@ export default function Examination() {
 						selection: { key },
 						examinations: {},
 						visitedSections: new Set(),
+						marks: new Set(),
 					},
 		);
 	}
@@ -221,6 +235,8 @@ export default function Examination() {
 					content,
 					examinations: session?.examinations ?? {},
 					visitedSections: session?.visitedSections ?? new Set(),
+					marks: session?.marks ?? new Set(),
+					onToggleMark: handleToggleMark,
 					onSectionOpened: handleSectionOpened,
 					onCatalogRetry: handleCatalogRetry,
 					onContentRetry: handleContentRetry,

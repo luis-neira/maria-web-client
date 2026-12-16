@@ -281,6 +281,83 @@ describe("examination flow", () => {
 	});
 
 	describe("session and navigation", () => {
+		it("reviews marks from opened examinations while offline", async () => {
+			const { user } = renderExamination("/examination");
+			await openOverview(user);
+			await user.click(
+				await screen.findByRole("link", { name: "Order of Penance" }),
+			);
+			await user.click(
+				await screen.findByRole("link", { name: "Introductory questions" }),
+			);
+			await user.click(
+				screen.getByRole("button", {
+					name: "Mark for reflection: Preparation question",
+				}),
+			);
+			await user.click(
+				screen.getByRole("link", { name: "Examination overview" }),
+			);
+			await user.click(screen.getByRole("link", { name: "Ten Commandments" }));
+			await user.click(
+				await screen.findByRole("link", { name: "First commandment" }),
+			);
+			mariaResponse.mockClear();
+			mariaResponse.mockRejectedValue(new TypeError("offline"));
+			await user.click(
+				screen.getByRole("button", {
+					name: "Mark for reflection: First question",
+				}),
+			);
+			await user.click(
+				screen.getByRole("link", { name: "Review Reflections" }),
+			);
+			expect(
+				screen.getByRole("heading", { name: "Order of Penance" }),
+			).toBeVisible();
+			expect(
+				screen.getByRole("heading", { name: "Ten Commandments" }),
+			).toBeVisible();
+			expect(screen.getByText("Preparation question")).toBeVisible();
+			expect(screen.getByText("First question")).toBeVisible();
+			expect(mariaResponse).not.toHaveBeenCalled();
+		});
+		it("marks a question and removes it from the reflection summary", async () => {
+			const { user } = renderExamination("/examination");
+			await openOverview(user);
+			await user.click(
+				await screen.findByRole("link", { name: "Ten Commandments" }),
+			);
+			await user.click(
+				await screen.findByRole("link", { name: "First commandment" }),
+			);
+			const mark = screen.getByRole("button", {
+				name: "Mark for reflection: First question",
+			});
+			expect(mark).toHaveAttribute("aria-pressed", "false");
+			await user.click(mark);
+			expect(mark).toHaveAttribute("aria-pressed", "true");
+			await user.click(
+				screen.getByRole("link", { name: "Review Reflections" }),
+			);
+			expect(screen.getByText("First question")).toBeVisible();
+			await user.click(
+				screen.getByRole("button", {
+					name: "Remove from reflections: First question",
+				}),
+			);
+			expect(
+				screen.getByText("No questions have been marked for reflection."),
+			).toBeVisible();
+			await user.click(
+				screen.getByRole("button", { name: "Return to examination" }),
+			);
+			expect(
+				screen.getByRole("button", {
+					name: "Mark for reflection: First question",
+				}),
+			).toHaveAttribute("aria-pressed", "false");
+		});
 		it("shows the ordered general catalog without requesting content or adding a state-of-life examination", async () => {
 			const { user } = renderExamination("/examination");
 			await openOverview(user);

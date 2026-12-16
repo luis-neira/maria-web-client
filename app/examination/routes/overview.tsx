@@ -47,6 +47,8 @@ export default function ExaminationOverview() {
 		content,
 		examinations,
 		visitedSections,
+		marks,
+		onToggleMark,
 		onSectionOpened,
 		onCatalogRetry,
 		onContentRetry,
@@ -93,12 +95,60 @@ export default function ExaminationOverview() {
 	}
 
 	if (reviewing) {
+		const groups =
+			catalog?.status === "ready"
+				? catalog.data.flatMap((item) => {
+						const snapshot = examinations[item.key];
+						if (snapshot?.status !== "ready") return [];
+						const sections =
+							snapshot.data.kind === "sectioned"
+								? snapshot.data.sections
+								: [
+										{
+											key: item.key,
+											title: item.title,
+											questions: snapshot.data.questions,
+										},
+									];
+						const markedSections = sections
+							.map((group) => ({
+								...group,
+								questions: group.questions.filter((question) =>
+									marks.has(JSON.stringify([item.key, question.key])),
+								),
+							}))
+							.filter((group) => group.questions.length > 0);
+						return markedSections.length
+							? [{ item, sections: markedSections }]
+							: [];
+					})
+				: [];
 		return (
 			<Stack gap="lg">
 				<Title key="reflections" ref={focusHeading} tabIndex={-1}>
 					Review Reflections
 				</Title>
-				<Text>No questions have been marked for reflection.</Text>
+				{groups.length === 0 && (
+					<Text>No questions have been marked for reflection.</Text>
+				)}
+				{groups.map(({ item, sections }) => (
+					<section key={item.key}>
+						<Title order={2}>{item.title}</Title>
+						{sections.map((group) => (
+							<section key={group.key}>
+								<Title order={3}>{group.title}</Title>
+								{group.questions.map((question) => (
+									<ReflectionQuestion
+										key={question.key}
+										question={question}
+										markKey={JSON.stringify([item.key, question.key])}
+										onToggleMark={onToggleMark}
+									/>
+								))}
+							</section>
+						))}
+					</section>
+				))}
 				<Group>
 					<Button mih="3rem" autoContrast onClick={handleReturnFromReflections}>
 						Return to examination
@@ -201,6 +251,7 @@ export default function ExaminationOverview() {
 					{currentSection.citation && <Text>{currentSection.citation}</Text>}
 					<Questions
 						questions={currentSection.questions}
+						entryKey={entry.key}
 						emptyMessage="There are no questions in this section."
 					/>
 				</>
@@ -208,6 +259,7 @@ export default function ExaminationOverview() {
 			{content?.status === "ready" && content.data.kind === "sectionless" && (
 				<Questions
 					questions={content.data.questions}
+					entryKey={entry?.key ?? ""}
 					emptyMessage="There are no questions in this examination."
 				/>
 			)}
@@ -316,19 +368,80 @@ function LoadFailure({
 function Questions({
 	questions,
 	emptyMessage,
+	entryKey,
 }: {
 	questions: Question[];
 	emptyMessage: string;
+	entryKey: string;
 }) {
+	const { marks, onToggleMark } = useExaminationSession();
 	if (questions.length === 0) return <Text>{emptyMessage}</Text>;
 	return (
 		<ul className={styles.questionList} aria-label="Questions">
 			{questions.map((question) => (
 				<Text component="li" key={question.key} className={styles.question}>
 					{question.text}
+					<MarkButton
+						question={question}
+						markKey={JSON.stringify([entryKey, question.key])}
+						marked={marks.has(JSON.stringify([entryKey, question.key]))}
+						onToggleMark={onToggleMark}
+					/>
 				</Text>
 			))}
 		</ul>
+	);
+}
+
+function MarkButton({
+	question,
+	markKey,
+	marked,
+	onToggleMark,
+}: {
+	question: Question;
+	markKey: string;
+	marked: boolean;
+	onToggleMark: (key: string) => void;
+}) {
+	function handleClick() {
+		onToggleMark(markKey);
+	}
+	return (
+		<Button
+			variant="subtle"
+			aria-label={`Mark for reflection: ${question.text}`}
+			aria-pressed={marked}
+			onClick={handleClick}
+		>
+			{marked ? "Bookmarked" : "Mark for reflection"}
+		</Button>
+	);
+}
+
+function ReflectionQuestion({
+	question,
+	markKey,
+	onToggleMark,
+}: {
+	question: Question;
+	markKey: string;
+	onToggleMark: (key: string) => void;
+}) {
+	function handleClick() {
+		onToggleMark(markKey);
+	}
+	return (
+		<div>
+			<Text>{question.text}</Text>
+			<Button
+				variant="subtle"
+				aria-label={`Remove from reflections: ${question.text}`}
+				onClick={handleClick}
+			>
+				Remove
+			</Button>
+		</div>
 	);
 }
 
