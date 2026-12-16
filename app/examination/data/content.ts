@@ -1,7 +1,26 @@
-import { httpClient } from "../../http/client";
-import { fetchList } from "./api";
-
-type ApiRecord = Record<string, unknown>;
+import {
+	churchPreceptQuestionsService,
+	churchPreceptsService,
+} from "../../services/church-precepts";
+import {
+	commandmentQuestionsService,
+	commandmentsService,
+} from "../../services/commandments";
+import { dutiesService, dutyQuestionsService } from "../../services/duties";
+import {
+	type ExaminationCatalogResource,
+	examinationCatalogService,
+} from "../../services/examination-catalog";
+import { gospelSayingQuestionsService } from "../../services/gospel-saying-questions";
+import { gospelSayingsService } from "../../services/gospel-sayings";
+import { orderOfPenanceService } from "../../services/order-of-penance";
+import { prepQuestionsService } from "../../services/prep-questions";
+import type { TextResource } from "../../services/resource-lists";
+import {
+	socialTeachingQuestionsService,
+	socialTeachingThemesService,
+} from "../../services/social-teaching";
+import { stateOfLifeExaminationService } from "../../services/state-of-life-examination";
 
 export type Question = { key: string; text: string };
 export type Section = {
@@ -13,166 +32,128 @@ export type Section = {
 export type ExaminationContent =
 	| { kind: "sectioned"; sections: Section[] }
 	| { kind: "sectionless"; questions: Question[] };
-
-const resourceLoaders = {
-	commandments: (path: string, signal: AbortSignal) =>
-		loadSections(path, "number", "text", signal),
-	"church-precepts": (path: string, signal: AbortSignal) =>
-		loadSections(path, "id", "text", signal),
-	"order-of-penance": loadOrderOfPenance,
-	"social-teaching-themes": (path: string, signal: AbortSignal) =>
-		loadSections(path, "id", "title", signal),
-	"state-of-life-examination": loadStateOfLifeExamination,
-};
-
-export type CatalogEntry = {
-	key: string;
-	title: string;
-	resourceType: keyof typeof resourceLoaders;
-	path: string;
-};
-
-function record(value: unknown): ApiRecord {
-	if (!value || typeof value !== "object" || Array.isArray(value)) {
-		throw new Error("Invalid examination record");
-	}
-	return value as ApiRecord;
-}
-
-function stringField(item: ApiRecord, field: string) {
-	const value = item[field];
-	if (typeof value !== "string" || !value.trim()) {
-		throw new Error(`Invalid ${field} in examination content`);
-	}
-	return value;
-}
-
-function idField(item: ApiRecord, field: string) {
-	const value = item[field];
-	if (typeof value !== "number" || !Number.isSafeInteger(value) || value < 1) {
-		throw new Error(`Invalid ${field} in examination content`);
-	}
-	return value;
-}
-
-function apiPath(item: ApiRecord, field: string) {
-	const path = stringField(item, field);
-	const url = new URL(path, "https://maria.invalid");
-	if (
-		!path.startsWith("/api/") ||
-		url.pathname !== path ||
-		url.search ||
-		url.hash
-	) {
-		throw new Error("Invalid examination resource path");
-	}
-	return path;
-}
-
-function isResourceType(value: string): value is CatalogEntry["resourceType"] {
-	return Object.hasOwn(resourceLoaders, value);
-}
+export type CatalogEntry = ExaminationCatalogResource & { key: string };
 
 export async function loadExaminationCatalog(
 	stateOfLifeKey: string,
 	signal: AbortSignal,
-) {
-	const items = await fetchList<unknown>(
-		`/api/states-of-life/${encodeURIComponent(stateOfLifeKey)}/examination-catalog`,
-		signal,
-	);
-	return items.map((value): CatalogEntry => {
-		const item = record(value);
-		const resourceType = stringField(item, "resourceType");
-		if (!isResourceType(resourceType)) {
-			throw new Error(`Unsupported examination resource: ${resourceType}`);
-		}
-		const path = apiPath(item, "path");
-		return {
-			resourceType,
-			path,
-			title: stringField(item, "title"),
-			key: `${resourceType}:${path}`,
-		};
-	});
+): Promise<CatalogEntry[]> {
+	return (
+		await examinationCatalogService.listForStateOfLife(stateOfLifeKey, signal)
+	).map((item) => ({
+		...item,
+		key: `${item.resourceType}:${item.path}`,
+	}));
 }
 
-async function loadQuestions(
-	path: string,
-	signal: AbortSignal,
-): Promise<Question[]> {
-	return (await fetchList<unknown>(path, signal)).map((value) => {
-		const item = record(value);
-		return {
-			key: `${path}/${idField(item, "id")}`,
-			text: stringField(item, "text"),
-		};
-	});
+function questions(path: string, items: TextResource[]): Question[] {
+	return items.map((item) => ({ key: `${path}/${item.id}`, text: item.text }));
 }
 
-async function loadSections(
+type SectionResource = { id: number; title: string; citation?: string };
+async function sections(
 	path: string,
-	id: string,
-	title: string,
+	items: SectionResource[],
+	listQuestions: (
+		path: string,
+		id: number,
+		signal: AbortSignal,
+	) => Promise<TextResource[]>,
 	signal: AbortSignal,
-	citation?: "citation",
 ): Promise<Section[]> {
-	const items = await fetchList<unknown>(path, signal);
 	return Promise.all(
-		items.map(async (value) => {
-			const item = record(value);
-			const key = `${path}/${idField(item, id)}`;
+		items.map(async (item) => {
+			const key = `${path}/${item.id}`;
 			return {
 				key,
-				title: stringField(item, title),
-				citation: citation && stringField(item, citation),
-				questions: await loadQuestions(`${key}/questions`, signal),
+				title: item.title,
+				...(item.citation === undefined ? {} : { citation: item.citation }),
+				questions: questions(
+					`${key}/questions`,
+					await listQuestions(path, item.id, signal),
+				),
 			};
 		}),
 	);
 }
 
-async function loadOrderOfPenance(
-	path: string,
-	signal: AbortSignal,
-): Promise<Section[]> {
-	const form = record(await httpClient.getJson(path, signal));
-	if (form.data !== null || !Array.isArray(form.links)) {
-		throw new Error("Invalid Order of Penance form");
-	}
-	const links = form.links.map(record);
-	const prepPath = apiPath(
-		record(links.find((link) => link.rel === "prep-questions")),
-		"href",
-	);
-	const gospelPath = apiPath(
-		record(links.find((link) => link.rel === "gospel-sayings")),
-		"href",
-	);
-	const [questions, gospel] = await Promise.all([
-		loadQuestions(prepPath, signal),
-		loadSections(gospelPath, "id", "text", signal, "citation"),
-	]);
-	return questions.length > 0 || gospel.length > 0
-		? [{ key: prepPath, title: "Introductory questions", questions }, ...gospel]
-		: [];
-}
-
-async function loadStateOfLifeExamination(path: string, signal: AbortSignal) {
-	const examination = record(await httpClient.getJson(path, signal));
-	idField(record(examination.data), "id");
-	return loadSections(`${path}/duties`, "id", "title", signal);
-}
+const resourceLoaders: Record<
+	CatalogEntry["resourceType"],
+	(path: string, signal: AbortSignal) => Promise<Section[]>
+> = {
+	async commandments(path, signal) {
+		const items = await commandmentsService.list(path, signal);
+		return sections(
+			path,
+			items.map((item) => ({ id: item.id, title: item.text })),
+			commandmentQuestionsService.listForCommandment,
+			signal,
+		);
+	},
+	async "church-precepts"(path, signal) {
+		const items = await churchPreceptsService.list(path, signal);
+		return sections(
+			path,
+			items.map((item) => ({ id: item.id, title: item.text })),
+			churchPreceptQuestionsService.listForChurchPrecept,
+			signal,
+		);
+	},
+	async "social-teaching-themes"(path, signal) {
+		return sections(
+			path,
+			await socialTeachingThemesService.list(path, signal),
+			socialTeachingQuestionsService.listForTheme,
+			signal,
+		);
+	},
+	async "order-of-penance"(path, signal) {
+		const { prepQuestionsPath, gospelSayingsPath } =
+			await orderOfPenanceService.get(path, signal);
+		const [prep, gospelSections] = await Promise.all([
+			prepQuestionsService.list(prepQuestionsPath, signal),
+			gospelSayingsService.list(gospelSayingsPath, signal).then((gospel) =>
+				sections(
+					gospelSayingsPath,
+					gospel.map((item) => ({
+						id: item.id,
+						title: item.text,
+						citation: item.citation,
+					})),
+					gospelSayingQuestionsService.listForGospelSaying,
+					signal,
+				),
+			),
+		]);
+		return prep.length > 0 || gospelSections.length > 0
+			? [
+					{
+						key: prepQuestionsPath,
+						title: "Introductory questions",
+						questions: questions(prepQuestionsPath, prep),
+					},
+					...gospelSections,
+				]
+			: [];
+	},
+	async "state-of-life-examination"(path, signal) {
+		await stateOfLifeExaminationService.get(path, signal);
+		const duties = await dutiesService.listForExamination(path, signal);
+		return sections(
+			duties.path,
+			duties.items,
+			dutyQuestionsService.listForDuty,
+			signal,
+		);
+	},
+};
 
 export async function loadExamination(
 	entry: CatalogEntry,
 	signal: AbortSignal,
 ): Promise<ExaminationContent> {
-	const sections = await resourceLoaders[entry.resourceType](
-		entry.path,
-		signal,
-	);
-	return sections.length > 0
-		? { kind: "sectioned", sections }
+	const result = await resourceLoaders[entry.resourceType](entry.path, signal);
+	return result.length > 0
+		? { kind: "sectioned", sections: result }
 		: { kind: "sectionless", questions: [] };
 }

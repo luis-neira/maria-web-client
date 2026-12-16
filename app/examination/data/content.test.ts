@@ -1,15 +1,44 @@
-import { httpClient } from "../../http/client";
 import {
 	type CatalogEntry,
 	loadExamination,
 	loadExaminationCatalog,
 } from "./content";
 
-vi.mock("../../http/client", () => ({ httpClient: { getJson: vi.fn() } }));
+const requests = vi.hoisted(() =>
+	vi.fn<(path: string, signal: AbortSignal) => Promise<unknown>>(),
+);
+
+vi.mock("../../http/client", () => ({
+	createApiClient: (path: string) => ({
+		getJson: (signal: AbortSignal) => requests(path, signal),
+	}),
+}));
 
 describe("examination content", () => {
+	it("loads a state of life examination and its duties using the same signal", async () => {
+		const signal = new AbortController().signal;
+		requests.mockImplementation(async (path) => {
+			if (path === "/api/examination") return { data: { id: 1 } };
+			if (path === "/api/examination/duties") return { data: [] };
+			throw new Error(`Unexpected request ${path}`);
+		});
+
+		await expect(
+			loadExamination(
+				{
+					key: "state-of-life-examination:/api/examination",
+					path: "/api/examination",
+					resourceType: "state-of-life-examination",
+					title: "Examination",
+				},
+				signal,
+			),
+		).resolves.toEqual({ kind: "sectionless", questions: [] });
+		expect(requests).toHaveBeenCalledWith("/api/examination", signal);
+		expect(requests).toHaveBeenCalledWith("/api/examination/duties", signal);
+	});
+
 	it("uses the catalog order and the starting path supplied for each resource", async () => {
-		const requests = vi.mocked(httpClient.getJson);
 		requests.mockImplementation(async (path) => {
 			switch (path) {
 				case "/api/states-of-life/lay%2Fvisitor/examination-catalog":
@@ -91,7 +120,7 @@ describe("examination content", () => {
 			resourceType: "commandments",
 			title: "Ten Commandments",
 		};
-		vi.mocked(httpClient.getJson)
+		requests
 			.mockResolvedValueOnce({
 				data: [{ number: 1, text: "First commandment" }],
 			})
