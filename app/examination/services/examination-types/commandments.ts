@@ -2,7 +2,7 @@ import type {
 	CommandmentQuestionsApi,
 	CommandmentsApi,
 } from "@api/commandments";
-import type { ExaminationContentApi } from "../examination-content";
+import type { ExaminationContentService } from "../../examination-content";
 
 export function createCommandmentsContentService({
 	commandmentsApi,
@@ -10,7 +10,7 @@ export function createCommandmentsContentService({
 }: {
 	commandmentsApi: CommandmentsApi;
 	commandmentQuestionsApi: CommandmentQuestionsApi;
-}): ExaminationContentApi {
+}): ExaminationContentService {
 	return async (path, signal) => {
 		const items = await commandmentsApi.list(path, signal);
 

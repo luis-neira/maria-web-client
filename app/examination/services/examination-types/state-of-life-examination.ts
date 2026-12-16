@@ -1,6 +1,6 @@
 import type { DutiesApi, DutyQuestionsApi } from "@api/duties";
 import type { StateOfLifeExaminationApi } from "@api/state-of-life-examination";
-import type { ExaminationContentApi } from "../examination-content";
+import type { ExaminationContentService } from "../../examination-content";
 
 export function createStateOfLifeExaminationContentService({
 	stateOfLifeExaminationApi,
@@ -10,7 +10,7 @@ export function createStateOfLifeExaminationContentService({
 	stateOfLifeExaminationApi: StateOfLifeExaminationApi;
 	dutiesApi: DutiesApi;
 	dutyQuestionsApi: DutyQuestionsApi;
-}): ExaminationContentApi {
+}): ExaminationContentService {
 	return async (path, signal) => {
 		await stateOfLifeExaminationApi.get(path, signal);
 

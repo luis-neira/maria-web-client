@@ -20,7 +20,6 @@ import { createStateOfLifeCategoriesApi } from "@api/state-of-life-categories";
 import { createStateOfLifeExaminationApi } from "@api/state-of-life-examination";
 import { createStatesOfLifeApi } from "@api/states-of-life";
 import { createExaminationCatalogService } from "@services/examination-catalog";
-import { createExaminationContent } from "@services/examination-content";
 import { createChurchPreceptsContentService } from "@services/examination-types/church-precepts";
 import { createCommandmentsContentService } from "@services/examination-types/commandments";
 import { createOrderOfPenanceContentService } from "@services/examination-types/order-of-penance";
@@ -32,56 +31,38 @@ import { createApiClient } from "./http/client";
 import { mariaApiBaseUrl } from "./maria-api";
 
 const apiClient = createApiClient(createAxiosClient(mariaApiBaseUrl));
-const churchPreceptsApi = createChurchPreceptsApi(apiClient);
-const churchPreceptQuestionsApi = createChurchPreceptQuestionsApi(apiClient);
-const prepQuestionsApi = createPrepQuestionsApi(apiClient);
-const gospelSayingsApi = createGospelSayingsApi(apiClient);
-const gospelSayingQuestionsApi = createGospelSayingQuestionsApi(apiClient);
-const orderOfPenanceApi = createOrderOfPenanceApi(apiClient);
-const socialTeachingThemesApi = createSocialTeachingThemesApi(apiClient);
-const socialTeachingQuestionsApi = createSocialTeachingQuestionsApi(apiClient);
-const stateOfLifeCategoriesApi = createStateOfLifeCategoriesApi(apiClient);
-const statesOfLifeApi = createStatesOfLifeApi(apiClient);
-const stateOfLifeExaminationApi = createStateOfLifeExaminationApi(apiClient);
-const dutiesApi = createDutiesApi(apiClient);
-const dutyQuestionsApi = createDutyQuestionsApi(apiClient);
-const examinationCatalogApi = createExaminationCatalogApi(apiClient);
-const commandmentsApi = createCommandmentsApi(apiClient);
-const commandmentQuestionsApi = createCommandmentQuestionsApi(apiClient);
 
-export const { loadExaminationCatalog } = createExaminationCatalogService({
-	examinationCatalogApi,
+export const examinationCatalogService = createExaminationCatalogService({
+	examinationCatalogApi: createExaminationCatalogApi(apiClient),
 });
 
-export const { loadExamination } = createExaminationContent({
-	services: {
-		commandments: createCommandmentsContentService({
-			commandmentsApi,
-			commandmentQuestionsApi,
-		}),
-		"church-precepts": createChurchPreceptsContentService({
-			churchPreceptsApi,
-			churchPreceptQuestionsApi,
-		}),
-		"social-teaching-themes": createSocialTeachingThemesContentService({
-			socialTeachingThemesApi,
-			socialTeachingQuestionsApi,
-		}),
-		"order-of-penance": createOrderOfPenanceContentService({
-			orderOfPenanceApi,
-			prepQuestionsApi,
-			gospelSayingsApi,
-			gospelSayingQuestionsApi,
-		}),
-		"state-of-life-examination": createStateOfLifeExaminationContentService({
-			stateOfLifeExaminationApi,
-			dutiesApi,
-			dutyQuestionsApi,
-		}),
-	},
-});
+export const examinationContentServices = {
+	commandments: createCommandmentsContentService({
+		commandmentsApi: createCommandmentsApi(apiClient),
+		commandmentQuestionsApi: createCommandmentQuestionsApi(apiClient),
+	}),
+	"church-precepts": createChurchPreceptsContentService({
+		churchPreceptsApi: createChurchPreceptsApi(apiClient),
+		churchPreceptQuestionsApi: createChurchPreceptQuestionsApi(apiClient),
+	}),
+	"social-teaching-themes": createSocialTeachingThemesContentService({
+		socialTeachingThemesApi: createSocialTeachingThemesApi(apiClient),
+		socialTeachingQuestionsApi: createSocialTeachingQuestionsApi(apiClient),
+	}),
+	"order-of-penance": createOrderOfPenanceContentService({
+		orderOfPenanceApi: createOrderOfPenanceApi(apiClient),
+		prepQuestionsApi: createPrepQuestionsApi(apiClient),
+		gospelSayingsApi: createGospelSayingsApi(apiClient),
+		gospelSayingQuestionsApi: createGospelSayingQuestionsApi(apiClient),
+	}),
+	"state-of-life-examination": createStateOfLifeExaminationContentService({
+		stateOfLifeExaminationApi: createStateOfLifeExaminationApi(apiClient),
+		dutiesApi: createDutiesApi(apiClient),
+		dutyQuestionsApi: createDutyQuestionsApi(apiClient),
+	}),
+};
 
-export const { loadStateOfLifeCatalog } = createStateOfLifeCatalogService({
-	stateOfLifeCategoriesApi,
-	statesOfLifeApi,
+export const stateOfLifeCatalogService = createStateOfLifeCatalogService({
+	stateOfLifeCategoriesApi: createStateOfLifeCategoriesApi(apiClient),
+	statesOfLifeApi: createStatesOfLifeApi(apiClient),
 });

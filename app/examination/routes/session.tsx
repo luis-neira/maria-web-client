@@ -9,7 +9,7 @@ import {
 	useNavigate,
 	useOutletContext,
 } from "react-router";
-import { loadStateOfLifeCatalog } from "../../composition";
+import { stateOfLifeCatalogService } from "../../composition";
 import { examinationSession } from "../session";
 import type { MarkedReflection, Session } from "../session/session";
 import type { Route } from "./+types/session";
@@ -18,7 +18,9 @@ export async function clientLoader({
 	request,
 }: Pick<Route.ClientLoaderArgs, "request">) {
 	try {
-		return { catalog: await loadStateOfLifeCatalog(request.signal) };
+		return {
+			catalog: await stateOfLifeCatalogService.loadCatalog(request.signal),
+		};
 	} catch (error) {
 		if (request.signal.aborted) throw error;
 		console.warn("Could not load the public state-of-life catalog.", error);

@@ -2,7 +2,7 @@ import type {
 	ChurchPreceptQuestionsApi,
 	ChurchPreceptsApi,
 } from "@api/church-precepts";
-import type { ExaminationContentApi } from "../examination-content";
+import type { ExaminationContentService } from "../../examination-content";
 
 export function createChurchPreceptsContentService({
 	churchPreceptsApi,
@@ -10,7 +10,7 @@ export function createChurchPreceptsContentService({
 }: {
 	churchPreceptsApi: ChurchPreceptsApi;
 	churchPreceptQuestionsApi: ChurchPreceptQuestionsApi;
-}): ExaminationContentApi {
+}): ExaminationContentService {
 	return async (path, signal) => {
 		const items = await churchPreceptsApi.list(path, signal);
 

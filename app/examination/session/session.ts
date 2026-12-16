@@ -1,4 +1,4 @@
-import type { Question } from "@services/examination-content";
+import type { Question } from "../examination-content";
 
 export type MarkedReflection = {
 	key: string;

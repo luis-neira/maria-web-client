@@ -10,7 +10,7 @@ export function createExaminationCatalogService({
 }: {
 	examinationCatalogApi: ExaminationCatalogApi;
 }) {
-	async function loadExaminationCatalog(
+	async function loadCatalog(
 		stateOfLifeKey: string,
 		signal: AbortSignal,
 	): Promise<CatalogEntry[]> {
@@ -23,5 +23,5 @@ export function createExaminationCatalogService({
 			key: `${item.resourceType}:${item.path}`,
 		}));
 	}
-	return { loadExaminationCatalog };
+	return { loadCatalog };
 }

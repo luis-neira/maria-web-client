@@ -2,7 +2,7 @@ import type { GospelSayingQuestionsApi } from "@api/gospel-saying-questions";
 import type { GospelSayingsApi } from "@api/gospel-sayings";
 import type { OrderOfPenanceApi } from "@api/order-of-penance";
 import type { PrepQuestionsApi } from "@api/prep-questions";
-import type { ExaminationContentApi } from "../examination-content";
+import type { ExaminationContentService } from "../../examination-content";
 
 export function createOrderOfPenanceContentService({
 	orderOfPenanceApi,
@@ -14,7 +14,7 @@ export function createOrderOfPenanceContentService({
 	prepQuestionsApi: PrepQuestionsApi;
 	gospelSayingsApi: GospelSayingsApi;
 	gospelSayingQuestionsApi: GospelSayingQuestionsApi;
-}): ExaminationContentApi {
+}): ExaminationContentService {
 	return async (path, signal) => {
 		const { prepQuestionsPath, gospelSayingsPath } =
 			await orderOfPenanceApi.get(path, signal);

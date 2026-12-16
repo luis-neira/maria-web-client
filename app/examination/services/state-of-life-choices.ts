@@ -12,7 +12,7 @@ export function createStateOfLifeCatalogService({
 	statesOfLifeApi: StatesOfLifeApi;
 }) {
 	return {
-		async loadStateOfLifeCatalog(signal: AbortSignal) {
+		async loadCatalog(signal: AbortSignal) {
 			const [categories, statesOfLife] = await Promise.all([
 				stateOfLifeCategoriesApi.list(signal),
 				statesOfLifeApi.list(signal),

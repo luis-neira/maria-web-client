@@ -1,10 +1,5 @@
 import { Button, Group, NativeSelect, Stack, Text, Title } from "@mantine/core";
 import type { CatalogEntry } from "@services/examination-catalog";
-import type {
-	ExaminationContent,
-	Question,
-	Section,
-} from "@services/examination-content";
 import { type ChangeEvent, useCallback, useEffect, useId, useRef } from "react";
 import {
 	href,
@@ -18,7 +13,15 @@ import {
 	useParams,
 	useRevalidator,
 } from "react-router";
-import { loadExamination, loadExaminationCatalog } from "../../../composition";
+import {
+	examinationCatalogService,
+	examinationContentServices,
+} from "../../../composition";
+import type {
+	ExaminationContent,
+	Question,
+	Section,
+} from "../../examination-content";
 import { examinationSession } from "../../session";
 import type { MarkedReflection } from "../../session/session";
 import { examinationWorkspacePath } from "../route-ids";
@@ -27,6 +30,10 @@ import type { Route } from "./+types/overview";
 import styles from "./overview.module.css";
 
 type Snapshot<T> = { status: "ready"; data: T } | { status: "error" };
+
+function loadExamination(entry: CatalogEntry, signal: AbortSignal) {
+	return examinationContentServices[entry.resourceType](entry.path, signal);
+}
 
 export async function clientLoader({
 	request,
@@ -39,7 +46,10 @@ export async function clientLoader({
 	try {
 		catalog = {
 			status: "ready",
-			data: await loadExaminationCatalog(selection, request.signal),
+			data: await examinationCatalogService.loadCatalog(
+				selection,
+				request.signal,
+			),
 		};
 	} catch (error) {
 		if (request.signal.aborted) throw error;

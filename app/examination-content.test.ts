@@ -1,10 +1,18 @@
-import { loadExamination, loadExaminationCatalog } from "../../composition";
+import {
+	examinationContentServices,
+	loadExaminationCatalog,
+} from "./composition";
+import type { CatalogEntry } from "./examination/services/examination-catalog";
+
+function loadExamination(entry: CatalogEntry, signal: AbortSignal) {
+	return examinationContentServices[entry.resourceType](entry.path, signal);
+}
 
 const requests = vi.hoisted(() =>
 	vi.fn<(path: string, signal: AbortSignal) => Promise<unknown>>(),
 );
 
-vi.mock("../../http/client", () => ({
+vi.mock("./http/client", () => ({
 	createApiClient: () => ({
 		getJson: (path: string, signal: AbortSignal) => requests(path, signal),
 	}),
