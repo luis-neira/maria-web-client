@@ -1,10 +1,10 @@
-import type { GospelSayingQuestionsService } from "../../../services/gospel-saying-questions";
-import type { GospelSayingsService } from "../../../services/gospel-sayings";
-import type { OrderOfPenanceService } from "../../../services/order-of-penance";
-import type { PrepQuestionsService } from "../../../services/prep-questions";
-import type { ExaminationLoader } from "../content";
+import type { GospelSayingQuestionsService } from "../../api/gospel-saying-questions";
+import type { GospelSayingsService } from "../../api/gospel-sayings";
+import type { OrderOfPenanceService } from "../../api/order-of-penance";
+import type { PrepQuestionsService } from "../../api/prep-questions";
+import type { ExaminationContentService } from "./examination-content";
 
-export function createOrderOfPenanceLoader({
+export function createOrderOfPenanceContentService({
 	orderOfPenanceService,
 	prepQuestionsService,
 	gospelSayingsService,
@@ -14,7 +14,7 @@ export function createOrderOfPenanceLoader({
 	prepQuestionsService: PrepQuestionsService;
 	gospelSayingsService: GospelSayingsService;
 	gospelSayingQuestionsService: GospelSayingQuestionsService;
-}): ExaminationLoader {
+}): ExaminationContentService {
 	return async (path, signal) => {
 		const { prepQuestionsPath, gospelSayingsPath } =
 			await orderOfPenanceService.get(path, signal);

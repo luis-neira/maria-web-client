@@ -13,12 +13,12 @@ import {
 	useRevalidator,
 } from "react-router";
 import { loadExamination, loadExaminationCatalog } from "../../../composition";
+import type { CatalogEntry } from "../../services/examination-catalog";
 import type {
-	CatalogEntry,
 	ExaminationContent,
 	Question,
 	Section,
-} from "../../data/content";
+} from "../../services/examination-content";
 import { examinationSession } from "../../session";
 import type { MarkedReflection } from "../../session/session";
 import { examinationWorkspacePath } from "../route-ids";

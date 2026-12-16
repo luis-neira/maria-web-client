@@ -1,16 +1,16 @@
 import type {
 	ChurchPreceptQuestionsService,
 	ChurchPreceptsService,
-} from "../../../services/church-precepts";
-import type { ExaminationLoader } from "../content";
+} from "../../api/church-precepts";
+import type { ExaminationContentService } from "./examination-content";
 
-export function createChurchPreceptsLoader({
+export function createChurchPreceptsContentService({
 	churchPreceptsService,
 	churchPreceptQuestionsService,
 }: {
 	churchPreceptsService: ChurchPreceptsService;
 	churchPreceptQuestionsService: ChurchPreceptQuestionsService;
-}): ExaminationLoader {
+}): ExaminationContentService {
 	return async (path, signal) => {
 		const items = await churchPreceptsService.list(path, signal);
 

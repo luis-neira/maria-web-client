@@ -1,11 +1,8 @@
-import type {
-	DutiesService,
-	DutyQuestionsService,
-} from "../../../services/duties";
-import type { StateOfLifeExaminationService } from "../../../services/state-of-life-examination";
-import type { ExaminationLoader } from "../content";
+import type { DutiesService, DutyQuestionsService } from "../../api/duties";
+import type { StateOfLifeExaminationService } from "../../api/state-of-life-examination";
+import type { ExaminationContentService } from "./examination-content";
 
-export function createStateOfLifeExaminationLoader({
+export function createStateOfLifeExaminationContentService({
 	stateOfLifeExaminationService,
 	dutiesService,
 	dutyQuestionsService,
@@ -13,7 +10,7 @@ export function createStateOfLifeExaminationLoader({
 	stateOfLifeExaminationService: StateOfLifeExaminationService;
 	dutiesService: DutiesService;
 	dutyQuestionsService: DutyQuestionsService;
-}): ExaminationLoader {
+}): ExaminationContentService {
 	return async (path, signal) => {
 		await stateOfLifeExaminationService.get(path, signal);
 

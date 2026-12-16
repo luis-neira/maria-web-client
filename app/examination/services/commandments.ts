@@ -1,16 +1,16 @@
 import type {
 	CommandmentQuestionsService,
 	CommandmentsService,
-} from "../../../services/commandments";
-import type { ExaminationLoader } from "../content";
+} from "../../api/commandments";
+import type { ExaminationContentService } from "./examination-content";
 
-export function createCommandmentsLoader({
+export function createCommandmentsContentService({
 	commandmentsService,
 	commandmentQuestionsService,
 }: {
 	commandmentsService: CommandmentsService;
 	commandmentQuestionsService: CommandmentQuestionsService;
-}): ExaminationLoader {
+}): ExaminationContentService {
 	return async (path, signal) => {
 		const items = await commandmentsService.list(path, signal);
 

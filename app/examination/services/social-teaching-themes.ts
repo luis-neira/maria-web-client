@@ -1,16 +1,16 @@
 import type {
 	SocialTeachingQuestionsService,
 	SocialTeachingThemesService,
-} from "../../../services/social-teaching";
-import type { ExaminationLoader } from "../content";
+} from "../../api/social-teaching";
+import type { ExaminationContentService } from "./examination-content";
 
-export function createSocialTeachingThemesLoader({
+export function createSocialTeachingThemesContentService({
 	socialTeachingThemesService,
 	socialTeachingQuestionsService,
 }: {
 	socialTeachingThemesService: SocialTeachingThemesService;
 	socialTeachingQuestionsService: SocialTeachingQuestionsService;
-}): ExaminationLoader {
+}): ExaminationContentService {
 	return async (path, signal) => {
 		const items = await socialTeachingThemesService.list(path, signal);
 

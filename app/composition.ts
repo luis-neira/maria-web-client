@@ -1,37 +1,35 @@
-import { createStateOfLifeCatalog } from "./examination/data/api";
-import { createExaminationData } from "./examination/data/content";
-import { createChurchPreceptsLoader } from "./examination/data/loaders/church-precepts";
-import { createCommandmentsLoader } from "./examination/data/loaders/commandments";
-import { createOrderOfPenanceLoader } from "./examination/data/loaders/order-of-penance";
-import { createSocialTeachingThemesLoader } from "./examination/data/loaders/social-teaching-themes";
-import { createStateOfLifeExaminationLoader } from "./examination/data/loaders/state-of-life-examination";
-import { createAxiosClient } from "./http/axios-client";
-import { createApiClient } from "./http/client";
-import { mariaApiBaseUrl } from "./maria-api";
 import {
 	createChurchPreceptQuestionsService,
 	createChurchPreceptsService,
-} from "./services/church-precepts";
+} from "./api/church-precepts";
 import {
 	createCommandmentQuestionsService,
 	createCommandmentsService,
-} from "./services/commandments";
-import {
-	createDutiesService,
-	createDutyQuestionsService,
-} from "./services/duties";
-import { createExaminationCatalogService } from "./services/examination-catalog";
-import { createGospelSayingQuestionsService } from "./services/gospel-saying-questions";
-import { createGospelSayingsService } from "./services/gospel-sayings";
-import { createOrderOfPenanceService } from "./services/order-of-penance";
-import { createPrepQuestionsService } from "./services/prep-questions";
+} from "./api/commandments";
+import { createDutiesService, createDutyQuestionsService } from "./api/duties";
+import { createExaminationCatalogService } from "./api/examination-catalog";
+import { createGospelSayingQuestionsService } from "./api/gospel-saying-questions";
+import { createGospelSayingsService } from "./api/gospel-sayings";
+import { createOrderOfPenanceService } from "./api/order-of-penance";
+import { createPrepQuestionsService } from "./api/prep-questions";
 import {
 	createSocialTeachingQuestionsService,
 	createSocialTeachingThemesService,
-} from "./services/social-teaching";
-import { createStateOfLifeCategoriesService } from "./services/state-of-life-categories";
-import { createStateOfLifeExaminationService } from "./services/state-of-life-examination";
-import { createStatesOfLifeService } from "./services/states-of-life";
+} from "./api/social-teaching";
+import { createStateOfLifeCategoriesService } from "./api/state-of-life-categories";
+import { createStateOfLifeExaminationService } from "./api/state-of-life-examination";
+import { createStatesOfLifeService } from "./api/states-of-life";
+import { createChurchPreceptsContentService } from "./examination/services/church-precepts";
+import { createCommandmentsContentService } from "./examination/services/commandments";
+import { createExaminationCatalog } from "./examination/services/examination-catalog";
+import { createExaminationContent } from "./examination/services/examination-content";
+import { createOrderOfPenanceContentService } from "./examination/services/order-of-penance";
+import { createSocialTeachingThemesContentService } from "./examination/services/social-teaching-themes";
+import { createStateOfLifeCatalog } from "./examination/services/state-of-life-choices";
+import { createStateOfLifeExaminationContentService } from "./examination/services/state-of-life-examination";
+import { createAxiosClient } from "./http/axios-client";
+import { createApiClient } from "./http/client";
+import { mariaApiBaseUrl } from "./maria-api";
 
 const apiClient = createApiClient(createAxiosClient(mariaApiBaseUrl));
 const churchPreceptsService = createChurchPreceptsService(apiClient);
@@ -58,35 +56,37 @@ const commandmentsService = createCommandmentsService(apiClient);
 const commandmentQuestionsService =
 	createCommandmentQuestionsService(apiClient);
 
-export const { loadExamination, loadExaminationCatalog } =
-	createExaminationData({
-		examinationCatalogService,
-		loaders: {
-			commandments: createCommandmentsLoader({
-				commandmentsService,
-				commandmentQuestionsService,
-			}),
-			"church-precepts": createChurchPreceptsLoader({
-				churchPreceptsService,
-				churchPreceptQuestionsService,
-			}),
-			"social-teaching-themes": createSocialTeachingThemesLoader({
-				socialTeachingThemesService,
-				socialTeachingQuestionsService,
-			}),
-			"order-of-penance": createOrderOfPenanceLoader({
-				orderOfPenanceService,
-				prepQuestionsService,
-				gospelSayingsService,
-				gospelSayingQuestionsService,
-			}),
-			"state-of-life-examination": createStateOfLifeExaminationLoader({
-				stateOfLifeExaminationService,
-				dutiesService,
-				dutyQuestionsService,
-			}),
-		},
-	});
+export const { loadExaminationCatalog } = createExaminationCatalog({
+	examinationCatalogService,
+});
+
+export const { loadExamination } = createExaminationContent({
+	services: {
+		commandments: createCommandmentsContentService({
+			commandmentsService,
+			commandmentQuestionsService,
+		}),
+		"church-precepts": createChurchPreceptsContentService({
+			churchPreceptsService,
+			churchPreceptQuestionsService,
+		}),
+		"social-teaching-themes": createSocialTeachingThemesContentService({
+			socialTeachingThemesService,
+			socialTeachingQuestionsService,
+		}),
+		"order-of-penance": createOrderOfPenanceContentService({
+			orderOfPenanceService,
+			prepQuestionsService,
+			gospelSayingsService,
+			gospelSayingQuestionsService,
+		}),
+		"state-of-life-examination": createStateOfLifeExaminationContentService({
+			stateOfLifeExaminationService,
+			dutiesService,
+			dutyQuestionsService,
+		}),
+	},
+});
 
 export const { loadStateOfLifeCatalog } = createStateOfLifeCatalog({
 	stateOfLifeCategoriesService,
