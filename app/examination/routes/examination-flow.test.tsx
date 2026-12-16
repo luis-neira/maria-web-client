@@ -320,6 +320,9 @@ describe("examination flow", () => {
 				screen.getByRole("link", { name: "Conclude Examination" }),
 			);
 			await user.click(screen.getByRole("link", { name: "Return Home" }));
+			await user.click(
+				await screen.findByRole("button", { name: "Discard reflections" }),
+			);
 			expect(
 				await screen.findByRole("link", { name: "Begin Examination" }),
 			).toBeVisible();
@@ -523,6 +526,82 @@ describe("examination flow", () => {
 			expect(
 				await screen.findByRole("link", { name: stateOfLifeExamination.title }),
 			).toBeVisible();
+		});
+
+		it("protects marked reflections when changing state of life", async () => {
+			const { router, user } = renderExamination("/examination");
+			await openOverview(user);
+			await user.click(
+				await screen.findByRole("link", { name: "Ten Commandments" }),
+			);
+			await user.click(
+				await screen.findByRole("link", { name: "First commandment" }),
+			);
+			await user.click(
+				screen.getByRole("button", {
+					name: "Mark for reflection: First question",
+				}),
+			);
+			await user.click(
+				screen.getByRole("link", { name: "Examination overview" }),
+			);
+			await act(() => router.navigate(-1));
+			expect(
+				screen.getByRole("button", {
+					name: "Mark for reflection: First question",
+				}),
+			).toHaveAttribute("aria-pressed", "true");
+			await act(() => router.navigate(1));
+			await user.click(
+				screen.getByRole("button", { name: "Change state of life" }),
+			);
+			expect(await screen.findByRole("dialog")).toHaveTextContent("marked");
+			await user.click(screen.getByRole("button", { name: "Cancel" }));
+			await user.click(
+				screen.getByRole("link", { name: "Review Reflections" }),
+			);
+			expect(screen.getByText("First question")).toBeVisible();
+			await user.click(
+				screen.getByRole("button", { name: "Return to examination" }),
+			);
+			await user.click(
+				screen.getByRole("button", { name: "Change state of life" }),
+			);
+			await user.click(
+				screen.getByRole("button", { name: "Discard reflections" }),
+			);
+			expect(
+				await screen.findByRole("radio", { name: "Clerical state" }),
+			).not.toBeChecked();
+			await act(() => router.navigate(-1));
+			expect(
+				await screen.findByRole("link", { name: "Begin Examination" }),
+			).toBeVisible();
+		});
+
+		it("preserves marked reflections when abandoning is cancelled", async () => {
+			const { user } = renderExamination("/examination");
+			await openOverview(user);
+			await user.click(
+				await screen.findByRole("link", { name: "Ten Commandments" }),
+			);
+			await user.click(
+				await screen.findByRole("link", { name: "First commandment" }),
+			);
+			await user.click(
+				screen.getByRole("button", {
+					name: "Mark for reflection: First question",
+				}),
+			);
+			await user.click(
+				screen.getByRole("link", { name: "Close examination and return home" }),
+			);
+			await user.click(await screen.findByRole("button", { name: "Cancel" }));
+			expect(
+				screen.getByRole("button", {
+					name: "Mark for reflection: First question",
+				}),
+			).toHaveAttribute("aria-pressed", "true");
 		});
 
 		it("keeps loaded content when a visitor interrupts a pending state-of-life change", async () => {

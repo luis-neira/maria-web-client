@@ -1,8 +1,10 @@
+import { Button, Group, Modal, Text } from "@mantine/core";
 import { useCallback, useEffect, useState } from "react";
 import {
 	href,
 	Outlet,
 	type ShouldRevalidateFunctionArgs,
+	useBlocker,
 	useLocation,
 	useMatches,
 	useNavigate,
@@ -69,7 +71,7 @@ type ExaminationSession = {
 	onCatalogRetry: () => void;
 	onContentRetry: () => void;
 	onChangeStateOfLife: () => void;
-	onSelectionCleared: () => void;
+	onSelectionCleared: (change: () => void) => void;
 	onSelectionConfirmed: (key: string) => void;
 };
 
@@ -82,6 +84,15 @@ export default function Examination() {
 	const [session, setSession] = useState<Session>();
 	const location = useLocation();
 	const navigate = useNavigate();
+	const [pendingAction, setPendingAction] = useState<
+		| { type: "replacement" }
+		| { type: "selection"; change: () => void }
+		| undefined
+	>();
+	const blocker = useBlocker(
+		({ nextLocation }) =>
+			Boolean(session?.marks.size) && nextLocation.pathname === href("/"),
+	);
 	const replacementFrom = session?.replacementFrom;
 	const replacementCommitted =
 		location.pathname === href("/examination") &&
@@ -200,6 +211,15 @@ export default function Examination() {
 	}, []);
 
 	function handleChangeStateOfLife() {
+		if (session?.marks.size) {
+			setPendingAction({ type: "replacement" });
+			return;
+		}
+		startReplacement();
+	}
+
+	function startReplacement() {
+		setPendingAction(undefined);
 		setSession(
 			(current) => current && { ...current, replacementFrom: location.key },
 		);
@@ -208,8 +228,27 @@ export default function Examination() {
 		});
 	}
 
-	function handleSelectionCleared() {
+	function handleCancel() {
+		setPendingAction(undefined);
+		if (blocker.state === "blocked") blocker.reset();
+	}
+
+	function handleDiscard() {
+		if (blocker.state === "blocked") blocker.proceed();
+		else if (pendingAction?.type === "selection") {
+			setSession(undefined);
+			pendingAction.change();
+			setPendingAction(undefined);
+		} else startReplacement();
+	}
+
+	function handleSelectionCleared(change: () => void) {
+		if (session?.marks.size) {
+			setPendingAction({ type: "selection", change });
+			return;
+		}
 		setSession(undefined);
+		change();
 	}
 
 	function handleSelectionConfirmed(key: string) {
@@ -226,25 +265,42 @@ export default function Examination() {
 	}
 
 	return (
-		<Outlet
-			context={
-				{
-					confirmedStateOfLifeKey: selection?.key,
-					catalog,
-					entry,
-					content,
-					examinations: session?.examinations ?? {},
-					visitedSections: session?.visitedSections ?? new Set(),
-					marks: session?.marks ?? new Set(),
-					onToggleMark: handleToggleMark,
-					onSectionOpened: handleSectionOpened,
-					onCatalogRetry: handleCatalogRetry,
-					onContentRetry: handleContentRetry,
-					onChangeStateOfLife: handleChangeStateOfLife,
-					onSelectionCleared: handleSelectionCleared,
-					onSelectionConfirmed: handleSelectionConfirmed,
-				} satisfies ExaminationSession
-			}
-		/>
+		<>
+			<Outlet
+				context={
+					{
+						confirmedStateOfLifeKey: selection?.key,
+						catalog,
+						entry,
+						content,
+						examinations: session?.examinations ?? {},
+						visitedSections: session?.visitedSections ?? new Set(),
+						marks: session?.marks ?? new Set(),
+						onToggleMark: handleToggleMark,
+						onSectionOpened: handleSectionOpened,
+						onCatalogRetry: handleCatalogRetry,
+						onContentRetry: handleContentRetry,
+						onChangeStateOfLife: handleChangeStateOfLife,
+						onSelectionCleared: handleSelectionCleared,
+						onSelectionConfirmed: handleSelectionConfirmed,
+					} satisfies ExaminationSession
+				}
+			/>
+			<Modal
+				opened={Boolean(pendingAction) || blocker.state === "blocked"}
+				onClose={handleCancel}
+				title="Discard marked reflections?"
+				closeButtonProps={{ "aria-label": "Close dialog" }}
+				centered
+			>
+				<Text>Your marked reflections will be lost.</Text>
+				<Group mt="md">
+					<Button variant="default" onClick={handleCancel}>
+						Cancel
+					</Button>
+					<Button onClick={handleDiscard}>Discard reflections</Button>
+				</Group>
+			</Modal>
+		</>
 	);
 }

@@ -87,13 +87,13 @@ export default function SelectStateOfLife() {
 	}
 
 	function handleCategoryChange(key: string) {
-		dispatch({ type: "categoryChanged", key });
-		onSelectionCleared();
+		onSelectionCleared(() => dispatch({ type: "categoryChanged", key }));
 	}
 
 	function handleStateOfLifeChange(key: string) {
-		dispatch({ type: "stateOfLifeChanged", key, categoryKey });
-		onSelectionCleared();
+		onSelectionCleared(() =>
+			dispatch({ type: "stateOfLifeChanged", key, categoryKey }),
+		);
 	}
 
 	function handleContinue() {
