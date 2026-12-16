@@ -34,6 +34,7 @@ export async function clientLoader({
 }: Pick<Route.ClientLoaderArgs, "request" | "params">) {
 	const selection = examinationSession.getSnapshot()?.confirmedStateOfLifeKey;
 	if (!selection) throw redirect(href("/examination"));
+
 	let catalog: Snapshot<CatalogEntry[]>;
 	try {
 		catalog = {
@@ -49,9 +50,11 @@ export async function clientLoader({
 			content: undefined,
 		};
 	}
+
 	const entry = catalog.data.find(
 		(item) => item.resourceType === params.examination,
 	);
+
 	let content: Snapshot<ExaminationContent> | undefined;
 	if (entry) {
 		try {
@@ -65,6 +68,7 @@ export async function clientLoader({
 			content = { status: "error" };
 		}
 	}
+
 	return { catalog, entry, content };
 }
 

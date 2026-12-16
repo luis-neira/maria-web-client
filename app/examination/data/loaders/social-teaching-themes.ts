@@ -18,6 +18,7 @@ export function createSocialTeachingThemesLoader({
 }): ExaminationLoader {
 	return async (path, signal) => {
 		const items = await socialTeachingThemesService.list(path, signal);
+
 		return content(
 			await sections(
 				path,

@@ -16,6 +16,7 @@ export function createChurchPreceptsLoader({
 }): ExaminationLoader {
 	return async (path, signal) => {
 		const items = await churchPreceptsService.list(path, signal);
+
 		return content(
 			await sections(
 				path,

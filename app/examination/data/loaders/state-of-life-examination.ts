@@ -19,7 +19,9 @@ export function createStateOfLifeExaminationLoader({
 }): ExaminationLoader {
 	return async (path, signal) => {
 		await stateOfLifeExaminationService.get(path, signal);
+
 		const duties = await dutiesService.listForExamination(path, signal);
+
 		return content(
 			await sections(
 				duties.path,

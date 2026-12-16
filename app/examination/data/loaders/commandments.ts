@@ -16,6 +16,7 @@ export function createCommandmentsLoader({
 }): ExaminationLoader {
 	return async (path, signal) => {
 		const items = await commandmentsService.list(path, signal);
+
 		return content(
 			await sections(
 				path,

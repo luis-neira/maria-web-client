@@ -1,5 +1,6 @@
 import type { TextResource } from "../../../services/resource-lists";
 import type { ExaminationContent, Question, Section } from "../content";
+
 export function questions(path: string, items: TextResource[]): Question[] {
 	return items.map((item) => ({
 		key: `${path}/${item.id}`,
@@ -21,6 +22,7 @@ export async function sections(
 	return Promise.all(
 		items.map(async (item) => {
 			const key = `${path}/${item.id}`;
+
 			return {
 				key,
 				title: item.title,

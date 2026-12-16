@@ -21,6 +21,7 @@ export function createOrderOfPenanceLoader({
 	return async (path, signal) => {
 		const { prepQuestionsPath, gospelSayingsPath } =
 			await orderOfPenanceService.get(path, signal);
+
 		const [prep, gospelSections] = await Promise.all([
 			prepQuestionsService.list(prepQuestionsPath, signal),
 			gospelSayingsService.list(gospelSayingsPath, signal).then((gospel) =>
@@ -36,6 +37,7 @@ export function createOrderOfPenanceLoader({
 				),
 			),
 		]);
+
 		return content(
 			prep.length > 0 || gospelSections.length > 0
 				? [
