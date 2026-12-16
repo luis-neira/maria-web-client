@@ -1,5 +1,5 @@
 import { Button, Group, Modal, Text } from "@mantine/core";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import {
 	href,
 	Outlet,
@@ -52,39 +52,50 @@ export default function ExaminationLayout() {
 	);
 	const location = useLocation();
 	const navigate = useNavigate();
+
+	const [replacementFrom, setReplacementFrom] = useState<string>();
 	const [pendingAction, setPendingAction] = useState<
 		{ type: "replacement" } | { type: "selection"; change: () => void }
 	>();
-	const [replacementFrom, setReplacementFrom] = useState<string>();
+
 	const blocker = useBlocker(
 		({ nextLocation }) =>
 			Boolean(session?.marks.length) && nextLocation.pathname === href("/"),
 	);
+
 	const replacementCommitted =
 		location.pathname === href("/examination") &&
 		replacementFrom !== undefined &&
 		location.state?.replacementFrom === replacementFrom;
+
 	useEffect(() => {
 		if (replacementCommitted) {
 			examinationSession.clear();
 			setReplacementFrom(undefined);
 		}
 	}, [replacementCommitted, examinationSession]);
-	function startReplacement() {
+
+	const startReplacement = useCallback(() => {
 		setPendingAction(undefined);
 		setReplacementFrom(location.key);
 		void navigate(href("/examination"), {
 			state: { replacementFrom: location.key },
 		});
-	}
-	function handleChangeStateOfLife() {
-		if (session?.marks.length) setPendingAction({ type: "replacement" });
-		else startReplacement();
-	}
+	}, [location.key, navigate]);
+
+	const handleChangeStateOfLife = useCallback(() => {
+		if (session?.marks.length) {
+			setPendingAction({ type: "replacement" });
+		} else {
+			startReplacement();
+		}
+	}, [session?.marks.length, startReplacement]);
+
 	function handleCancel() {
 		setPendingAction(undefined);
 		if (blocker.state === "blocked") blocker.reset();
 	}
+
 	function handleDiscard() {
 		if (blocker.state === "blocked") blocker.proceed();
 		else if (pendingAction?.type === "selection") {
@@ -93,13 +104,19 @@ export default function ExaminationLayout() {
 			setPendingAction(undefined);
 		} else startReplacement();
 	}
-	function handleSelectionCleared(change: () => void) {
-		if (session?.marks.length) setPendingAction({ type: "selection", change });
-		else {
-			examinationSession.clear();
-			change();
-		}
-	}
+
+	const handleSelectionCleared = useCallback(
+		(change: () => void) => {
+			if (session?.marks.length) {
+				setPendingAction({ type: "selection", change });
+			} else {
+				examinationSession.clear();
+				change();
+			}
+		},
+		[session?.marks.length, examinationSession],
+	);
+
 	return (
 		<>
 			<Outlet
