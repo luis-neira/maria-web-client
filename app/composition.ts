@@ -20,7 +20,7 @@ import { createStateOfLifeCategoriesApi } from "@api/state-of-life-categories";
 import { createStateOfLifeExaminationApi } from "@api/state-of-life-examination";
 import { createStatesOfLifeApi } from "@api/states-of-life";
 import { createExaminationCatalogService } from "@services/examination-catalog";
-import { createExaminationContentService } from "@services/examination-content";
+import { createExaminationContent } from "@services/examination-content";
 import { createChurchPreceptsContentService } from "@services/examination-types/church-precepts";
 import { createCommandmentsContentService } from "@services/examination-types/commandments";
 import { createOrderOfPenanceContentService } from "@services/examination-types/order-of-penance";
@@ -40,11 +40,11 @@ const gospelSayingQuestionsApi = createGospelSayingQuestionsApi(apiClient);
 const orderOfPenanceApi = createOrderOfPenanceApi(apiClient);
 const socialTeachingThemesApi = createSocialTeachingThemesApi(apiClient);
 const socialTeachingQuestionsApi = createSocialTeachingQuestionsApi(apiClient);
-const stateOfLifeCategoriesService = createStateOfLifeCategoriesApi(apiClient);
+const stateOfLifeCategoriesApi = createStateOfLifeCategoriesApi(apiClient);
+const statesOfLifeApi = createStatesOfLifeApi(apiClient);
 const stateOfLifeExaminationApi = createStateOfLifeExaminationApi(apiClient);
 const dutiesApi = createDutiesApi(apiClient);
 const dutyQuestionsApi = createDutyQuestionsApi(apiClient);
-const statesOfLifeService = createStatesOfLifeApi(apiClient);
 const examinationCatalogApi = createExaminationCatalogApi(apiClient);
 const commandmentsApi = createCommandmentsApi(apiClient);
 const commandmentQuestionsApi = createCommandmentQuestionsApi(apiClient);
@@ -53,7 +53,7 @@ export const { loadExaminationCatalog } = createExaminationCatalogService({
 	examinationCatalogApi,
 });
 
-export const { loadExamination } = createExaminationContentService({
+export const { loadExamination } = createExaminationContent({
 	services: {
 		commandments: createCommandmentsContentService({
 			commandmentsApi,
@@ -82,6 +82,6 @@ export const { loadExamination } = createExaminationContentService({
 });
 
 export const { loadStateOfLifeCatalog } = createStateOfLifeCatalogService({
-	stateOfLifeCategoriesService,
-	statesOfLifeService,
+	stateOfLifeCategoriesApi,
+	statesOfLifeApi,
 });

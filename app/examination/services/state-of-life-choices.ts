@@ -5,17 +5,17 @@ export type { CatalogOption } from "@api/state-of-life-categories";
 export type { StateOfLife } from "@api/states-of-life";
 
 export function createStateOfLifeCatalogService({
-	stateOfLifeCategoriesService,
-	statesOfLifeService,
+	stateOfLifeCategoriesApi,
+	statesOfLifeApi,
 }: {
-	stateOfLifeCategoriesService: StateOfLifeCategoriesApi;
-	statesOfLifeService: StatesOfLifeApi;
+	stateOfLifeCategoriesApi: StateOfLifeCategoriesApi;
+	statesOfLifeApi: StatesOfLifeApi;
 }) {
 	return {
 		async loadStateOfLifeCatalog(signal: AbortSignal) {
 			const [categories, statesOfLife] = await Promise.all([
-				stateOfLifeCategoriesService.list(signal),
-				statesOfLifeService.list(signal),
+				stateOfLifeCategoriesApi.list(signal),
+				statesOfLifeApi.list(signal),
 			]);
 			return { categories, statesOfLife };
 		},

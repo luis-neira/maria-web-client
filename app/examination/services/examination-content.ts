@@ -13,7 +13,7 @@ export type ExaminationContentApi = (
 	signal: AbortSignal,
 ) => Promise<ExaminationContent>;
 
-export function createExaminationContentService({
+export function createExaminationContent({
 	services,
 }: {
 	services: Record<CatalogEntry["resourceType"], ExaminationContentApi>;
