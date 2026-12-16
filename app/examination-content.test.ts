@@ -1,11 +1,14 @@
-import { createApplication } from "./composition";
+import { createClientDependencies } from "./client-dependencies";
 import type { CatalogEntry } from "./examination/services/examination-catalog";
 import type { HttpClient } from "./http/http-client";
 
 const requests =
 	vi.fn<(path: string, signal: AbortSignal) => Promise<unknown>>();
-const application = createApplication({ getJson: requests } as HttpClient);
-const { examinationContentServices, examinationCatalogService } = application;
+const clientDependencies = createClientDependencies({
+	getJson: requests,
+} as HttpClient);
+const { examinationContentServices, examinationCatalogService } =
+	clientDependencies;
 const loadExaminationCatalog = examinationCatalogService.loadCatalog;
 
 function loadExamination(entry: CatalogEntry, signal: AbortSignal) {

@@ -3,7 +3,7 @@ import type { ExaminationSession } from "./examination/session/session";
 
 const SessionContext = createContext<ExaminationSession | null>(null);
 
-export function ApplicationProvider({
+export function ExaminationSessionProvider({
 	session,
 	children,
 }: {
@@ -17,8 +17,8 @@ export function ApplicationProvider({
 	);
 }
 
-export function useApplicationSession() {
+export function useExaminationSessionStore() {
 	const session = useContext(SessionContext);
-	if (!session) throw new Error("ApplicationProvider is missing");
+	if (!session) throw new Error("ExaminationSessionProvider is missing");
 	return session;
 }

@@ -1,11 +1,11 @@
 // @vitest-environment node
 import { createServer, type Server } from "node:http";
-import { createApplication } from "../../composition";
+import { createClientDependencies } from "../../client-dependencies";
 import { createAxiosClient } from "../../http/axios-client";
 
 let server: Server;
 let loadStateOfLifeCatalog: ReturnType<
-	typeof createApplication
+	typeof createClientDependencies
 >["stateOfLifeCatalogService"]["loadCatalog"];
 let categoriesStatus = 200;
 
@@ -30,7 +30,7 @@ beforeAll(async () => {
 	await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
 	const address = server.address();
 	if (!address || typeof address === "string") throw new Error("No address");
-	loadStateOfLifeCatalog = createApplication(
+	loadStateOfLifeCatalog = createClientDependencies(
 		createAxiosClient(`http://127.0.0.1:${address.port}`),
 	).stateOfLifeCatalogService.loadCatalog;
 });

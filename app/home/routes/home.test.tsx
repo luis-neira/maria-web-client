@@ -5,8 +5,8 @@ import {
 	createMemoryRouter,
 	RouterProvider,
 } from "react-router";
-import { ApplicationProvider } from "../../application-context";
 import { createExaminationSession } from "../../examination/session/redux-session";
+import { ExaminationSessionProvider } from "../../examination-session-context";
 import Home from "./home";
 
 beforeEach(() => {
@@ -34,9 +34,9 @@ describe("Home", () => {
 		]);
 		render(
 			<MantineProvider forceColorScheme="light">
-				<ApplicationProvider session={createExaminationSession()}>
+				<ExaminationSessionProvider session={createExaminationSession()}>
 					<RouterProvider router={router} />
-				</ApplicationProvider>
+				</ExaminationSessionProvider>
 			</MantineProvider>,
 		);
 		fireEvent.click(screen.getByRole("link", { name: "Begin Examination" }));
@@ -56,9 +56,9 @@ describe("Home", () => {
 		]);
 		render(
 			<MantineProvider forceColorScheme="light">
-				<ApplicationProvider session={createExaminationSession()}>
+				<ExaminationSessionProvider session={createExaminationSession()}>
 					<RouterProvider router={router} />
-				</ApplicationProvider>
+				</ExaminationSessionProvider>
 			</MantineProvider>,
 		);
 

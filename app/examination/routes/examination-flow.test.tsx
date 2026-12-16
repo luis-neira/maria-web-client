@@ -3,8 +3,8 @@ import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import axios from "axios";
 import { createMemoryRouter, RouterProvider } from "react-router";
-import { ApplicationProvider } from "../../application-context";
-import { createApplication } from "../../composition";
+import { createClientDependencies } from "../../client-dependencies";
+import { ExaminationSessionProvider } from "../../examination-session-context";
 import Home from "../../home/routes/home";
 import { createAxiosClient } from "../../http/axios-client";
 import { AppShell } from "../../root";
@@ -141,7 +141,7 @@ function Loading() {
 }
 
 function renderExamination(initialUrl = "/") {
-	const application = createApplication(
+	const clientDependencies = createClientDependencies(
 		createAxiosClient("http://localhost:3000"),
 	);
 	const user = userEvent.setup();
@@ -149,9 +149,11 @@ function renderExamination(initialUrl = "/") {
 		[
 			{
 				element: (
-					<ApplicationProvider session={application.examinationSession}>
+					<ExaminationSessionProvider
+						session={clientDependencies.examinationSession}
+					>
 						<AppShell />
-					</ApplicationProvider>
+					</ExaminationSessionProvider>
 				),
 				children: [
 					{ path: "/", Component: Home },
@@ -159,7 +161,7 @@ function renderExamination(initialUrl = "/") {
 						id: examinationRouteId,
 						path: "/examination",
 						Component: Examination,
-						loader: createSessionLoader(application),
+						loader: createSessionLoader(clientDependencies),
 						shouldRevalidate,
 						HydrateFallback: Loading,
 						children: [
@@ -169,7 +171,7 @@ function renderExamination(initialUrl = "/") {
 								id: examinationWorkspaceRouteId,
 								path: examinationWorkspacePattern,
 								Component: ExaminationOverview,
-								loader: createOverviewLoader(application),
+								loader: createOverviewLoader(clientDependencies),
 								shouldRevalidate: workspaceShouldRevalidate,
 							},
 						],

@@ -1,7 +1,7 @@
 import { Anchor, Text, Title } from "@mantine/core";
 import { useEffect, useRef, useState } from "react";
 import { href, Link } from "react-router";
-import { useApplicationSession } from "../../application-context";
+import { useExaminationSessionStore } from "../../examination-session-context";
 import styles from "./home.module.css";
 
 export function meta() {
@@ -9,7 +9,7 @@ export function meta() {
 }
 
 export default function Home() {
-	const examinationSession = useApplicationSession();
+	const examinationSession = useExaminationSessionStore();
 	const [interacted, setInteracted] = useState(false);
 	const [entering, setEntering] = useState(false);
 	const visited = useRef(false);

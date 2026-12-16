@@ -9,15 +9,15 @@ import {
 	useNavigate,
 	useOutletContext,
 } from "react-router";
-import { application } from "../../application";
-import { useApplicationSession } from "../../application-context";
-import type { Application } from "../../composition";
+import type { ClientDependencies } from "../../client-dependencies";
+import { clientDependencies } from "../../client-dependencies";
+import { useExaminationSessionStore } from "../../examination-session-context";
 import type { MarkedReflection, Session } from "../session/session";
 import type { Route } from "./+types/session";
 
 export function createSessionLoader({
 	stateOfLifeCatalogService,
-}: Pick<Application, "stateOfLifeCatalogService">) {
+}: ClientDependencies) {
 	return async function clientLoader({
 		request,
 	}: Pick<Route.ClientLoaderArgs, "request">) {
@@ -33,7 +33,7 @@ export function createSessionLoader({
 	};
 }
 
-export const clientLoader = createSessionLoader(application);
+export const clientLoader = createSessionLoader(clientDependencies);
 
 export function shouldRevalidate({
 	currentUrl,
@@ -63,7 +63,7 @@ export function useExaminationSession() {
 }
 
 export default function Examination() {
-	const examinationSession = useApplicationSession();
+	const examinationSession = useExaminationSessionStore();
 	const session = useSyncExternalStore(
 		examinationSession.subscribe,
 		examinationSession.getSnapshot,

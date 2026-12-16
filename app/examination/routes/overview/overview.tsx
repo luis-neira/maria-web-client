@@ -12,7 +12,7 @@ import {
 	useParams,
 	useRevalidator,
 } from "react-router";
-import { application } from "../../../application";
+import { clientDependencies } from "../../../client-dependencies";
 import type { Question, Section } from "../../examination-content";
 import type { MarkedReflection } from "../../session/session";
 import { examinationWorkspacePath } from "../route-ids";
@@ -20,7 +20,7 @@ import { useExaminationSession } from "../session";
 import styles from "./overview.module.css";
 import { createOverviewLoader } from "./overview-loader";
 
-export const clientLoader = createOverviewLoader(application);
+export const clientLoader = createOverviewLoader(clientDependencies);
 
 export function shouldRevalidate({
 	currentParams,

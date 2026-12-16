@@ -1,3 +1,4 @@
+import { createClientDependencies } from "../../../client-dependencies";
 import { createOverviewLoader } from "./overview-loader";
 
 describe("examination overview loader", () => {
@@ -10,15 +11,14 @@ describe("examination overview loader", () => {
 		};
 		const content = [{ key: "first", title: "First", questions: [] }];
 		const loadContent = async () => content;
-		const load = createOverviewLoader({
-			examinationSession: {
-				getSnapshot: () => ({
-					confirmedStateOfLifeKey: "married",
-					marks: [],
-					visitedExaminations: [],
-					visitedSections: [],
-				}),
+		const clientDependencies = createClientDependencies({
+			getJson: async () => {
+				throw new Error("Unexpected request");
 			},
+		});
+		clientDependencies.examinationSession.confirmSelection("married");
+		const load = createOverviewLoader({
+			...clientDependencies,
 			examinationCatalogService: { loadCatalog: async () => [entry] },
 			examinationContentServices: {
 				commandments: loadContent,

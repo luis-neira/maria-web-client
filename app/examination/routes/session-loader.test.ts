@@ -1,3 +1,4 @@
+import { createClientDependencies } from "../../client-dependencies";
 import { createSessionLoader } from "./session";
 
 describe("examination session loader", () => {
@@ -7,6 +8,11 @@ describe("examination session loader", () => {
 			statesOfLife: [],
 		};
 		const load = createSessionLoader({
+			...createClientDependencies({
+				getJson: async () => {
+					throw new Error("Unexpected request");
+				},
+			}),
 			stateOfLifeCatalogService: { loadCatalog: async () => catalog },
 		});
 

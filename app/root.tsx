@@ -30,8 +30,8 @@ import {
 } from "react-router";
 import type { Route } from "./+types/root";
 import appearanceStyles from "./appearance.module.css";
-import { application } from "./application";
-import { ApplicationProvider } from "./application-context";
+import { clientDependencies } from "./client-dependencies";
+import { ExaminationSessionProvider } from "./examination-session-context";
 import navigationStyles from "./navigation.module.css";
 import { cssVariablesResolver, theme } from "./theme";
 
@@ -74,9 +74,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
 export default function App() {
 	return (
-		<ApplicationProvider session={application.examinationSession}>
+		<ExaminationSessionProvider session={clientDependencies.examinationSession}>
 			<AppShell />
-		</ApplicationProvider>
+		</ExaminationSessionProvider>
 	);
 }
 

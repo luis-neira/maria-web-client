@@ -27,10 +27,12 @@ import { createSocialTeachingThemesContentService } from "@services/examination-
 import { createStateOfLifeExaminationContentService } from "@services/examination-types/state-of-life-examination";
 import { createStateOfLifeCatalogService } from "@services/state-of-life-choices";
 import { createExaminationSession } from "./examination/session/redux-session";
+import { createAxiosClient } from "./http/axios-client";
 import { createApiClient } from "./http/client";
 import type { HttpClient } from "./http/http-client";
+import { mariaApiBaseUrl } from "./maria-api";
 
-export function createApplication(httpClient: HttpClient) {
+export function createClientDependencies(httpClient: HttpClient) {
 	const apiClient = createApiClient(httpClient);
 
 	const examinationCatalogService = createExaminationCatalogService({
@@ -75,4 +77,8 @@ export function createApplication(httpClient: HttpClient) {
 	};
 }
 
-export type Application = ReturnType<typeof createApplication>;
+export type ClientDependencies = ReturnType<typeof createClientDependencies>;
+
+export const clientDependencies = createClientDependencies(
+	createAxiosClient(mariaApiBaseUrl),
+);
