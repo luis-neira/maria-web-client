@@ -30,10 +30,7 @@ describe("examination content", () => {
 		});
 
 		const [entry] = await loadExaminationCatalog("lay", signal);
-		await expect(loadExamination(entry, signal)).resolves.toEqual({
-			kind: "sectionless",
-			questions: [],
-		});
+		await expect(loadExamination(entry, signal)).resolves.toEqual([]);
 		expect(requests).toHaveBeenCalledWith("/api/examination", signal);
 		expect(requests).toHaveBeenCalledWith("/api/examination/duties", signal);
 	});
@@ -83,34 +80,28 @@ describe("examination content", () => {
 		const social = await loadExamination(entries[0], signal);
 		const precepts = await loadExamination(entries[1], signal);
 
-		expect(social).toEqual({
-			kind: "sectioned",
-			sections: [
-				{
-					key: "/api/themes/5",
-					title: "Dignity",
-					questions: [
-						{ key: "/api/themes/5/questions/2", text: "Social question two" },
-						{ key: "/api/themes/5/questions/1", text: "Social question one" },
-					],
-				},
-			],
-		});
-		expect(precepts).toEqual({
-			kind: "sectioned",
-			sections: [
-				{
-					key: "/api/church-precepts/5",
-					title: "First precept",
-					questions: [
-						{
-							key: "/api/church-precepts/5/questions/2",
-							text: "Precept question",
-						},
-					],
-				},
-			],
-		});
+		expect(social).toEqual([
+			{
+				key: "/api/themes/5",
+				title: "Dignity",
+				questions: [
+					{ key: "/api/themes/5/questions/2", text: "Social question two" },
+					{ key: "/api/themes/5/questions/1", text: "Social question one" },
+				],
+			},
+		]);
+		expect(precepts).toEqual([
+			{
+				key: "/api/church-precepts/5",
+				title: "First precept",
+				questions: [
+					{
+						key: "/api/church-precepts/5/questions/2",
+						text: "Precept question",
+					},
+				],
+			},
+		]);
 	});
 
 	it("replaces paths when a catalog is refreshed", async () => {
@@ -129,10 +120,7 @@ describe("examination content", () => {
 
 		await loadExaminationCatalog("refreshed", signal);
 		const [entry] = await loadExaminationCatalog("refreshed", signal);
-		await expect(loadExamination(entry, signal)).resolves.toEqual({
-			kind: "sectionless",
-			questions: [],
-		});
+		await expect(loadExamination(entry, signal)).resolves.toEqual([]);
 		expect(requests).toHaveBeenCalledWith("/new", signal);
 	});
 
@@ -154,15 +142,12 @@ describe("examination content", () => {
 
 		const signal = new AbortController().signal;
 		const [entry] = await loadExaminationCatalog("lay", signal);
-		await expect(loadExamination(entry, signal)).resolves.toEqual({
-			kind: "sectioned",
-			sections: [
-				{
-					key: "/api/commandments/1",
-					title: "First commandment",
-					questions: [{ key: "/api/commandments/1/questions/2", text: null }],
-				},
-			],
-		});
+		await expect(loadExamination(entry, signal)).resolves.toEqual([
+			{
+				key: "/api/commandments/1",
+				title: "First commandment",
+				questions: [{ key: "/api/commandments/1/questions/2", text: null }],
+			},
+		]);
 	});
 });

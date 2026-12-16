@@ -16,3 +16,5 @@ export function createStatesOfLifeService(apiClient: ApiClient) {
 		},
 	};
 }
+
+export type StatesOfLifeService = ReturnType<typeof createStatesOfLifeService>;

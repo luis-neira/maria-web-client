@@ -133,8 +133,8 @@ export default function ExaminationOverview() {
 	}
 
 	const sections =
-		content?.status === "ready" && content.data.kind === "sectioned"
-			? content.data.sections
+		content?.status === "ready" && content.data.length > 0
+			? content.data
 			: undefined;
 	const currentSection = sections?.find((item) => sectionId(item) === section);
 	const currentSectionKey =
@@ -383,16 +383,9 @@ export default function ExaminationOverview() {
 					/>
 				</>
 			)}
-			{entry &&
-				content?.status === "ready" &&
-				content.data.kind === "sectionless" && (
-					<Questions
-						questions={content.data.questions}
-						entry={entry}
-						section={{ key: entry.key, title: entry.title, questions: [] }}
-						emptyMessage="There are no questions in this examination."
-					/>
-				)}
+			{entry && content?.status === "ready" && content.data.length === 0 && (
+				<Text>There are no questions in this examination.</Text>
+			)}
 			{entry && (
 				<ReaderNavigation
 					entry={entry}

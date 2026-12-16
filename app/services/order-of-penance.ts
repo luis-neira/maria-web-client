@@ -25,3 +25,7 @@ export function createOrderOfPenanceService(apiClient: ApiClient) {
 		},
 	};
 }
+
+export type OrderOfPenanceService = ReturnType<
+	typeof createOrderOfPenanceService
+>;

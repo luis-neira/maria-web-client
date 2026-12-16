@@ -18,3 +18,7 @@ export function createGospelSayingsService(apiClient: ApiClient) {
 		},
 	};
 }
+
+export type GospelSayingsService = ReturnType<
+	typeof createGospelSayingsService
+>;

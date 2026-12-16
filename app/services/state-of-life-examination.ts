@@ -11,3 +11,7 @@ export function createStateOfLifeExaminationService(apiClient: ApiClient) {
 		},
 	};
 }
+
+export type StateOfLifeExaminationService = ReturnType<
+	typeof createStateOfLifeExaminationService
+>;

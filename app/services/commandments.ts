@@ -28,3 +28,9 @@ export function createCommandmentQuestionsService(apiClient: ApiClient) {
 		},
 	};
 }
+
+export type CommandmentsService = ReturnType<typeof createCommandmentsService>;
+
+export type CommandmentQuestionsService = ReturnType<
+	typeof createCommandmentQuestionsService
+>;

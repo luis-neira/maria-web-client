@@ -16,3 +16,7 @@ export function createGospelSayingQuestionsService(apiClient: ApiClient) {
 		},
 	};
 }
+
+export type GospelSayingQuestionsService = ReturnType<
+	typeof createGospelSayingQuestionsService
+>;

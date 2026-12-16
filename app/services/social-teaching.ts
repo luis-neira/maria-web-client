@@ -28,3 +28,11 @@ export function createSocialTeachingQuestionsService(apiClient: ApiClient) {
 		},
 	};
 }
+
+export type SocialTeachingThemesService = ReturnType<
+	typeof createSocialTeachingThemesService
+>;
+
+export type SocialTeachingQuestionsService = ReturnType<
+	typeof createSocialTeachingQuestionsService
+>;

@@ -28,3 +28,11 @@ export function createChurchPreceptQuestionsService(apiClient: ApiClient) {
 		},
 	};
 }
+
+export type ChurchPreceptsService = ReturnType<
+	typeof createChurchPreceptsService
+>;
+
+export type ChurchPreceptQuestionsService = ReturnType<
+	typeof createChurchPreceptQuestionsService
+>;

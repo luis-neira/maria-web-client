@@ -1,31 +1,37 @@
 import type {
-	createSocialTeachingQuestionsService,
-	createSocialTeachingThemesService,
+	SocialTeachingQuestionsService,
+	SocialTeachingThemesService,
 } from "../../../services/social-teaching";
 import type { ExaminationLoader } from "../content";
-import { content, sections } from "./shared";
 
 export function createSocialTeachingThemesLoader({
 	socialTeachingThemesService,
 	socialTeachingQuestionsService,
 }: {
-	socialTeachingThemesService: ReturnType<
-		typeof createSocialTeachingThemesService
-	>;
-	socialTeachingQuestionsService: ReturnType<
-		typeof createSocialTeachingQuestionsService
-	>;
+	socialTeachingThemesService: SocialTeachingThemesService;
+	socialTeachingQuestionsService: SocialTeachingQuestionsService;
 }): ExaminationLoader {
 	return async (path, signal) => {
 		const items = await socialTeachingThemesService.list(path, signal);
 
-		return content(
-			await sections(
+		const sectionRequests = items.map(async (item) => {
+			const key = `${path}/${item.id}`;
+
+			const questionItems = await socialTeachingQuestionsService.listForTheme(
 				path,
-				items,
-				socialTeachingQuestionsService.listForTheme,
+				item.id,
 				signal,
-			),
-		);
+			);
+			return {
+				key,
+				title: item.title,
+				questions: questionItems.map((question) => ({
+					key: `${key}/questions/${question.id}`,
+					text: question.text,
+				})),
+			};
+		});
+
+		return Promise.all(sectionRequests);
 	};
 }

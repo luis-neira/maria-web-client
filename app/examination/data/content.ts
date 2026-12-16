@@ -1,6 +1,6 @@
 import type {
-	createExaminationCatalogService,
 	ExaminationCatalogResource,
+	ExaminationCatalogService,
 } from "../../services/examination-catalog";
 
 export type Question = { key: string; text: string };
@@ -12,9 +12,7 @@ export type Section = {
 	questions: Question[];
 };
 
-export type ExaminationContent =
-	| { kind: "sectioned"; sections: Section[] }
-	| { kind: "sectionless"; questions: Question[] };
+export type ExaminationContent = Section[];
 
 export type CatalogEntry = ExaminationCatalogResource & {
 	key: string;
@@ -29,7 +27,7 @@ export function createExaminationData({
 	examinationCatalogService,
 	loaders,
 }: {
-	examinationCatalogService: ReturnType<typeof createExaminationCatalogService>;
+	examinationCatalogService: ExaminationCatalogService;
 	loaders: Record<CatalogEntry["resourceType"], ExaminationLoader>;
 }) {
 	async function loadExaminationCatalog(

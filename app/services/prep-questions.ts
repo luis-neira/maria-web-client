@@ -12,3 +12,7 @@ export function createPrepQuestionsService(apiClient: ApiClient) {
 		},
 	};
 }
+
+export type PrepQuestionsService = ReturnType<
+	typeof createPrepQuestionsService
+>;

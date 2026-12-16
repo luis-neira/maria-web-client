@@ -15,3 +15,7 @@ export function createStateOfLifeCategoriesService(apiClient: ApiClient) {
 		},
 	};
 }
+
+export type StateOfLifeCategoriesService = ReturnType<
+	typeof createStateOfLifeCategoriesService
+>;

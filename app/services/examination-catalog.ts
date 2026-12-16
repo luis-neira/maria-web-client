@@ -34,3 +34,7 @@ export function createExaminationCatalogService(apiClient: ApiClient) {
 		},
 	};
 }
+
+export type ExaminationCatalogService = ReturnType<
+	typeof createExaminationCatalogService
+>;

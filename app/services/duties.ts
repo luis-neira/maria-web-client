@@ -35,3 +35,9 @@ export function createDutyQuestionsService(apiClient: ApiClient) {
 		},
 	};
 }
+
+export type DutiesService = ReturnType<typeof createDutiesService>;
+
+export type DutyQuestionsService = ReturnType<
+	typeof createDutyQuestionsService
+>;

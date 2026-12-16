@@ -1,9 +1,8 @@
-import type { createGospelSayingQuestionsService } from "../../../services/gospel-saying-questions";
-import type { createGospelSayingsService } from "../../../services/gospel-sayings";
-import type { createOrderOfPenanceService } from "../../../services/order-of-penance";
-import type { createPrepQuestionsService } from "../../../services/prep-questions";
+import type { GospelSayingQuestionsService } from "../../../services/gospel-saying-questions";
+import type { GospelSayingsService } from "../../../services/gospel-sayings";
+import type { OrderOfPenanceService } from "../../../services/order-of-penance";
+import type { PrepQuestionsService } from "../../../services/prep-questions";
 import type { ExaminationLoader } from "../content";
-import { content, questions, sections } from "./shared";
 
 export function createOrderOfPenanceLoader({
 	orderOfPenanceService,
@@ -11,12 +10,10 @@ export function createOrderOfPenanceLoader({
 	gospelSayingsService,
 	gospelSayingQuestionsService,
 }: {
-	orderOfPenanceService: ReturnType<typeof createOrderOfPenanceService>;
-	prepQuestionsService: ReturnType<typeof createPrepQuestionsService>;
-	gospelSayingsService: ReturnType<typeof createGospelSayingsService>;
-	gospelSayingQuestionsService: ReturnType<
-		typeof createGospelSayingQuestionsService
-	>;
+	orderOfPenanceService: OrderOfPenanceService;
+	prepQuestionsService: PrepQuestionsService;
+	gospelSayingsService: GospelSayingsService;
+	gospelSayingQuestionsService: GospelSayingQuestionsService;
 }): ExaminationLoader {
 	return async (path, signal) => {
 		const { prepQuestionsPath, gospelSayingsPath } =
@@ -24,31 +21,42 @@ export function createOrderOfPenanceLoader({
 
 		const [prep, gospelSections] = await Promise.all([
 			prepQuestionsService.list(prepQuestionsPath, signal),
-			gospelSayingsService.list(gospelSayingsPath, signal).then((gospel) =>
-				sections(
-					gospelSayingsPath,
-					gospel.map((item) => ({
-						id: item.id,
+			gospelSayingsService.list(gospelSayingsPath, signal).then((gospel) => {
+				const sectionRequests = gospel.map(async (item) => {
+					const key = `${gospelSayingsPath}/${item.id}`;
+
+					const questionItems =
+						await gospelSayingQuestionsService.listForGospelSaying(
+							gospelSayingsPath,
+							item.id,
+							signal,
+						);
+					return {
+						key,
 						title: item.text,
-						citation: item.citation,
-					})),
-					gospelSayingQuestionsService.listForGospelSaying,
-					signal,
-				),
-			),
+						...(item.citation === undefined ? {} : { citation: item.citation }),
+						questions: questionItems.map((question) => ({
+							key: `${key}/questions/${question.id}`,
+							text: question.text,
+						})),
+					};
+				});
+				return Promise.all(sectionRequests);
+			}),
 		]);
 
-		return content(
-			prep.length > 0 || gospelSections.length > 0
-				? [
-						{
-							key: prepQuestionsPath,
-							title: "Introductory questions",
-							questions: questions(prepQuestionsPath, prep),
-						},
-						...gospelSections,
-					]
-				: [],
-		);
+		return prep.length > 0 || gospelSections.length > 0
+			? [
+					{
+						key: prepQuestionsPath,
+						title: "Introductory questions",
+						questions: prep.map((question) => ({
+							key: `${prepQuestionsPath}/${question.id}`,
+							text: question.text,
+						})),
+					},
+					...gospelSections,
+				]
+			: [];
 	};
 }

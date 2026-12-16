@@ -1,34 +1,42 @@
 import type {
-	createDutiesService,
-	createDutyQuestionsService,
+	DutiesService,
+	DutyQuestionsService,
 } from "../../../services/duties";
-import type { createStateOfLifeExaminationService } from "../../../services/state-of-life-examination";
+import type { StateOfLifeExaminationService } from "../../../services/state-of-life-examination";
 import type { ExaminationLoader } from "../content";
-import { content, sections } from "./shared";
 
 export function createStateOfLifeExaminationLoader({
 	stateOfLifeExaminationService,
 	dutiesService,
 	dutyQuestionsService,
 }: {
-	stateOfLifeExaminationService: ReturnType<
-		typeof createStateOfLifeExaminationService
-	>;
-	dutiesService: ReturnType<typeof createDutiesService>;
-	dutyQuestionsService: ReturnType<typeof createDutyQuestionsService>;
+	stateOfLifeExaminationService: StateOfLifeExaminationService;
+	dutiesService: DutiesService;
+	dutyQuestionsService: DutyQuestionsService;
 }): ExaminationLoader {
 	return async (path, signal) => {
 		await stateOfLifeExaminationService.get(path, signal);
 
 		const duties = await dutiesService.listForExamination(path, signal);
 
-		return content(
-			await sections(
+		const sectionRequests = duties.items.map(async (duty) => {
+			const key = `${duties.path}/${duty.id}`;
+
+			const questionItems = await dutyQuestionsService.listForDuty(
 				duties.path,
-				duties.items,
-				dutyQuestionsService.listForDuty,
+				duty.id,
 				signal,
-			),
-		);
+			);
+			return {
+				key,
+				title: duty.title,
+				questions: questionItems.map((question) => ({
+					key: `${key}/questions/${question.id}`,
+					text: question.text,
+				})),
+			};
+		});
+
+		return Promise.all(sectionRequests);
 	};
 }
