@@ -10,15 +10,15 @@ import {
 	useNavigate,
 	useOutletContext,
 } from "react-router";
-import { loadStateOfLifeCatalog } from "../api";
+import { loadStateOfLifeCatalog } from "../data/api";
 import {
 	type CatalogEntry,
 	type ExaminationContent,
 	loadExamination,
 	loadExaminationCatalog,
-} from "../content";
-import { examinationWorkspaceRouteId } from "../route-ids";
+} from "../data/content";
 import type { Route } from "./+types/session";
+import { examinationWorkspaceRouteId } from "./route-ids";
 
 export async function clientLoader({
 	request,

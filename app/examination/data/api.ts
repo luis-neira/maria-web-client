@@ -1,5 +1,5 @@
-import { httpClient } from "../http/client";
-import { HttpStatusError } from "../http/http-client";
+import { httpClient } from "../../http/client";
+import { HttpStatusError } from "../../http/http-client";
 
 export type CatalogOption = { key: string; title: string };
 export type StateOfLife = CatalogOption & {

@@ -3,7 +3,7 @@ import {
 	examinationRouteId,
 	examinationWorkspacePattern,
 	examinationWorkspaceRouteId,
-} from "./examination/route-ids";
+} from "./examination/routes/route-ids";
 
 export default [
 	index("home/routes/home.tsx"),

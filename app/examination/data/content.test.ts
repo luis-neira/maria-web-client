@@ -1,11 +1,11 @@
-import { httpClient } from "../http/client";
+import { httpClient } from "../../http/client";
 import {
 	type CatalogEntry,
 	loadExamination,
 	loadExaminationCatalog,
 } from "./content";
 
-vi.mock("../http/client", () => ({ httpClient: { getJson: vi.fn() } }));
+vi.mock("../../http/client", () => ({ httpClient: { getJson: vi.fn() } }));
 
 describe("examination content", () => {
 	it("uses the catalog order and the starting path supplied for each resource", async () => {

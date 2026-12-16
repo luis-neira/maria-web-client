@@ -1,4 +1,4 @@
-import { httpClient } from "../http/client";
+import { httpClient } from "../../http/client";
 import { fetchList } from "./api";
 
 type ApiRecord = Record<string, unknown>;

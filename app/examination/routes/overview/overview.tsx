@@ -8,8 +8,8 @@ import {
 	useNavigate,
 	useParams,
 } from "react-router";
-import type { CatalogEntry, Question, Section } from "../../content";
-import { examinationWorkspacePath } from "../../route-ids";
+import type { CatalogEntry, Question, Section } from "../../data/content";
+import { examinationWorkspacePath } from "../route-ids";
 import { useExaminationSession } from "../session";
 import styles from "./overview.module.css";
 

@@ -5,14 +5,13 @@ import axios from "axios";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import Home from "../../home/routes/home";
 import App from "../../root";
-
+import ExaminationOverview from "./overview/overview";
+import SpiritualPreparation from "./preparation/preparation";
 import {
 	examinationRouteId,
 	examinationWorkspacePattern,
 	examinationWorkspaceRouteId,
-} from "../route-ids";
-import ExaminationOverview from "./overview/overview";
-import SpiritualPreparation from "./preparation/preparation";
+} from "./route-ids";
 import SelectStateOfLife from "./select/select";
 import Examination, { clientLoader, shouldRevalidate } from "./session";
 
