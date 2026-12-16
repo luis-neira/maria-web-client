@@ -1,7 +1,7 @@
 import type { ApiClient } from "../http/client";
 import type { TextResource } from "./resource-lists";
 
-export function createPrepQuestionsService(apiClient: ApiClient) {
+export function createPrepQuestionsApi(apiClient: ApiClient) {
 	return {
 		async list(path: string, signal: AbortSignal): Promise<TextResource[]> {
 			const response = await apiClient.getJson<{
@@ -13,6 +13,4 @@ export function createPrepQuestionsService(apiClient: ApiClient) {
 	};
 }
 
-export type PrepQuestionsService = ReturnType<
-	typeof createPrepQuestionsService
->;
+export type PrepQuestionsApi = ReturnType<typeof createPrepQuestionsApi>;

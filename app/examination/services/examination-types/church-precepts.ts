@@ -1,24 +1,24 @@
 import type {
-	ChurchPreceptQuestionsService,
-	ChurchPreceptsService,
+	ChurchPreceptQuestionsApi,
+	ChurchPreceptsApi,
 } from "@api/church-precepts";
-import type { ExaminationContentService } from "../examination-content";
+import type { ExaminationContentApi } from "../examination-content";
 
 export function createChurchPreceptsContentService({
-	churchPreceptsService,
-	churchPreceptQuestionsService,
+	churchPreceptsApi,
+	churchPreceptQuestionsApi,
 }: {
-	churchPreceptsService: ChurchPreceptsService;
-	churchPreceptQuestionsService: ChurchPreceptQuestionsService;
-}): ExaminationContentService {
+	churchPreceptsApi: ChurchPreceptsApi;
+	churchPreceptQuestionsApi: ChurchPreceptQuestionsApi;
+}): ExaminationContentApi {
 	return async (path, signal) => {
-		const items = await churchPreceptsService.list(path, signal);
+		const items = await churchPreceptsApi.list(path, signal);
 
 		const sectionRequests = items.map(async (item) => {
 			const key = `${path}/${item.id}`;
 
 			const questionItems =
-				await churchPreceptQuestionsService.listForChurchPrecept(
+				await churchPreceptQuestionsApi.listForChurchPrecept(
 					path,
 					item.id,
 					signal,

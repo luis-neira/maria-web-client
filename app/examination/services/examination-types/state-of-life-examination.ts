@@ -1,25 +1,25 @@
-import type { DutiesService, DutyQuestionsService } from "@api/duties";
-import type { StateOfLifeExaminationService } from "@api/state-of-life-examination";
-import type { ExaminationContentService } from "../examination-content";
+import type { DutiesApi, DutyQuestionsApi } from "@api/duties";
+import type { StateOfLifeExaminationApi } from "@api/state-of-life-examination";
+import type { ExaminationContentApi } from "../examination-content";
 
 export function createStateOfLifeExaminationContentService({
-	stateOfLifeExaminationService,
-	dutiesService,
-	dutyQuestionsService,
+	stateOfLifeExaminationApi,
+	dutiesApi,
+	dutyQuestionsApi,
 }: {
-	stateOfLifeExaminationService: StateOfLifeExaminationService;
-	dutiesService: DutiesService;
-	dutyQuestionsService: DutyQuestionsService;
-}): ExaminationContentService {
+	stateOfLifeExaminationApi: StateOfLifeExaminationApi;
+	dutiesApi: DutiesApi;
+	dutyQuestionsApi: DutyQuestionsApi;
+}): ExaminationContentApi {
 	return async (path, signal) => {
-		await stateOfLifeExaminationService.get(path, signal);
+		await stateOfLifeExaminationApi.get(path, signal);
 
-		const duties = await dutiesService.listForExamination(path, signal);
+		const duties = await dutiesApi.listForExamination(path, signal);
 
 		const sectionRequests = duties.items.map(async (duty) => {
 			const key = `${duties.path}/${duty.id}`;
 
-			const questionItems = await dutyQuestionsService.listForDuty(
+			const questionItems = await dutyQuestionsApi.listForDuty(
 				duties.path,
 				duty.id,
 				signal,

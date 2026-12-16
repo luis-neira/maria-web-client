@@ -8,15 +8,15 @@ export type Section = {
 	questions: Question[];
 };
 export type ExaminationContent = Section[];
-export type ExaminationContentService = (
+export type ExaminationContentApi = (
 	path: string,
 	signal: AbortSignal,
 ) => Promise<ExaminationContent>;
 
-export function createExaminationContent({
+export function createExaminationContentService({
 	services,
 }: {
-	services: Record<CatalogEntry["resourceType"], ExaminationContentService>;
+	services: Record<CatalogEntry["resourceType"], ExaminationContentApi>;
 }) {
 	function loadExamination(
 		entry: CatalogEntry,

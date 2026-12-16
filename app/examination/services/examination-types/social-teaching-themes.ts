@@ -1,23 +1,23 @@
 import type {
-	SocialTeachingQuestionsService,
-	SocialTeachingThemesService,
+	SocialTeachingQuestionsApi,
+	SocialTeachingThemesApi,
 } from "@api/social-teaching";
-import type { ExaminationContentService } from "../examination-content";
+import type { ExaminationContentApi } from "../examination-content";
 
 export function createSocialTeachingThemesContentService({
-	socialTeachingThemesService,
-	socialTeachingQuestionsService,
+	socialTeachingThemesApi,
+	socialTeachingQuestionsApi,
 }: {
-	socialTeachingThemesService: SocialTeachingThemesService;
-	socialTeachingQuestionsService: SocialTeachingQuestionsService;
-}): ExaminationContentService {
+	socialTeachingThemesApi: SocialTeachingThemesApi;
+	socialTeachingQuestionsApi: SocialTeachingQuestionsApi;
+}): ExaminationContentApi {
 	return async (path, signal) => {
-		const items = await socialTeachingThemesService.list(path, signal);
+		const items = await socialTeachingThemesApi.list(path, signal);
 
 		const sectionRequests = items.map(async (item) => {
 			const key = `${path}/${item.id}`;
 
-			const questionItems = await socialTeachingQuestionsService.listForTheme(
+			const questionItems = await socialTeachingQuestionsApi.listForTheme(
 				path,
 				item.id,
 				signal,

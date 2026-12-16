@@ -13,7 +13,7 @@ export type ExaminationCatalogResource = {
 	title: string;
 };
 
-export function createExaminationCatalogService(apiClient: ApiClient) {
+export function createExaminationCatalogApi(apiClient: ApiClient) {
 	return {
 		async listForStateOfLife(
 			key: string,
@@ -35,6 +35,6 @@ export function createExaminationCatalogService(apiClient: ApiClient) {
 	};
 }
 
-export type ExaminationCatalogService = ReturnType<
-	typeof createExaminationCatalogService
+export type ExaminationCatalogApi = ReturnType<
+	typeof createExaminationCatalogApi
 >;

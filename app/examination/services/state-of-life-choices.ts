@@ -1,15 +1,15 @@
-import type { StateOfLifeCategoriesService } from "@api/state-of-life-categories";
-import type { StatesOfLifeService } from "@api/states-of-life";
+import type { StateOfLifeCategoriesApi } from "@api/state-of-life-categories";
+import type { StatesOfLifeApi } from "@api/states-of-life";
 
 export type { CatalogOption } from "@api/state-of-life-categories";
 export type { StateOfLife } from "@api/states-of-life";
 
-export function createStateOfLifeCatalog({
+export function createStateOfLifeCatalogService({
 	stateOfLifeCategoriesService,
 	statesOfLifeService,
 }: {
-	stateOfLifeCategoriesService: StateOfLifeCategoriesService;
-	statesOfLifeService: StatesOfLifeService;
+	stateOfLifeCategoriesService: StateOfLifeCategoriesApi;
+	statesOfLifeService: StatesOfLifeApi;
 }) {
 	return {
 		async loadStateOfLifeCatalog(signal: AbortSignal) {

@@ -1,7 +1,7 @@
 import type { ApiClient } from "../http/client";
 import type { TextResource, TitledResource } from "./resource-lists";
 
-export function createSocialTeachingThemesService(apiClient: ApiClient) {
+export function createSocialTeachingThemesApi(apiClient: ApiClient) {
 	return {
 		async list(path: string, signal: AbortSignal): Promise<TitledResource[]> {
 			const response = await apiClient.getJson<{
@@ -13,7 +13,7 @@ export function createSocialTeachingThemesService(apiClient: ApiClient) {
 	};
 }
 
-export function createSocialTeachingQuestionsService(apiClient: ApiClient) {
+export function createSocialTeachingQuestionsApi(apiClient: ApiClient) {
 	return {
 		async listForTheme(
 			path: string,
@@ -29,10 +29,10 @@ export function createSocialTeachingQuestionsService(apiClient: ApiClient) {
 	};
 }
 
-export type SocialTeachingThemesService = ReturnType<
-	typeof createSocialTeachingThemesService
+export type SocialTeachingThemesApi = ReturnType<
+	typeof createSocialTeachingThemesApi
 >;
 
-export type SocialTeachingQuestionsService = ReturnType<
-	typeof createSocialTeachingQuestionsService
+export type SocialTeachingQuestionsApi = ReturnType<
+	typeof createSocialTeachingQuestionsApi
 >;

@@ -1,7 +1,7 @@
 import type { ApiClient } from "../http/client";
 import type { TextResource } from "./resource-lists";
 
-export function createChurchPreceptsService(apiClient: ApiClient) {
+export function createChurchPreceptsApi(apiClient: ApiClient) {
 	return {
 		async list(path: string, signal: AbortSignal): Promise<TextResource[]> {
 			const response = await apiClient.getJson<{
@@ -13,7 +13,7 @@ export function createChurchPreceptsService(apiClient: ApiClient) {
 	};
 }
 
-export function createChurchPreceptQuestionsService(apiClient: ApiClient) {
+export function createChurchPreceptQuestionsApi(apiClient: ApiClient) {
 	return {
 		async listForChurchPrecept(
 			path: string,
@@ -29,10 +29,8 @@ export function createChurchPreceptQuestionsService(apiClient: ApiClient) {
 	};
 }
 
-export type ChurchPreceptsService = ReturnType<
-	typeof createChurchPreceptsService
->;
+export type ChurchPreceptsApi = ReturnType<typeof createChurchPreceptsApi>;
 
-export type ChurchPreceptQuestionsService = ReturnType<
-	typeof createChurchPreceptQuestionsService
+export type ChurchPreceptQuestionsApi = ReturnType<
+	typeof createChurchPreceptQuestionsApi
 >;

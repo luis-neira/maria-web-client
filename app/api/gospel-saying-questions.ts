@@ -1,7 +1,7 @@
 import type { ApiClient } from "../http/client";
 import type { TextResource } from "./resource-lists";
 
-export function createGospelSayingQuestionsService(apiClient: ApiClient) {
+export function createGospelSayingQuestionsApi(apiClient: ApiClient) {
 	return {
 		async listForGospelSaying(
 			path: string,
@@ -17,6 +17,6 @@ export function createGospelSayingQuestionsService(apiClient: ApiClient) {
 	};
 }
 
-export type GospelSayingQuestionsService = ReturnType<
-	typeof createGospelSayingQuestionsService
+export type GospelSayingQuestionsApi = ReturnType<
+	typeof createGospelSayingQuestionsApi
 >;

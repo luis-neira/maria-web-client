@@ -1,7 +1,7 @@
 import type { ApiClient } from "../http/client";
 import type { TextResource } from "./resource-lists";
 
-export function createCommandmentsService(apiClient: ApiClient) {
+export function createCommandmentsApi(apiClient: ApiClient) {
 	return {
 		async list(path: string, signal: AbortSignal): Promise<TextResource[]> {
 			const response = await apiClient.getJson<{
@@ -13,7 +13,7 @@ export function createCommandmentsService(apiClient: ApiClient) {
 	};
 }
 
-export function createCommandmentQuestionsService(apiClient: ApiClient) {
+export function createCommandmentQuestionsApi(apiClient: ApiClient) {
 	return {
 		async listForCommandment(
 			path: string,
@@ -29,8 +29,8 @@ export function createCommandmentQuestionsService(apiClient: ApiClient) {
 	};
 }
 
-export type CommandmentsService = ReturnType<typeof createCommandmentsService>;
+export type CommandmentsApi = ReturnType<typeof createCommandmentsApi>;
 
-export type CommandmentQuestionsService = ReturnType<
-	typeof createCommandmentQuestionsService
+export type CommandmentQuestionsApi = ReturnType<
+	typeof createCommandmentQuestionsApi
 >;

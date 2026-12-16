@@ -1,32 +1,32 @@
-import type { GospelSayingQuestionsService } from "@api/gospel-saying-questions";
-import type { GospelSayingsService } from "@api/gospel-sayings";
-import type { OrderOfPenanceService } from "@api/order-of-penance";
-import type { PrepQuestionsService } from "@api/prep-questions";
-import type { ExaminationContentService } from "../examination-content";
+import type { GospelSayingQuestionsApi } from "@api/gospel-saying-questions";
+import type { GospelSayingsApi } from "@api/gospel-sayings";
+import type { OrderOfPenanceApi } from "@api/order-of-penance";
+import type { PrepQuestionsApi } from "@api/prep-questions";
+import type { ExaminationContentApi } from "../examination-content";
 
 export function createOrderOfPenanceContentService({
-	orderOfPenanceService,
-	prepQuestionsService,
-	gospelSayingsService,
-	gospelSayingQuestionsService,
+	orderOfPenanceApi,
+	prepQuestionsApi,
+	gospelSayingsApi,
+	gospelSayingQuestionsApi,
 }: {
-	orderOfPenanceService: OrderOfPenanceService;
-	prepQuestionsService: PrepQuestionsService;
-	gospelSayingsService: GospelSayingsService;
-	gospelSayingQuestionsService: GospelSayingQuestionsService;
-}): ExaminationContentService {
+	orderOfPenanceApi: OrderOfPenanceApi;
+	prepQuestionsApi: PrepQuestionsApi;
+	gospelSayingsApi: GospelSayingsApi;
+	gospelSayingQuestionsApi: GospelSayingQuestionsApi;
+}): ExaminationContentApi {
 	return async (path, signal) => {
 		const { prepQuestionsPath, gospelSayingsPath } =
-			await orderOfPenanceService.get(path, signal);
+			await orderOfPenanceApi.get(path, signal);
 
 		const [prep, gospelSections] = await Promise.all([
-			prepQuestionsService.list(prepQuestionsPath, signal),
-			gospelSayingsService.list(gospelSayingsPath, signal).then((gospel) => {
+			prepQuestionsApi.list(prepQuestionsPath, signal),
+			gospelSayingsApi.list(gospelSayingsPath, signal).then((gospel) => {
 				const sectionRequests = gospel.map(async (item) => {
 					const key = `${gospelSayingsPath}/${item.id}`;
 
 					const questionItems =
-						await gospelSayingQuestionsService.listForGospelSaying(
+						await gospelSayingQuestionsApi.listForGospelSaying(
 							gospelSayingsPath,
 							item.id,
 							signal,

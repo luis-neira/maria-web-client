@@ -1,7 +1,7 @@
 import type { ApiClient } from "../http/client";
 import type { TextResource, TitledResource } from "./resource-lists";
 
-export function createDutiesService(apiClient: ApiClient) {
+export function createDutiesApi(apiClient: ApiClient) {
 	return {
 		async listForExamination(
 			examinationPath: string,
@@ -20,7 +20,7 @@ export function createDutiesService(apiClient: ApiClient) {
 		},
 	};
 }
-export function createDutyQuestionsService(apiClient: ApiClient) {
+export function createDutyQuestionsApi(apiClient: ApiClient) {
 	return {
 		async listForDuty(
 			path: string,
@@ -36,8 +36,6 @@ export function createDutyQuestionsService(apiClient: ApiClient) {
 	};
 }
 
-export type DutiesService = ReturnType<typeof createDutiesService>;
+export type DutiesApi = ReturnType<typeof createDutiesApi>;
 
-export type DutyQuestionsService = ReturnType<
-	typeof createDutyQuestionsService
->;
+export type DutyQuestionsApi = ReturnType<typeof createDutyQuestionsApi>;

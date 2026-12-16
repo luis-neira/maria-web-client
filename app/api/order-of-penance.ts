@@ -2,7 +2,7 @@ import type { ApiClient } from "../http/client";
 
 type Form = { links: { rel: string; href: string }[] };
 
-export function createOrderOfPenanceService(apiClient: ApiClient) {
+export function createOrderOfPenanceApi(apiClient: ApiClient) {
 	return {
 		async get(
 			path: string,
@@ -26,6 +26,4 @@ export function createOrderOfPenanceService(apiClient: ApiClient) {
 	};
 }
 
-export type OrderOfPenanceService = ReturnType<
-	typeof createOrderOfPenanceService
->;
+export type OrderOfPenanceApi = ReturnType<typeof createOrderOfPenanceApi>;

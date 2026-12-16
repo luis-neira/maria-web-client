@@ -4,7 +4,7 @@ export type CatalogOption = { key: string; title: string };
 
 const ENDPOINT = "/api/state-of-life-categories";
 
-export function createStateOfLifeCategoriesService(apiClient: ApiClient) {
+export function createStateOfLifeCategoriesApi(apiClient: ApiClient) {
 	return {
 		async list(signal: AbortSignal): Promise<CatalogOption[]> {
 			const response = await apiClient.getJson<{
@@ -16,6 +16,6 @@ export function createStateOfLifeCategoriesService(apiClient: ApiClient) {
 	};
 }
 
-export type StateOfLifeCategoriesService = ReturnType<
-	typeof createStateOfLifeCategoriesService
+export type StateOfLifeCategoriesApi = ReturnType<
+	typeof createStateOfLifeCategoriesApi
 >;
