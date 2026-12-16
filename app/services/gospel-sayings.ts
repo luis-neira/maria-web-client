@@ -1,18 +1,18 @@
-import { fetchList, idField, record, stringField } from "./api-response";
+import { createApiClient } from "../http/client";
 import type { TextResource } from "./resource-lists";
 
+type GospelSaying = TextResource & { citation: string };
+
 export const gospelSayingsService = {
-	async list(
-		path: string,
-		signal: AbortSignal,
-	): Promise<(TextResource & { citation: string })[]> {
-		return (await fetchList(path, signal)).map((value) => {
-			const item = record(value);
-			return {
-				id: idField(item, "id"),
-				text: stringField(item, "text"),
-				citation: stringField(item, "citation"),
-			};
-		});
+	async list(path: string, signal: AbortSignal): Promise<GospelSaying[]> {
+		const response = await createApiClient(path).getJson<{
+			data: GospelSaying[];
+		}>(signal);
+
+		return response.data.map(({ id, text, citation }) => ({
+			id,
+			text,
+			citation,
+		}));
 	},
 };

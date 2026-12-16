@@ -51,12 +51,10 @@ describe("state of life catalog", () => {
 		});
 	});
 
-	it("reports the endpoint and status when the catalog request fails", async () => {
+	it("reports the HTTP status when the catalog request fails", async () => {
 		categoriesStatus = 503;
 		await expect(
 			loadStateOfLifeCatalog(new AbortController().signal),
-		).rejects.toThrow(
-			"Maria API returned HTTP 503 for /api/state-of-life-categories",
-		);
+		).rejects.toThrow("HTTP 503");
 	});
 });

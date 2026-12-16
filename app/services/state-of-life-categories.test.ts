@@ -21,7 +21,7 @@ describe("state of life categories service", () => {
 		);
 	});
 
-	it("rejects a category without a title", async () => {
+	it("trusts category data returned by the API", async () => {
 		vi.mocked(axios.get).mockResolvedValue({
 			status: 200,
 			data: JSON.stringify({ data: [{ key: "lay", title: null }] }),
@@ -29,6 +29,6 @@ describe("state of life categories service", () => {
 
 		await expect(
 			stateOfLifeCategoriesService.list(new AbortController().signal),
-		).rejects.toThrow("Invalid title");
+		).resolves.toEqual([{ key: "lay", title: null }]);
 	});
 });

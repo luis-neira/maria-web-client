@@ -1,24 +1,24 @@
 import { createApiClient } from "../http/client";
-import { apiPath, record } from "./api-response";
+
+type Form = { links: { rel: string; href: string }[] };
 
 export const orderOfPenanceService = {
 	async get(
 		path: string,
 		signal: AbortSignal,
 	): Promise<{ prepQuestionsPath: string; gospelSayingsPath: string }> {
-		const form = record(await createApiClient(path).getJson<unknown>(signal));
-		if (form.data !== null || !Array.isArray(form.links))
-			throw new Error("Invalid Order of Penance form");
-		const links = form.links.map(record);
+		const form = await createApiClient(path).getJson<Form>(signal);
 		return {
-			prepQuestionsPath: apiPath(
-				record(links.find((link) => link.rel === "prep-questions")),
-				"href",
-			),
-			gospelSayingsPath: apiPath(
-				record(links.find((link) => link.rel === "gospel-sayings")),
-				"href",
-			),
+			prepQuestionsPath: (
+				form.links.find((link) => link.rel === "prep-questions") as {
+					href: string;
+				}
+			).href,
+			gospelSayingsPath: (
+				form.links.find((link) => link.rel === "gospel-sayings") as {
+					href: string;
+				}
+			).href,
 		};
 	},
 };

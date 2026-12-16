@@ -1,16 +1,16 @@
-import { fetchList, record, stringField } from "./api-response";
+import { createApiClient } from "../http/client";
 import type { CatalogOption } from "./state-of-life-categories";
 
 export type StateOfLife = CatalogOption & { stateOfLifeCategoryKey: string };
+
+const ENDPOINT = "/api/states-of-life";
+
 export const statesOfLifeService = {
 	async list(signal: AbortSignal): Promise<StateOfLife[]> {
-		return (await fetchList("/api/states-of-life", signal)).map((value) => {
-			const item = record(value);
-			return {
-				key: stringField(item, "key"),
-				title: stringField(item, "title"),
-				stateOfLifeCategoryKey: stringField(item, "stateOfLifeCategoryKey"),
-			};
-		});
+		const response = await createApiClient(ENDPOINT).getJson<{
+			data: StateOfLife[];
+		}>(signal);
+
+		return response.data;
 	},
 };

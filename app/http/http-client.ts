@@ -1,5 +1,5 @@
 export interface HttpClient {
-	getJson(path: string, signal: AbortSignal): Promise<unknown>;
+	getJson<T>(path: string, signal: AbortSignal): Promise<T>;
 }
 
 export class HttpStatusError extends Error {

@@ -943,11 +943,9 @@ describe("examination flow", () => {
 				screen.queryByRole("button", { name: "Continue" }),
 			).not.toBeInTheDocument();
 		});
-		it("offers a retry when the catalog data is not an array", async () => {
+		it("offers a retry when the initial catalog request fails", async () => {
 			vi.spyOn(console, "warn").mockImplementationOnce(() => {});
-			mariaResponse.mockResolvedValueOnce({
-				data: null,
-			});
+			mariaResponse.mockRejectedValueOnce(new Error("HTTP 503"));
 			const { user } = renderExamination("/examination");
 
 			expect(await screen.findByRole("alert")).toHaveTextContent(

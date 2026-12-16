@@ -113,7 +113,7 @@ describe("examination content", () => {
 		});
 	});
 
-	it("rejects invalid question records rather than presenting a partial examination", async () => {
+	it("passes through question data returned by the API", async () => {
 		const entry: CatalogEntry = {
 			key: "commandments:/api/commandments",
 			path: "/api/commandments",
@@ -128,6 +128,15 @@ describe("examination content", () => {
 
 		await expect(
 			loadExamination(entry, new AbortController().signal),
-		).rejects.toThrow("Invalid text");
+		).resolves.toEqual({
+			kind: "sectioned",
+			sections: [
+				{
+					key: "/api/commandments/1",
+					title: "First commandment",
+					questions: [{ key: "/api/commandments/1/questions/2", text: null }],
+				},
+			],
+		});
 	});
 });
