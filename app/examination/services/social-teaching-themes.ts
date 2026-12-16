@@ -1,7 +1,7 @@
 import type {
 	SocialTeachingQuestionsService,
 	SocialTeachingThemesService,
-} from "../../api/social-teaching";
+} from "@api/social-teaching";
 import type { ExaminationContentService } from "./examination-content";
 
 export function createSocialTeachingThemesContentService({

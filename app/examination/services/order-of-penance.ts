@@ -1,7 +1,7 @@
-import type { GospelSayingQuestionsService } from "../../api/gospel-saying-questions";
-import type { GospelSayingsService } from "../../api/gospel-sayings";
-import type { OrderOfPenanceService } from "../../api/order-of-penance";
-import type { PrepQuestionsService } from "../../api/prep-questions";
+import type { GospelSayingQuestionsService } from "@api/gospel-saying-questions";
+import type { GospelSayingsService } from "@api/gospel-sayings";
+import type { OrderOfPenanceService } from "@api/order-of-penance";
+import type { PrepQuestionsService } from "@api/prep-questions";
 import type { ExaminationContentService } from "./examination-content";
 
 export function createOrderOfPenanceContentService({

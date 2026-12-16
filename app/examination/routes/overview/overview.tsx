@@ -1,4 +1,10 @@
 import { Button, Group, NativeSelect, Stack, Text, Title } from "@mantine/core";
+import type { CatalogEntry } from "@services/examination-catalog";
+import type {
+	ExaminationContent,
+	Question,
+	Section,
+} from "@services/examination-content";
 import { type ChangeEvent, useCallback, useEffect, useId, useRef } from "react";
 import {
 	href,
@@ -13,12 +19,6 @@ import {
 	useRevalidator,
 } from "react-router";
 import { loadExamination, loadExaminationCatalog } from "../../../composition";
-import type { CatalogEntry } from "../../services/examination-catalog";
-import type {
-	ExaminationContent,
-	Question,
-	Section,
-} from "../../services/examination-content";
 import { examinationSession } from "../../session";
 import type { MarkedReflection } from "../../session/session";
 import { examinationWorkspacePath } from "../route-ids";

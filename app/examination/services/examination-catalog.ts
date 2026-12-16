@@ -1,7 +1,7 @@
 import type {
 	ExaminationCatalogResource,
 	ExaminationCatalogService,
-} from "../../api/examination-catalog";
+} from "@api/examination-catalog";
 
 export type CatalogEntry = ExaminationCatalogResource & { key: string };
 

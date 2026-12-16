@@ -1,7 +1,7 @@
 import type {
 	ChurchPreceptQuestionsService,
 	ChurchPreceptsService,
-} from "../../api/church-precepts";
+} from "@api/church-precepts";
 import type { ExaminationContentService } from "./examination-content";
 
 export function createChurchPreceptsContentService({

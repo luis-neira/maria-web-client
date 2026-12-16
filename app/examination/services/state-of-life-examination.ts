@@ -1,5 +1,5 @@
-import type { DutiesService, DutyQuestionsService } from "../../api/duties";
-import type { StateOfLifeExaminationService } from "../../api/state-of-life-examination";
+import type { DutiesService, DutyQuestionsService } from "@api/duties";
+import type { StateOfLifeExaminationService } from "@api/state-of-life-examination";
 import type { ExaminationContentService } from "./examination-content";
 
 export function createStateOfLifeExaminationContentService({

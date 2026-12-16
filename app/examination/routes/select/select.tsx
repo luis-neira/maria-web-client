@@ -1,4 +1,5 @@
 import { Button, Stack, Text, Title } from "@mantine/core";
+import type { CatalogOption } from "@services/state-of-life-choices";
 import { type ChangeEvent, useReducer } from "react";
 import {
 	href,
@@ -6,7 +7,6 @@ import {
 	useRevalidator,
 	useRouteLoaderData,
 } from "react-router";
-import type { CatalogOption } from "../../services/state-of-life-choices";
 import { examinationRouteId } from "../route-ids";
 import { type clientLoader, useExaminationSession } from "../session";
 import styles from "./select.module.css";
