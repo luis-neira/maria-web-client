@@ -2,7 +2,7 @@ import type {
 	CommandmentQuestionsService,
 	CommandmentsService,
 } from "@api/commandments";
-import type { ExaminationContentService } from "./examination-content";
+import type { ExaminationContentService } from "../examination-content";
 
 export function createCommandmentsContentService({
 	commandmentsService,
