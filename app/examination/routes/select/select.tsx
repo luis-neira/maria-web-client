@@ -6,10 +6,10 @@ import {
 	useRevalidator,
 	useRouteLoaderData,
 } from "react-router";
-import type { CatalogOption } from "../api";
-import { examinationRouteId } from "../route-ids";
+import type { CatalogOption } from "../../api";
+import { examinationRouteId } from "../../route-ids";
+import { type clientLoader, useExaminationSession } from "../session";
 import styles from "./select.module.css";
-import { type clientLoader, useExaminationSession } from "./session";
 
 export function meta() {
 	return [{ title: "Choose your state of life | Examination of Conscience" }];

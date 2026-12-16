@@ -11,9 +11,9 @@ import {
 	examinationWorkspacePattern,
 	examinationWorkspaceRouteId,
 } from "../route-ids";
-import ExaminationOverview from "./overview";
-import SpiritualPreparation from "./preparation";
-import SelectStateOfLife from "./select";
+import ExaminationOverview from "./overview/overview";
+import SpiritualPreparation from "./preparation/preparation";
+import SelectStateOfLife from "./select/select";
 import Examination, { clientLoader, shouldRevalidate } from "./session";
 
 const categoryPath = "/api/state-of-life-categories";

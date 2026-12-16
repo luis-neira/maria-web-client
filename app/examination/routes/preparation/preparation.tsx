@@ -1,9 +1,9 @@
 import { Anchor, Stack, Text, Title } from "@mantine/core";
 import { useEffect, useRef } from "react";
 import { href, Link, Navigate } from "react-router";
-import { examinationWorkspacePath } from "../route-ids";
+import { examinationWorkspacePath } from "../../route-ids";
+import { useExaminationSession } from "../session";
 import styles from "./preparation.module.css";
-import { useExaminationSession } from "./session";
 
 export function meta() {
 	return [{ title: "Spiritual preparation | Examination of Conscience" }];

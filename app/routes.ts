@@ -12,11 +12,15 @@ export default [
 		"examination/routes/session.tsx",
 		{ id: examinationRouteId },
 		[
-			index("examination/routes/select.tsx"),
-			route("preparation", "examination/routes/preparation.tsx"),
-			route(examinationWorkspacePattern, "examination/routes/overview.tsx", {
-				id: examinationWorkspaceRouteId,
-			}),
+			index("examination/routes/select/select.tsx"),
+			route("preparation", "examination/routes/preparation/preparation.tsx"),
+			route(
+				examinationWorkspacePattern,
+				"examination/routes/overview/overview.tsx",
+				{
+					id: examinationWorkspaceRouteId,
+				},
+			),
 		],
 	),
 ] satisfies RouteConfig;
