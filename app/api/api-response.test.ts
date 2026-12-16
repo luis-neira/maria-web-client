@@ -1,10 +1,12 @@
 import { expectTypeOf } from "vitest";
-import { stateOfLifeCategoriesService } from "../composition";
-import type { CatalogOption } from "./state-of-life-categories";
+import type {
+	CatalogOption,
+	StateOfLifeCategoriesApi,
+} from "./state-of-life-categories";
 
 describe("state of life categories service types", () => {
 	it("returns an array of catalog options", () => {
-		expectTypeOf(stateOfLifeCategoriesService.list).returns.toEqualTypeOf<
+		expectTypeOf<StateOfLifeCategoriesApi["list"]>().returns.toEqualTypeOf<
 			Promise<CatalogOption[]>
 		>();
 	});

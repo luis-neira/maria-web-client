@@ -26,43 +26,53 @@ import { createOrderOfPenanceContentService } from "@services/examination-types/
 import { createSocialTeachingThemesContentService } from "@services/examination-types/social-teaching-themes";
 import { createStateOfLifeExaminationContentService } from "@services/examination-types/state-of-life-examination";
 import { createStateOfLifeCatalogService } from "@services/state-of-life-choices";
-import { createAxiosClient } from "./http/axios-client";
+import { createExaminationSession } from "./examination/session/redux-session";
 import { createApiClient } from "./http/client";
-import { mariaApiBaseUrl } from "./maria-api";
+import type { HttpClient } from "./http/http-client";
 
-const apiClient = createApiClient(createAxiosClient(mariaApiBaseUrl));
+export function createApplication(httpClient: HttpClient) {
+	const apiClient = createApiClient(httpClient);
 
-export const examinationCatalogService = createExaminationCatalogService({
-	examinationCatalogApi: createExaminationCatalogApi(apiClient),
-});
+	const examinationCatalogService = createExaminationCatalogService({
+		examinationCatalogApi: createExaminationCatalogApi(apiClient),
+	});
 
-export const examinationContentServices = {
-	commandments: createCommandmentsContentService({
-		commandmentsApi: createCommandmentsApi(apiClient),
-		commandmentQuestionsApi: createCommandmentQuestionsApi(apiClient),
-	}),
-	"church-precepts": createChurchPreceptsContentService({
-		churchPreceptsApi: createChurchPreceptsApi(apiClient),
-		churchPreceptQuestionsApi: createChurchPreceptQuestionsApi(apiClient),
-	}),
-	"social-teaching-themes": createSocialTeachingThemesContentService({
-		socialTeachingThemesApi: createSocialTeachingThemesApi(apiClient),
-		socialTeachingQuestionsApi: createSocialTeachingQuestionsApi(apiClient),
-	}),
-	"order-of-penance": createOrderOfPenanceContentService({
-		orderOfPenanceApi: createOrderOfPenanceApi(apiClient),
-		prepQuestionsApi: createPrepQuestionsApi(apiClient),
-		gospelSayingsApi: createGospelSayingsApi(apiClient),
-		gospelSayingQuestionsApi: createGospelSayingQuestionsApi(apiClient),
-	}),
-	"state-of-life-examination": createStateOfLifeExaminationContentService({
-		stateOfLifeExaminationApi: createStateOfLifeExaminationApi(apiClient),
-		dutiesApi: createDutiesApi(apiClient),
-		dutyQuestionsApi: createDutyQuestionsApi(apiClient),
-	}),
-};
+	const examinationContentServices = {
+		commandments: createCommandmentsContentService({
+			commandmentsApi: createCommandmentsApi(apiClient),
+			commandmentQuestionsApi: createCommandmentQuestionsApi(apiClient),
+		}),
+		"church-precepts": createChurchPreceptsContentService({
+			churchPreceptsApi: createChurchPreceptsApi(apiClient),
+			churchPreceptQuestionsApi: createChurchPreceptQuestionsApi(apiClient),
+		}),
+		"social-teaching-themes": createSocialTeachingThemesContentService({
+			socialTeachingThemesApi: createSocialTeachingThemesApi(apiClient),
+			socialTeachingQuestionsApi: createSocialTeachingQuestionsApi(apiClient),
+		}),
+		"order-of-penance": createOrderOfPenanceContentService({
+			orderOfPenanceApi: createOrderOfPenanceApi(apiClient),
+			prepQuestionsApi: createPrepQuestionsApi(apiClient),
+			gospelSayingsApi: createGospelSayingsApi(apiClient),
+			gospelSayingQuestionsApi: createGospelSayingQuestionsApi(apiClient),
+		}),
+		"state-of-life-examination": createStateOfLifeExaminationContentService({
+			stateOfLifeExaminationApi: createStateOfLifeExaminationApi(apiClient),
+			dutiesApi: createDutiesApi(apiClient),
+			dutyQuestionsApi: createDutyQuestionsApi(apiClient),
+		}),
+	};
 
-export const stateOfLifeCatalogService = createStateOfLifeCatalogService({
-	stateOfLifeCategoriesApi: createStateOfLifeCategoriesApi(apiClient),
-	statesOfLifeApi: createStatesOfLifeApi(apiClient),
-});
+	const stateOfLifeCatalogService = createStateOfLifeCatalogService({
+		stateOfLifeCategoriesApi: createStateOfLifeCategoriesApi(apiClient),
+		statesOfLifeApi: createStatesOfLifeApi(apiClient),
+	});
+	return {
+		examinationCatalogService,
+		examinationContentServices,
+		stateOfLifeCatalogService,
+		examinationSession: createExaminationSession(),
+	};
+}
+
+export type Application = ReturnType<typeof createApplication>;

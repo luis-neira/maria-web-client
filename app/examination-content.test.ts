@@ -1,22 +1,16 @@
-import {
-	examinationContentServices,
-	loadExaminationCatalog,
-} from "./composition";
+import { createApplication } from "./composition";
 import type { CatalogEntry } from "./examination/services/examination-catalog";
+import type { HttpClient } from "./http/http-client";
+
+const requests =
+	vi.fn<(path: string, signal: AbortSignal) => Promise<unknown>>();
+const application = createApplication({ getJson: requests } as HttpClient);
+const { examinationContentServices, examinationCatalogService } = application;
+const loadExaminationCatalog = examinationCatalogService.loadCatalog;
 
 function loadExamination(entry: CatalogEntry, signal: AbortSignal) {
 	return examinationContentServices[entry.resourceType](entry.path, signal);
 }
-
-const requests = vi.hoisted(() =>
-	vi.fn<(path: string, signal: AbortSignal) => Promise<unknown>>(),
-);
-
-vi.mock("./http/client", () => ({
-	createApiClient: () => ({
-		getJson: (path: string, signal: AbortSignal) => requests(path, signal),
-	}),
-}));
 
 describe("examination content", () => {
 	it("loads a state of life examination and its duties using the same signal", async () => {

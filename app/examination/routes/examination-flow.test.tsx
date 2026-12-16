@@ -3,11 +3,14 @@ import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import axios from "axios";
 import { createMemoryRouter, RouterProvider } from "react-router";
+import { ApplicationProvider } from "../../application-context";
+import { createApplication } from "../../composition";
 import Home from "../../home/routes/home";
-import App from "../../root";
-import { examinationSession } from "../session";
+import { createAxiosClient } from "../../http/axios-client";
+import { AppShell } from "../../root";
+
 import ExaminationOverview, {
-	clientLoader as workspaceLoader,
+	createOverviewLoader,
 	shouldRevalidate as workspaceShouldRevalidate,
 } from "./overview/overview";
 import SpiritualPreparation from "./preparation/preparation";
@@ -17,7 +20,11 @@ import {
 	examinationWorkspaceRouteId,
 } from "./route-ids";
 import SelectStateOfLife from "./select/select";
-import Examination, { clientLoader, shouldRevalidate } from "./session";
+import Examination, {
+	clientLoader,
+	createSessionLoader,
+	shouldRevalidate,
+} from "./session";
 
 const categoryPath = "/api/state-of-life-categories";
 const statesPath = "/api/states-of-life";
@@ -134,19 +141,25 @@ function Loading() {
 }
 
 function renderExamination(initialUrl = "/") {
-	examinationSession.clear();
+	const application = createApplication(
+		createAxiosClient("http://localhost:3000"),
+	);
 	const user = userEvent.setup();
 	const router = createMemoryRouter(
 		[
 			{
-				Component: App,
+				element: (
+					<ApplicationProvider session={application.examinationSession}>
+						<AppShell />
+					</ApplicationProvider>
+				),
 				children: [
 					{ path: "/", Component: Home },
 					{
 						id: examinationRouteId,
 						path: "/examination",
 						Component: Examination,
-						loader: clientLoader,
+						loader: createSessionLoader(application),
 						shouldRevalidate,
 						HydrateFallback: Loading,
 						children: [
@@ -156,7 +169,7 @@ function renderExamination(initialUrl = "/") {
 								id: examinationWorkspaceRouteId,
 								path: examinationWorkspacePattern,
 								Component: ExaminationOverview,
-								loader: workspaceLoader,
+								loader: createOverviewLoader(application),
 								shouldRevalidate: workspaceShouldRevalidate,
 							},
 						],

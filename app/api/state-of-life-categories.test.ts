@@ -1,5 +1,10 @@
 import axios from "axios";
-import { stateOfLifeCategoriesService } from "../composition";
+import { createAxiosClient } from "../http/axios-client";
+import { createStateOfLifeCategoriesApi } from "./state-of-life-categories";
+
+const stateOfLifeCategoriesService = createStateOfLifeCategoriesApi(
+	createAxiosClient("http://localhost:3000"),
+);
 
 vi.mock("axios", () => ({ default: { get: vi.fn() } }));
 

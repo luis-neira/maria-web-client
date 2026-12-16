@@ -1,8 +1,12 @@
 // @vitest-environment node
 import { createServer, type Server } from "node:http";
+import { createApplication } from "../../composition";
+import { createAxiosClient } from "../../http/axios-client";
 
 let server: Server;
-let loadStateOfLifeCatalog: typeof import("../../composition").loadStateOfLifeCatalog;
+let loadStateOfLifeCatalog: ReturnType<
+	typeof createApplication
+>["stateOfLifeCatalogService"]["loadCatalog"];
 let categoriesStatus = 200;
 
 beforeAll(async () => {
@@ -26,8 +30,9 @@ beforeAll(async () => {
 	await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
 	const address = server.address();
 	if (!address || typeof address === "string") throw new Error("No address");
-	vi.stubEnv("VITE_MARIA_API_BASE_URL", `http://127.0.0.1:${address.port}`);
-	({ loadStateOfLifeCatalog } = await import("../../composition"));
+	loadStateOfLifeCatalog = createApplication(
+		createAxiosClient(`http://127.0.0.1:${address.port}`),
+	).stateOfLifeCatalogService.loadCatalog;
 });
 
 afterAll(() => {

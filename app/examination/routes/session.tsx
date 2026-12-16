@@ -9,24 +9,31 @@ import {
 	useNavigate,
 	useOutletContext,
 } from "react-router";
-import { stateOfLifeCatalogService } from "../../composition";
-import { examinationSession } from "../session";
+import { application } from "../../application";
+import { useApplicationSession } from "../../application-context";
+import type { Application } from "../../composition";
 import type { MarkedReflection, Session } from "../session/session";
 import type { Route } from "./+types/session";
 
-export async function clientLoader({
-	request,
-}: Pick<Route.ClientLoaderArgs, "request">) {
-	try {
-		return {
-			catalog: await stateOfLifeCatalogService.loadCatalog(request.signal),
-		};
-	} catch (error) {
-		if (request.signal.aborted) throw error;
-		console.warn("Could not load the public state-of-life catalog.", error);
-		return { catalog: null };
-	}
+export function createSessionLoader({
+	stateOfLifeCatalogService,
+}: Pick<Application, "stateOfLifeCatalogService">) {
+	return async function clientLoader({
+		request,
+	}: Pick<Route.ClientLoaderArgs, "request">) {
+		try {
+			return {
+				catalog: await stateOfLifeCatalogService.loadCatalog(request.signal),
+			};
+		} catch (error) {
+			if (request.signal.aborted) throw error;
+			console.warn("Could not load the public state-of-life catalog.", error);
+			return { catalog: null };
+		}
+	};
 }
+
+export const clientLoader = createSessionLoader(application);
 
 export function shouldRevalidate({
 	currentUrl,
@@ -56,6 +63,7 @@ export function useExaminationSession() {
 }
 
 export default function Examination() {
+	const examinationSession = useApplicationSession();
 	const session = useSyncExternalStore(
 		examinationSession.subscribe,
 		examinationSession.getSnapshot,
@@ -80,7 +88,7 @@ export default function Examination() {
 			examinationSession.clear();
 			setReplacementFrom(undefined);
 		}
-	}, [replacementCommitted]);
+	}, [replacementCommitted, examinationSession]);
 	function startReplacement() {
 		setPendingAction(undefined);
 		setReplacementFrom(location.key);

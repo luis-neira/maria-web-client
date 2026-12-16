@@ -1,7 +1,7 @@
 import { Anchor, Text, Title } from "@mantine/core";
 import { useEffect, useRef, useState } from "react";
 import { href, Link } from "react-router";
-import { examinationSession } from "../../examination/session";
+import { useApplicationSession } from "../../application-context";
 import styles from "./home.module.css";
 
 export function meta() {
@@ -9,6 +9,7 @@ export function meta() {
 }
 
 export default function Home() {
+	const examinationSession = useApplicationSession();
 	const [interacted, setInteracted] = useState(false);
 	const [entering, setEntering] = useState(false);
 	const visited = useRef(false);
@@ -25,7 +26,7 @@ export default function Home() {
 		} catch {
 			// If session storage is unavailable, show the page without animation.
 		}
-	}, []);
+	}, [examinationSession]);
 
 	return (
 		<section
