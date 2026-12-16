@@ -1,5 +1,10 @@
 import { createStateOfLifeCatalog } from "./examination/data/api";
 import { createExaminationData } from "./examination/data/content";
+import { createChurchPreceptsLoader } from "./examination/data/loaders/church-precepts";
+import { createCommandmentsLoader } from "./examination/data/loaders/commandments";
+import { createOrderOfPenanceLoader } from "./examination/data/loaders/order-of-penance";
+import { createSocialTeachingThemesLoader } from "./examination/data/loaders/social-teaching-themes";
+import { createStateOfLifeExaminationLoader } from "./examination/data/loaders/state-of-life-examination";
 import { createAxiosClient } from "./http/axios-client";
 import { createApiClient } from "./http/client";
 import { mariaApiBaseUrl } from "./maria-api";
@@ -55,20 +60,32 @@ const commandmentQuestionsService =
 
 export const { loadExamination, loadExaminationCatalog } =
 	createExaminationData({
-		churchPreceptsService,
-		churchPreceptQuestionsService,
-		prepQuestionsService,
-		gospelSayingQuestionsService,
-		orderOfPenanceService,
-		stateOfLifeExaminationService,
-		gospelSayingsService,
-		socialTeachingThemesService,
-		socialTeachingQuestionsService,
-		dutiesService,
-		dutyQuestionsService,
 		examinationCatalogService,
-		commandmentsService,
-		commandmentQuestionsService,
+		loaders: {
+			commandments: createCommandmentsLoader({
+				commandmentsService,
+				commandmentQuestionsService,
+			}),
+			"church-precepts": createChurchPreceptsLoader({
+				churchPreceptsService,
+				churchPreceptQuestionsService,
+			}),
+			"social-teaching-themes": createSocialTeachingThemesLoader({
+				socialTeachingThemesService,
+				socialTeachingQuestionsService,
+			}),
+			"order-of-penance": createOrderOfPenanceLoader({
+				orderOfPenanceService,
+				prepQuestionsService,
+				gospelSayingsService,
+				gospelSayingQuestionsService,
+			}),
+			"state-of-life-examination": createStateOfLifeExaminationLoader({
+				stateOfLifeExaminationService,
+				dutiesService,
+				dutyQuestionsService,
+			}),
+		},
 	});
 export const { loadStateOfLifeCatalog } = createStateOfLifeCatalog({
 	stateOfLifeCategoriesService,
