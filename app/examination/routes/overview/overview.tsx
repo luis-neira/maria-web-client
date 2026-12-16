@@ -4,14 +4,85 @@ import {
 	href,
 	Link,
 	Navigate,
+	redirect,
+	type ShouldRevalidateFunctionArgs,
+	useLoaderData,
 	useLocation,
 	useNavigate,
 	useParams,
+	useRevalidator,
 } from "react-router";
-import type { CatalogEntry, Question, Section } from "../../data/content";
+import { loadExamination, loadExaminationCatalog } from "../../../composition";
+import type {
+	CatalogEntry,
+	ExaminationContent,
+	Question,
+	Section,
+} from "../../data/content";
+import { examinationSession } from "../../session";
+import type { MarkedReflection } from "../../session/session";
 import { examinationWorkspacePath } from "../route-ids";
 import { useExaminationSession } from "../session";
+import type { Route } from "./+types/overview";
 import styles from "./overview.module.css";
+
+type Snapshot<T> = { status: "ready"; data: T } | { status: "error" };
+
+export async function clientLoader({
+	request,
+	params,
+}: Pick<Route.ClientLoaderArgs, "request" | "params">) {
+	const selection = examinationSession.getSnapshot()?.confirmedStateOfLifeKey;
+	if (!selection) throw redirect(href("/examination"));
+	let catalog: Snapshot<CatalogEntry[]>;
+	try {
+		catalog = {
+			status: "ready",
+			data: await loadExaminationCatalog(selection, request.signal),
+		};
+	} catch (error) {
+		if (request.signal.aborted) throw error;
+		console.warn("Could not load the examination catalog.", error);
+		return {
+			catalog: { status: "error" } as Snapshot<CatalogEntry[]>,
+			entry: undefined,
+			content: undefined,
+		};
+	}
+	const entry = catalog.data.find(
+		(item) => item.resourceType === params.examination,
+	);
+	let content: Snapshot<ExaminationContent> | undefined;
+	if (entry) {
+		try {
+			content = {
+				status: "ready",
+				data: await loadExamination(entry, request.signal),
+			};
+		} catch (error) {
+			if (request.signal.aborted) throw error;
+			console.warn("Could not load examination content.", error);
+			content = { status: "error" };
+		}
+	}
+	return { catalog, entry, content };
+}
+
+export function shouldRevalidate({
+	currentParams,
+	nextParams,
+	currentUrl,
+	nextUrl,
+	defaultShouldRevalidate,
+}: ShouldRevalidateFunctionArgs) {
+	if (currentParams.examination !== nextParams.examination) return true;
+	if (
+		currentUrl.pathname !== nextUrl.pathname ||
+		currentUrl.search !== nextUrl.search
+	)
+		return false;
+	return defaultShouldRevalidate;
+}
 
 const descriptions: Partial<Record<CatalogEntry["resourceType"], string>> = {
 	commandments: "Reflect on the commandments.",
@@ -43,18 +114,20 @@ export default function ExaminationOverview() {
 	const concluding = new URLSearchParams(search).has("conclusion");
 	const {
 		confirmedStateOfLifeKey,
-		catalog,
-		entry,
-		content,
-		examinations,
-		visitedSections,
-		marks,
+		session,
 		onToggleMark,
 		onSectionOpened,
-		onCatalogRetry,
-		onContentRetry,
+		onExaminationOpened,
 		onChangeStateOfLife,
 	} = useExaminationSession();
+	const { catalog, entry, content } = useLoaderData<typeof clientLoader>();
+	const { revalidate } = useRevalidator();
+	const visitedSections = session?.visitedSections ?? [];
+	const marks = session?.marks ?? [];
+	function handleRetry() {
+		void revalidate();
+	}
+
 	const sections =
 		content?.status === "ready" && content.data.kind === "sectioned"
 			? content.data.sections
@@ -76,7 +149,12 @@ export default function ExaminationOverview() {
 		if (currentSectionKey) onSectionOpened(currentSectionKey);
 	}, [currentSectionKey, onSectionOpened]);
 
-	if (!confirmedStateOfLifeKey) return <Navigate to={href("/")} replace />;
+	useEffect(() => {
+		if (entry && content?.status === "ready") onExaminationOpened(entry.key);
+	}, [entry, content, onExaminationOpened]);
+
+	if (!confirmedStateOfLifeKey)
+		return <Navigate to={href("/examination")} replace />;
 	if (catalog?.status === "ready" && examination && !entry) {
 		return <Navigate to={overviewPath()} replace />;
 	}
@@ -132,34 +210,31 @@ export default function ExaminationOverview() {
 	}
 
 	if (reviewing) {
-		const groups =
-			catalog?.status === "ready"
-				? catalog.data.flatMap((item) => {
-						const snapshot = examinations[item.key];
-						if (snapshot?.status !== "ready") return [];
-						const sections =
-							snapshot.data.kind === "sectioned"
-								? snapshot.data.sections
-								: [
-										{
-											key: item.key,
-											title: item.title,
-											questions: snapshot.data.questions,
-										},
-									];
-						const markedSections = sections
-							.map((group) => ({
-								...group,
-								questions: group.questions.filter((question) =>
-									marks.has(JSON.stringify([item.key, question.key])),
-								),
-							}))
-							.filter((group) => group.questions.length > 0);
-						return markedSections.length
-							? [{ item, sections: markedSections }]
-							: [];
-					})
-				: [];
+		const groups = marks.reduce<
+			Array<{
+				item: MarkedReflection["examination"];
+				sections: Array<{
+					key: string;
+					title: string;
+					questions: MarkedReflection[];
+				}>;
+			}>
+		>((result, mark) => {
+			let group = result.find(({ item }) => item.key === mark.examination.key);
+			if (!group) {
+				group = { item: mark.examination, sections: [] };
+				result.push(group);
+			}
+			let section = group.sections.find(
+				(item) => item.key === mark.section.key,
+			);
+			if (!section) {
+				section = { ...mark.section, questions: [] };
+				group.sections.push(section);
+			}
+			section.questions.push(mark);
+			return result;
+		}, []);
 		return (
 			<Stack gap="lg">
 				<Title key="reflections" ref={focusHeading} tabIndex={-1}>
@@ -174,11 +249,11 @@ export default function ExaminationOverview() {
 						{sections.map((group) => (
 							<section key={group.key}>
 								<Title order={3}>{group.title}</Title>
-								{group.questions.map((question) => (
+								{group.questions.map((reflection) => (
 									<ReflectionQuestion
-										key={question.key}
-										question={question}
-										markKey={JSON.stringify([item.key, question.key])}
+										key={reflection.key}
+										question={reflection.question}
+										reflection={reflection}
 										onToggleMark={onToggleMark}
 									/>
 								))}
@@ -216,7 +291,7 @@ export default function ExaminationOverview() {
 			{catalog?.status === "error" && (
 				<LoadFailure
 					message="The examination catalog could not be loaded."
-					onRetry={onCatalogRetry}
+					onRetry={handleRetry}
 				/>
 			)}
 			{catalog?.status === "ready" &&
@@ -231,7 +306,9 @@ export default function ExaminationOverview() {
 								title={item.title}
 								description={descriptions[item.resourceType]}
 								to={overviewPath(item)}
-								visited={examinations[item.key]?.status === "ready"}
+								visited={
+									session?.visitedExaminations.includes(item.key) ?? false
+								}
 							/>
 						))}
 					</ul>
@@ -242,7 +319,7 @@ export default function ExaminationOverview() {
 			{content?.status === "error" && (
 				<LoadFailure
 					message="The examination content could not be loaded."
-					onRetry={onContentRetry}
+					onRetry={handleRetry}
 				/>
 			)}
 			{entry && sections && !currentSection && (
@@ -253,7 +330,7 @@ export default function ExaminationOverview() {
 							title={item.title}
 							citation={item.citation}
 							to={overviewPath(entry, item)}
-							visited={visitedSections.has(item.key)}
+							visited={visitedSections.includes(item.key)}
 						/>
 					))}
 				</ul>
@@ -270,7 +347,7 @@ export default function ExaminationOverview() {
 						onChange={handleSectionChange}
 						data={sections.map((item) => ({
 							value: overviewPath(entry, item),
-							label: visitedSections.has(item.key)
+							label: visitedSections.includes(item.key)
 								? `${item.title} (Visited)`
 								: item.title,
 						}))}
@@ -296,18 +373,22 @@ export default function ExaminationOverview() {
 					{currentSection.citation && <Text>{currentSection.citation}</Text>}
 					<Questions
 						questions={currentSection.questions}
-						entryKey={entry.key}
+						entry={entry}
+						section={currentSection}
 						emptyMessage="There are no questions in this section."
 					/>
 				</>
 			)}
-			{content?.status === "ready" && content.data.kind === "sectionless" && (
-				<Questions
-					questions={content.data.questions}
-					entryKey={entry?.key ?? ""}
-					emptyMessage="There are no questions in this examination."
-				/>
-			)}
+			{entry &&
+				content?.status === "ready" &&
+				content.data.kind === "sectionless" && (
+					<Questions
+						questions={content.data.questions}
+						entry={entry}
+						section={{ key: entry.key, title: entry.title, questions: [] }}
+						emptyMessage="There are no questions in this examination."
+					/>
+				)}
 			{entry && (
 				<ReaderNavigation
 					entry={entry}
@@ -413,49 +494,59 @@ function LoadFailure({
 function Questions({
 	questions,
 	emptyMessage,
-	entryKey,
+	entry,
+	section,
 }: {
 	questions: Question[];
 	emptyMessage: string;
-	entryKey: string;
+	entry: CatalogEntry;
+	section: Section;
 }) {
-	const { marks, onToggleMark } = useExaminationSession();
+	const { session, onToggleMark } = useExaminationSession();
 	if (questions.length === 0) return <Text>{emptyMessage}</Text>;
 	return (
 		<ul className={styles.questionList} aria-label="Questions">
-			{questions.map((question) => (
-				<Text component="li" key={question.key} className={styles.question}>
-					{question.text}
-					<MarkButton
-						question={question}
-						markKey={JSON.stringify([entryKey, question.key])}
-						marked={marks.has(JSON.stringify([entryKey, question.key]))}
-						onToggleMark={onToggleMark}
-					/>
-				</Text>
-			))}
+			{questions.map((question) => {
+				const reflection: MarkedReflection = {
+					key: JSON.stringify([entry.key, question.key]),
+					question,
+					examination: { key: entry.key, title: entry.title },
+					section: { key: section.key, title: section.title },
+				};
+				return (
+					<Text component="li" key={question.key} className={styles.question}>
+						{question.text}
+						<MarkButton
+							reflection={reflection}
+							marked={
+								session?.marks.some((mark) => mark.key === reflection.key) ??
+								false
+							}
+							onToggleMark={onToggleMark}
+						/>
+					</Text>
+				);
+			})}
 		</ul>
 	);
 }
 
 function MarkButton({
-	question,
-	markKey,
+	reflection,
 	marked,
 	onToggleMark,
 }: {
-	question: Question;
-	markKey: string;
+	reflection: MarkedReflection;
 	marked: boolean;
-	onToggleMark: (key: string) => void;
+	onToggleMark: (reflection: MarkedReflection) => void;
 }) {
 	function handleClick() {
-		onToggleMark(markKey);
+		onToggleMark(reflection);
 	}
 	return (
 		<Button
 			variant="subtle"
-			aria-label={`Mark for reflection: ${question.text}`}
+			aria-label={`Mark for reflection: ${reflection.question.text}`}
 			aria-pressed={marked}
 			onClick={handleClick}
 		>
@@ -466,15 +557,15 @@ function MarkButton({
 
 function ReflectionQuestion({
 	question,
-	markKey,
+	reflection,
 	onToggleMark,
 }: {
 	question: Question;
-	markKey: string;
-	onToggleMark: (key: string) => void;
+	reflection: MarkedReflection;
+	onToggleMark: (reflection: MarkedReflection) => void;
 }) {
 	function handleClick() {
-		onToggleMark(markKey);
+		onToggleMark(reflection);
 	}
 	return (
 		<div>

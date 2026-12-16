@@ -13,7 +13,6 @@ import type {
 import type {
 	createExaminationCatalogService,
 	ExaminationCatalogResource,
-	ResourceType,
 } from "../../services/examination-catalog";
 import type { createGospelSayingQuestionsService } from "../../services/gospel-saying-questions";
 import type { createGospelSayingsService } from "../../services/gospel-sayings";
@@ -36,7 +35,7 @@ export type Section = {
 export type ExaminationContent =
 	| { kind: "sectioned"; sections: Section[] }
 	| { kind: "sectionless"; questions: Question[] };
-export type CatalogEntry = Omit<ExaminationCatalogResource, "path"> & {
+export type CatalogEntry = ExaminationCatalogResource & {
 	key: string;
 };
 
@@ -85,30 +84,17 @@ export function createExaminationData({
 	commandmentsService,
 	commandmentQuestionsService,
 }: Services) {
-	const catalogs = new Map<string, Map<ResourceType, string>>();
-	const latest = new Map<string, number>();
-
 	async function loadExaminationCatalog(
 		stateOfLifeKey: string,
 		signal: AbortSignal,
 	): Promise<CatalogEntry[]> {
-		const version = (latest.get(stateOfLifeKey) ?? 0) + 1;
-		latest.set(stateOfLifeKey, version);
 		const items = await examinationCatalogService.listForStateOfLife(
 			stateOfLifeKey,
 			signal,
 		);
-		if (signal.aborted || latest.get(stateOfLifeKey) !== version) {
-			throw new Error("Catalog request was superseded");
-		}
-		catalogs.set(
-			stateOfLifeKey,
-			new Map(items.map(({ resourceType, path }) => [resourceType, path])),
-		);
-		return items.map(({ resourceType, path, title }) => ({
-			resourceType,
-			title,
-			key: `${resourceType}:${path}`,
+		return items.map((item) => ({
+			...item,
+			key: `${item.resourceType}:${item.path}`,
 		}));
 	}
 
@@ -218,14 +204,13 @@ export function createExaminationData({
 	};
 
 	async function loadExamination(
-		stateOfLifeKey: string,
-		resourceType: ResourceType,
+		entry: CatalogEntry,
 		signal: AbortSignal,
 	): Promise<ExaminationContent> {
-		const path = catalogs.get(stateOfLifeKey)?.get(resourceType);
-		if (path === undefined)
-			throw new Error("Examination is absent from the loaded catalog");
-		const result = await resourceLoaders[resourceType](path, signal);
+		const result = await resourceLoaders[entry.resourceType](
+			entry.path,
+			signal,
+		);
 		return result.length > 0
 			? { kind: "sectioned", sections: result }
 			: { kind: "sectionless", questions: [] };

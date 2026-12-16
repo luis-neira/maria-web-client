@@ -5,7 +5,11 @@ import axios from "axios";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import Home from "../../home/routes/home";
 import App from "../../root";
-import ExaminationOverview from "./overview/overview";
+import { examinationSession } from "../session";
+import ExaminationOverview, {
+	clientLoader as workspaceLoader,
+	shouldRevalidate as workspaceShouldRevalidate,
+} from "./overview/overview";
 import SpiritualPreparation from "./preparation/preparation";
 import {
 	examinationRouteId,
@@ -130,6 +134,7 @@ function Loading() {
 }
 
 function renderExamination(initialUrl = "/") {
+	examinationSession.clear();
 	const user = userEvent.setup();
 	const router = createMemoryRouter(
 		[
@@ -151,6 +156,8 @@ function renderExamination(initialUrl = "/") {
 								id: examinationWorkspaceRouteId,
 								path: examinationWorkspacePattern,
 								Component: ExaminationOverview,
+								loader: workspaceLoader,
+								shouldRevalidate: workspaceShouldRevalidate,
 							},
 						],
 					},
@@ -280,6 +287,46 @@ describe("examination flow", () => {
 	});
 
 	describe("session and navigation", () => {
+		it("opens selection when the workspace has no session", async () => {
+			renderExamination("/examination/overview");
+			expect(
+				await screen.findByRole("radio", { name: "Lay state" }),
+			).toBeVisible();
+		});
+		it("refetches a reopened examination but preserves the marked wording", async () => {
+			const { user } = renderExamination("/examination");
+			await openOverview(user);
+			await user.click(
+				await screen.findByRole("link", { name: "Ten Commandments" }),
+			);
+			await user.click(
+				await screen.findByRole("link", { name: "First commandment" }),
+			);
+			await user.click(
+				screen.getByRole("button", {
+					name: "Mark for reflection: First question",
+				}),
+			);
+			await user.click(
+				screen.getByRole("link", { name: "Examination overview" }),
+			);
+			mariaResponse.mockImplementation(async (path) =>
+				path === "/api/commandments/1/questions"
+					? { data: [{ id: 1, text: "Updated question" }] }
+					: publicCatalogResponse(path),
+			);
+			await user.click(
+				await screen.findByRole("link", { name: "Ten Commandments Visited" }),
+			);
+			await user.click(
+				await screen.findByRole("link", { name: "First commandment Visited" }),
+			);
+			expect(await screen.findByText("Updated question")).toBeVisible();
+			await user.click(
+				screen.getByRole("link", { name: "Review Reflections" }),
+			);
+			expect(screen.getByText("First question")).toBeVisible();
+		});
 		it("preserves marked reflections until returning home and discards them afterward", async () => {
 			const { user, router } = renderExamination("/examination");
 			await openOverview(user);
@@ -327,9 +374,8 @@ describe("examination flow", () => {
 			).toBeVisible();
 			await act(() => router.navigate(-1));
 			expect(
-				await screen.findByRole("link", { name: "Begin Examination" }),
+				await screen.findByRole("radio", { name: "Clerical state" }),
 			).toBeVisible();
-			await user.click(screen.getByRole("link", { name: "Begin Examination" }));
 			await openOverview(user);
 			await user.click(
 				screen.getByRole("link", { name: "Review Reflections" }),
@@ -516,11 +562,8 @@ describe("examination flow", () => {
 			).not.toBeChecked();
 			await act(() => router.navigate(-1));
 			expect(
-				await screen.findByRole("heading", {
-					name: "Examination of Conscience",
-				}),
+				await screen.findByRole("radio", { name: "Lay state" }),
 			).toBeVisible();
-			await user.click(screen.getByRole("link", { name: "Begin Examination" }));
 			await openOverview(user, "Lay state", "Married");
 			expect(
 				await screen.findByRole("link", { name: stateOfLifeExamination.title }),
@@ -574,7 +617,7 @@ describe("examination flow", () => {
 			).not.toBeChecked();
 			await act(() => router.navigate(-1));
 			expect(
-				await screen.findByRole("link", { name: "Begin Examination" }),
+				await screen.findByRole("radio", { name: "Lay state" }),
 			).toBeVisible();
 		});
 
@@ -706,83 +749,31 @@ describe("examination flow", () => {
 			).toBeVisible();
 		});
 
-		it("navigates freely among cached sections and examinations after losing connectivity", async () => {
-			const { router, user } = renderExamination("/examination");
+		it("uses loaded sections while offline and reports failure when reopening", async () => {
+			vi.spyOn(console, "warn").mockImplementation(() => {});
+			const { user } = renderExamination("/examination");
 			await openOverview(user);
 			await user.click(
-				await screen.findByRole("link", { name: "Order of Penance" }),
+				await screen.findByRole("link", { name: "Ten Commandments" }),
 			);
-			const groups = within(
-				await screen.findByRole("list", { name: "Sections" }),
-			).getAllByRole("link");
-			expect(groups[0]).toHaveAccessibleName("Introductory questions");
-			await user.click(groups[0]);
-			expect(screen.getByText("Preparation question")).toBeVisible();
-			await user.click(
-				screen.getByRole("link", { name: "Examination overview" }),
-			);
-			await user.click(screen.getByRole("link", { name: "Ten Commandments" }));
 			await user.click(
 				await screen.findByRole("link", { name: "First commandment" }),
 			);
-			expect(screen.getByText("First question")).toBeVisible();
-
-			const requests = mariaResponse;
-			requests.mockClear();
-			requests.mockRejectedValue(new TypeError("offline"));
+			mariaResponse.mockClear();
+			mariaResponse.mockRejectedValue(new TypeError("offline"));
 			await user.click(screen.getByRole("link", { name: "Next" }));
 			expect(
 				screen.getByText("There are no questions in this section."),
 			).toBeVisible();
-			await user.click(screen.getByRole("link", { name: "Previous" }));
-			expect(
-				screen.getByRole("heading", { name: "First commandment" }),
-			).toHaveFocus();
-
-			const picker = screen.getByRole("combobox", { name: "Section" });
-			await user.selectOptions(
-				picker,
-				within(picker).getByRole("option", { name: "Third commandment" }),
-			);
-			expect(screen.getByText("Third question")).toBeVisible();
-			await act(() => router.navigate(-1));
-			expect(screen.getByText("First question")).toBeVisible();
-			await act(() => router.navigate(1));
-			await user.click(
-				screen.getByRole("link", { name: "Review Reflections" }),
-			);
-			expect(
-				screen.getByText("No questions have been marked for reflection."),
-			).toBeVisible();
-			await user.click(
-				screen.getByRole("button", { name: "Return to examination" }),
-			);
-			expect(screen.getByText("Third question")).toBeVisible();
-
+			expect(mariaResponse).not.toHaveBeenCalled();
 			await user.click(
 				screen.getByRole("link", { name: "Examination overview" }),
 			);
-			await user.click(
-				screen.getByRole("link", { name: "Ten Commandments Visited" }),
+			expect(await screen.findByRole("alert")).toHaveTextContent(
+				"The examination catalog could not be loaded.",
 			);
-			expect(
-				screen.getByRole("link", { name: "Third commandment Visited" }),
-			).toBeVisible();
-			await user.click(
-				screen.getByRole("link", { name: "Examination overview" }),
-			);
-			await user.click(
-				screen.getByRole("link", { name: "Order of Penance Visited" }),
-			);
-			expect(
-				screen.getByRole("link", { name: "Introductory questions Visited" }),
-			).toBeVisible();
-			await user.click(
-				screen.getByRole("link", { name: "Gospel saying Jn 1:1" }),
-			);
-			expect(screen.getByText("Gospel question")).toBeVisible();
-			expect(requests).not.toHaveBeenCalled();
 		});
+
 		it("offers the opening prayer and guidance during preparation", async () => {
 			const { user } = renderExamination("/examination");
 			await screen.findByRole("radio", { name: "Lay state" });
@@ -841,7 +832,7 @@ describe("examination flow", () => {
 
 				expect(
 					await screen.findByRole("heading", {
-						name: "Examination of Conscience",
+						name: "Every soul walks a different road.",
 					}),
 				).toBeVisible();
 			},
@@ -878,12 +869,12 @@ describe("examination flow", () => {
 				screen.queryByRole("button", { name: "Continue" }),
 			).not.toBeInTheDocument();
 		});
-		it("returns Home when preparation is opened without an in-memory session", async () => {
+		it("returns to selection when preparation is opened without an in-memory session", async () => {
 			renderExamination("/examination/preparation");
 
 			expect(
 				await screen.findByRole("heading", {
-					name: "Examination of Conscience",
+					name: "Every soul walks a different road.",
 				}),
 			).toBeVisible();
 		});

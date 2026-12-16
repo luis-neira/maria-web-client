@@ -16,6 +16,10 @@ A visitor’s reflection across the Examinations available for their confirmed s
 
 The visitor’s accepted choice of state of life for the active examination session.
 
+**Marked reflection**
+
+A question a visitor has selected for reflection, in the wording they saw when they marked it.
+
 ## State ownership
 
 **Client state**

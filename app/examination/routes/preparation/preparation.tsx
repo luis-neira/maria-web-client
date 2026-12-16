@@ -18,7 +18,7 @@ export default function SpiritualPreparation() {
 	}, []);
 
 	if (confirmedStateOfLifeKey === undefined) {
-		return <Navigate to={href("/")} replace />;
+		return <Navigate to={href("/examination")} replace />;
 	}
 
 	return (
