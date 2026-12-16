@@ -1,16 +1,18 @@
-import { createApiClient } from "../http/client";
+import type { ApiClient } from "../http/client";
 import type { CatalogOption } from "./state-of-life-categories";
 
 export type StateOfLife = CatalogOption & { stateOfLifeCategoryKey: string };
 
 const ENDPOINT = "/api/states-of-life";
 
-export const statesOfLifeService = {
-	async list(signal: AbortSignal): Promise<StateOfLife[]> {
-		const response = await createApiClient(ENDPOINT).getJson<{
-			data: StateOfLife[];
-		}>(signal);
+export function createStatesOfLifeService(apiClient: ApiClient) {
+	return {
+		async list(signal: AbortSignal): Promise<StateOfLife[]> {
+			const response = await apiClient.getJson<{
+				data: StateOfLife[];
+			}>(ENDPOINT, signal);
 
-		return response.data;
-	},
-};
+			return response.data;
+		},
+	};
+}

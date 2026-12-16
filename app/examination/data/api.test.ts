@@ -2,7 +2,7 @@
 import { createServer, type Server } from "node:http";
 
 let server: Server;
-let loadStateOfLifeCatalog: typeof import("./api").loadStateOfLifeCatalog;
+let loadStateOfLifeCatalog: typeof import("../../composition").loadStateOfLifeCatalog;
 let categoriesStatus = 200;
 
 beforeAll(async () => {
@@ -27,7 +27,7 @@ beforeAll(async () => {
 	const address = server.address();
 	if (!address || typeof address === "string") throw new Error("No address");
 	vi.stubEnv("VITE_MARIA_API_BASE_URL", `http://127.0.0.1:${address.port}`);
-	({ loadStateOfLifeCatalog } = await import("./api"));
+	({ loadStateOfLifeCatalog } = await import("../../composition"));
 });
 
 afterAll(() => {

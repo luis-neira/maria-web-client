@@ -1,16 +1,12 @@
-import {
-	type CatalogEntry,
-	loadExamination,
-	loadExaminationCatalog,
-} from "./content";
+import { loadExamination, loadExaminationCatalog } from "../../composition";
 
 const requests = vi.hoisted(() =>
 	vi.fn<(path: string, signal: AbortSignal) => Promise<unknown>>(),
 );
 
 vi.mock("../../http/client", () => ({
-	createApiClient: (path: string) => ({
-		getJson: (signal: AbortSignal) => requests(path, signal),
+	createApiClient: () => ({
+		getJson: (path: string, signal: AbortSignal) => requests(path, signal),
 	}),
 }));
 
@@ -18,21 +14,24 @@ describe("examination content", () => {
 	it("loads a state of life examination and its duties using the same signal", async () => {
 		const signal = new AbortController().signal;
 		requests.mockImplementation(async (path) => {
+			if (path === "/api/states-of-life/lay/examination-catalog")
+				return {
+					data: [
+						{
+							resourceType: "state-of-life-examination",
+							path: "/api/examination",
+							title: "Examination",
+						},
+					],
+				};
 			if (path === "/api/examination") return { data: { id: 1 } };
 			if (path === "/api/examination/duties") return { data: [] };
 			throw new Error(`Unexpected request ${path}`);
 		});
 
+		await loadExaminationCatalog("lay", signal);
 		await expect(
-			loadExamination(
-				{
-					key: "state-of-life-examination:/api/examination",
-					path: "/api/examination",
-					resourceType: "state-of-life-examination",
-					title: "Examination",
-				},
-				signal,
-			),
+			loadExamination("lay", "state-of-life-examination", signal),
 		).resolves.toEqual({ kind: "sectionless", questions: [] });
 		expect(requests).toHaveBeenCalledWith("/api/examination", signal);
 		expect(requests).toHaveBeenCalledWith("/api/examination/duties", signal);
@@ -80,8 +79,16 @@ describe("examination content", () => {
 			"Social teaching",
 			"Precepts",
 		]);
-		const social = await loadExamination(entries[0], signal);
-		const precepts = await loadExamination(entries[1], signal);
+		const social = await loadExamination(
+			"lay/visitor",
+			entries[0].resourceType,
+			signal,
+		);
+		const precepts = await loadExamination(
+			"lay/visitor",
+			entries[1].resourceType,
+			signal,
+		);
 
 		expect(social).toEqual({
 			kind: "sectioned",
@@ -113,21 +120,79 @@ describe("examination content", () => {
 		});
 	});
 
+	it("rejects an examination absent from the loaded catalog", async () => {
+		requests.mockResolvedValueOnce({ data: [] });
+		const signal = new AbortController().signal;
+		await loadExaminationCatalog("missing", signal);
+
+		await expect(
+			loadExamination("missing", "commandments", signal),
+		).rejects.toThrow("Examination is absent from the loaded catalog");
+	});
+
+	it("does not return a superseded catalog whose paths were not saved", async () => {
+		let finishFirst!: (value: unknown) => void;
+		requests.mockReturnValueOnce(
+			new Promise((resolve) => {
+				finishFirst = resolve;
+			}),
+		);
+		requests.mockRejectedValueOnce(new Error("Refresh failed"));
+		const signal = new AbortController().signal;
+		const first = loadExaminationCatalog("overlap", signal);
+		const second = loadExaminationCatalog("overlap", signal);
+
+		await expect(second).rejects.toThrow("Refresh failed");
+		finishFirst({
+			data: [
+				{ resourceType: "commandments", title: "Commandments", path: "/old" },
+			],
+		});
+		await expect(first).rejects.toThrow("Catalog request was superseded");
+	});
+
+	it("replaces paths when a catalog is refreshed", async () => {
+		requests.mockResolvedValueOnce({
+			data: [
+				{ resourceType: "commandments", title: "Commandments", path: "/old" },
+			],
+		});
+		requests.mockResolvedValueOnce({
+			data: [
+				{ resourceType: "commandments", title: "Commandments", path: "/new" },
+			],
+		});
+		requests.mockResolvedValueOnce({ data: [] });
+		const signal = new AbortController().signal;
+
+		await loadExaminationCatalog("refreshed", signal);
+		await loadExaminationCatalog("refreshed", signal);
+		await expect(
+			loadExamination("refreshed", "commandments", signal),
+		).resolves.toEqual({ kind: "sectionless", questions: [] });
+		expect(requests).toHaveBeenCalledWith("/new", signal);
+	});
+
 	it("passes through question data returned by the API", async () => {
-		const entry: CatalogEntry = {
-			key: "commandments:/api/commandments",
-			path: "/api/commandments",
-			resourceType: "commandments",
-			title: "Ten Commandments",
-		};
 		requests
+			.mockResolvedValueOnce({
+				data: [
+					{
+						resourceType: "commandments",
+						path: "/api/commandments",
+						title: "Ten Commandments",
+					},
+				],
+			})
 			.mockResolvedValueOnce({
 				data: [{ number: 1, text: "First commandment" }],
 			})
 			.mockResolvedValueOnce({ data: [{ id: 2, text: null }] });
 
+		const signal = new AbortController().signal;
+		await loadExaminationCatalog("lay", signal);
 		await expect(
-			loadExamination(entry, new AbortController().signal),
+			loadExamination("lay", "commandments", signal),
 		).resolves.toEqual({
 			kind: "sectioned",
 			sections: [

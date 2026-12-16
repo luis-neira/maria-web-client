@@ -1,5 +1,5 @@
 import axios from "axios";
-import { stateOfLifeCategoriesService } from "./state-of-life-categories";
+import { stateOfLifeCategoriesService } from "../composition";
 
 vi.mock("axios", () => ({ default: { get: vi.fn() } }));
 

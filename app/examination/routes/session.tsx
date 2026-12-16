@@ -10,13 +10,12 @@ import {
 	useNavigate,
 	useOutletContext,
 } from "react-router";
-import { loadStateOfLifeCatalog } from "../data/api";
 import {
-	type CatalogEntry,
-	type ExaminationContent,
 	loadExamination,
 	loadExaminationCatalog,
-} from "../data/content";
+	loadStateOfLifeCatalog,
+} from "../../composition";
+import type { CatalogEntry, ExaminationContent } from "../data/content";
 import type { Route } from "./+types/session";
 import { examinationWorkspaceRouteId } from "./route-ids";
 
@@ -161,7 +160,7 @@ export default function Examination() {
 			);
 		}
 
-		loadExamination(entry, controller.signal).then(
+		loadExamination(selection.key, entry.resourceType, controller.signal).then(
 			(data) => save({ status: "ready", data }),
 			(error: unknown) => {
 				if (controller.signal.aborted) return;

@@ -1,11 +1,13 @@
-import { createApiClient } from "../http/client";
+import type { ApiClient } from "../http/client";
 
-export const stateOfLifeExaminationService = {
-	async get(path: string, signal: AbortSignal): Promise<{ id: number }> {
-		const response = await createApiClient(path).getJson<{
-			data: { id: number };
-		}>(signal);
+export function createStateOfLifeExaminationService(apiClient: ApiClient) {
+	return {
+		async get(path: string, signal: AbortSignal): Promise<{ id: number }> {
+			const response = await apiClient.getJson<{
+				data: { id: number };
+			}>(path, signal);
 
-		return { id: response.data.id };
-	},
-};
+			return { id: response.data.id };
+		},
+	};
+}

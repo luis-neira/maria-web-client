@@ -1,25 +1,29 @@
-import { createApiClient } from "../http/client";
+import type { ApiClient } from "../http/client";
 import type { TextResource, TitledResource } from "./resource-lists";
 
-export const socialTeachingThemesService = {
-	async list(path: string, signal: AbortSignal): Promise<TitledResource[]> {
-		const response = await createApiClient(path).getJson<{
-			data: TitledResource[];
-		}>(signal);
+export function createSocialTeachingThemesService(apiClient: ApiClient) {
+	return {
+		async list(path: string, signal: AbortSignal): Promise<TitledResource[]> {
+			const response = await apiClient.getJson<{
+				data: TitledResource[];
+			}>(path, signal);
 
-		return response.data.map(({ id, title }) => ({ id, title }));
-	},
-};
-export const socialTeachingQuestionsService = {
-	async listForTheme(
-		path: string,
-		id: number,
-		signal: AbortSignal,
-	): Promise<TextResource[]> {
-		const response = await createApiClient(`${path}/${id}/questions`).getJson<{
-			data: TextResource[];
-		}>(signal);
+			return response.data.map(({ id, title }) => ({ id, title }));
+		},
+	};
+}
+export function createSocialTeachingQuestionsService(apiClient: ApiClient) {
+	return {
+		async listForTheme(
+			path: string,
+			id: number,
+			signal: AbortSignal,
+		): Promise<TextResource[]> {
+			const response = await apiClient.getJson<{
+				data: TextResource[];
+			}>(`${path}/${id}/questions`, signal);
 
-		return response.data.map(({ id, text }) => ({ id, text }));
-	},
-};
+			return response.data.map(({ id, text }) => ({ id, text }));
+		},
+	};
+}

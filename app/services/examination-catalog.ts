@@ -1,4 +1,4 @@
-import { createApiClient } from "../http/client";
+import type { ApiClient } from "../http/client";
 
 export type ResourceType =
 	| "commandments"
@@ -12,19 +12,24 @@ export type ExaminationCatalogResource = {
 	title: string;
 };
 
-export const examinationCatalogService = {
-	async listForStateOfLife(
-		key: string,
-		signal: AbortSignal,
-	): Promise<ExaminationCatalogResource[]> {
-		const response = await createApiClient(
-			`/api/states-of-life/${encodeURIComponent(key)}/examination-catalog`,
-		).getJson<{ data: ExaminationCatalogResource[] }>(signal);
+export function createExaminationCatalogService(apiClient: ApiClient) {
+	return {
+		async listForStateOfLife(
+			key: string,
+			signal: AbortSignal,
+		): Promise<ExaminationCatalogResource[]> {
+			const response = await apiClient.getJson<{
+				data: ExaminationCatalogResource[];
+			}>(
+				`/api/states-of-life/${encodeURIComponent(key)}/examination-catalog`,
+				signal,
+			);
 
-		return response.data.map(({ resourceType, path, title }) => ({
-			resourceType,
-			path,
-			title,
-		}));
-	},
-};
+			return response.data.map(({ resourceType, path, title }) => ({
+				resourceType,
+				path,
+				title,
+			}));
+		},
+	};
+}
