@@ -8,7 +8,11 @@ import { ExaminationSessionProvider } from "../../examination-session-context";
 import Home from "../../home/routes/home";
 import { createAxiosClient } from "../../http/axios-client";
 import { AppShell } from "../../root";
-
+import ExaminationLayout, {
+	clientLoader,
+	shouldRevalidate,
+} from "./examination-layout";
+import { createExaminationLayoutLoader } from "./examination-layout-loader";
 import ExaminationOverview, {
 	shouldRevalidate as workspaceShouldRevalidate,
 } from "./overview/overview";
@@ -20,8 +24,6 @@ import {
 	examinationWorkspaceRouteId,
 } from "./route-ids";
 import SelectStateOfLife from "./select/select";
-import Examination, { clientLoader, shouldRevalidate } from "./session";
-import { createSessionLoader } from "./session-loader";
 
 const categoryPath = "/api/state-of-life-categories";
 const statesPath = "/api/states-of-life";
@@ -157,8 +159,8 @@ function renderExamination(initialUrl = "/") {
 					{
 						id: examinationRouteId,
 						path: "/examination",
-						Component: Examination,
-						loader: createSessionLoader(clientDependencies),
+						Component: ExaminationLayout,
+						loader: createExaminationLayoutLoader(clientDependencies),
 						shouldRevalidate,
 						HydrateFallback: Loading,
 						children: [

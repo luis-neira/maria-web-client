@@ -1,5 +1,5 @@
 import { createClientDependencies } from "../../client-dependencies";
-import { createSessionLoader } from "./session-loader";
+import { createExaminationLayoutLoader } from "./examination-layout-loader";
 
 describe("examination session loader", () => {
 	it("returns the catalog supplied by its service", async () => {
@@ -7,7 +7,7 @@ describe("examination session loader", () => {
 			categories: [{ key: "lay", title: "Lay" }],
 			statesOfLife: [],
 		};
-		const load = createSessionLoader({
+		const load = createExaminationLayoutLoader({
 			...createClientDependencies({
 				getJson: async () => {
 					throw new Error("Unexpected request");

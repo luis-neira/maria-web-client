@@ -1,7 +1,7 @@
 import type { ClientDependencies } from "../../client-dependencies";
-import type { Route } from "./+types/session";
+import type { Route } from "./+types/examination-layout";
 
-export function createSessionLoader({
+export function createExaminationLayoutLoader({
 	stateOfLifeCatalogService,
 }: ClientDependencies) {
 	return async function clientLoader({

@@ -12,9 +12,9 @@ import {
 import { clientDependencies } from "../../client-dependencies";
 import { useExaminationSessionStore } from "../../examination-session-context";
 import type { MarkedReflection, Session } from "../session/session";
-import { createSessionLoader } from "./session-loader";
+import { createExaminationLayoutLoader } from "./examination-layout-loader";
 
-export const clientLoader = createSessionLoader(clientDependencies);
+export const clientLoader = createExaminationLayoutLoader(clientDependencies);
 
 export function shouldRevalidate({
 	currentUrl,
@@ -43,7 +43,7 @@ export function useExaminationSession() {
 	return useOutletContext<Context>();
 }
 
-export default function Examination() {
+export default function ExaminationLayout() {
 	const examinationSession = useExaminationSessionStore();
 	const session = useSyncExternalStore(
 		examinationSession.subscribe,

@@ -7,8 +7,11 @@ import {
 	useRevalidator,
 	useRouteLoaderData,
 } from "react-router";
+import {
+	type clientLoader,
+	useExaminationSession,
+} from "../examination-layout";
 import { examinationRouteId } from "../route-ids";
-import { type clientLoader, useExaminationSession } from "../session";
 import styles from "./select.module.css";
 
 export function meta() {

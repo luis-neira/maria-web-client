@@ -15,8 +15,8 @@ import {
 import { clientDependencies } from "../../../client-dependencies";
 import type { Question, Section } from "../../examination-content";
 import type { MarkedReflection } from "../../session/session";
+import { useExaminationSession } from "../examination-layout";
 import { examinationWorkspacePath } from "../route-ids";
-import { useExaminationSession } from "../session";
 import styles from "./overview.module.css";
 import { createOverviewLoader } from "./overview-loader";
 

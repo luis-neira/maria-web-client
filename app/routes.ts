@@ -9,7 +9,7 @@ export default [
 	index("home/routes/home.tsx"),
 	route(
 		"examination",
-		"examination/routes/session.tsx",
+		"examination/routes/examination-layout.tsx",
 		{ id: examinationRouteId },
 		[
 			index("examination/routes/select/select.tsx"),
