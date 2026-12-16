@@ -7,10 +7,12 @@ export function createCommandmentsService(apiClient: ApiClient) {
 			const response = await apiClient.getJson<{
 				data: { number: number; text: string }[];
 			}>(path, signal);
+
 			return response.data.map(({ number, text }) => ({ id: number, text }));
 		},
 	};
 }
+
 export function createCommandmentQuestionsService(apiClient: ApiClient) {
 	return {
 		async listForCommandment(
@@ -21,6 +23,7 @@ export function createCommandmentQuestionsService(apiClient: ApiClient) {
 			const response = await apiClient.getJson<{
 				data: TextResource[];
 			}>(`${path}/${id}/questions`, signal);
+
 			return response.data.map(({ id, text }) => ({ id, text }));
 		},
 	};

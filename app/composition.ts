@@ -87,8 +87,8 @@ export const { loadExamination, loadExaminationCatalog } =
 			}),
 		},
 	});
+
 export const { loadStateOfLifeCatalog } = createStateOfLifeCatalog({
 	stateOfLifeCategoriesService,
 	statesOfLifeService,
 });
-export { stateOfLifeCategoriesService };

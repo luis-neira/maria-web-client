@@ -9,6 +9,7 @@ export function createOrderOfPenanceService(apiClient: ApiClient) {
 			signal: AbortSignal,
 		): Promise<{ prepQuestionsPath: string; gospelSayingsPath: string }> {
 			const form = await apiClient.getJson<Form>(path, signal);
+
 			return {
 				prepQuestionsPath: (
 					form.links.find((link) => link.rel === "prep-questions") as {

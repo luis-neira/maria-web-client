@@ -4,15 +4,18 @@ import type {
 } from "../../services/examination-catalog";
 
 export type Question = { key: string; text: string };
+
 export type Section = {
 	key: string;
 	title: string;
 	citation?: string;
 	questions: Question[];
 };
+
 export type ExaminationContent =
 	| { kind: "sectioned"; sections: Section[] }
 	| { kind: "sectionless"; questions: Question[] };
+
 export type CatalogEntry = ExaminationCatalogResource & {
 	key: string;
 };
@@ -37,16 +40,19 @@ export function createExaminationData({
 			stateOfLifeKey,
 			signal,
 		);
+
 		return items.map((item) => ({
 			...item,
 			key: `${item.resourceType}:${item.path}`,
 		}));
 	}
+
 	function loadExamination(
 		entry: CatalogEntry,
 		signal: AbortSignal,
 	): Promise<ExaminationContent> {
 		return loaders[entry.resourceType](entry.path, signal);
 	}
+
 	return { loadExaminationCatalog, loadExamination };
 }

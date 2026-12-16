@@ -6,6 +6,7 @@ export type ResourceType =
 	| "order-of-penance"
 	| "social-teaching-themes"
 	| "state-of-life-examination";
+
 export type ExaminationCatalogResource = {
 	resourceType: ResourceType;
 	path: string;

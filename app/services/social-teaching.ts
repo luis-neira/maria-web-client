@@ -12,6 +12,7 @@ export function createSocialTeachingThemesService(apiClient: ApiClient) {
 		},
 	};
 }
+
 export function createSocialTeachingQuestionsService(apiClient: ApiClient) {
 	return {
 		async listForTheme(
