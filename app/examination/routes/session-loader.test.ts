@@ -1,5 +1,5 @@
 import { createClientDependencies } from "../../client-dependencies";
-import { createSessionLoader } from "./session";
+import { createSessionLoader } from "./session-loader";
 
 describe("examination session loader", () => {
 	it("returns the catalog supplied by its service", async () => {

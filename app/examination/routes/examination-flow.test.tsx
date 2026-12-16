@@ -20,11 +20,8 @@ import {
 	examinationWorkspaceRouteId,
 } from "./route-ids";
 import SelectStateOfLife from "./select/select";
-import Examination, {
-	clientLoader,
-	createSessionLoader,
-	shouldRevalidate,
-} from "./session";
+import Examination, { clientLoader, shouldRevalidate } from "./session";
+import { createSessionLoader } from "./session-loader";
 
 const categoryPath = "/api/state-of-life-categories";
 const statesPath = "/api/states-of-life";
