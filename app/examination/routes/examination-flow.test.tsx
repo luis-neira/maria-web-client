@@ -281,6 +281,89 @@ describe("examination flow", () => {
 	});
 
 	describe("session and navigation", () => {
+		it("preserves marked reflections until returning home and discards them afterward", async () => {
+			const { user, router } = renderExamination("/examination");
+			await openOverview(user);
+			await user.click(
+				await screen.findByRole("link", { name: "Ten Commandments" }),
+			);
+			await user.click(
+				await screen.findByRole("link", { name: "First commandment" }),
+			);
+			await user.click(
+				screen.getByRole("button", {
+					name: "Mark for reflection: First question",
+				}),
+			);
+			await user.click(
+				screen.getByRole("link", { name: "Review Reflections" }),
+			);
+			await user.click(
+				screen.getByRole("link", { name: "Conclude Examination" }),
+			);
+			await user.click(
+				screen.getByRole("link", { name: "Return to reflections" }),
+			);
+			expect(screen.getByText("First question")).toBeVisible();
+			await user.click(
+				screen.getByRole("button", { name: "Return to examination" }),
+			);
+			expect(
+				screen.getByRole("button", {
+					name: "Mark for reflection: First question",
+				}),
+			).toHaveAttribute("aria-pressed", "true");
+			await user.click(
+				screen.getByRole("link", { name: "Review Reflections" }),
+			);
+			await user.click(
+				screen.getByRole("link", { name: "Conclude Examination" }),
+			);
+			await user.click(screen.getByRole("link", { name: "Return Home" }));
+			expect(
+				await screen.findByRole("link", { name: "Begin Examination" }),
+			).toBeVisible();
+			await act(() => router.navigate(-1));
+			expect(
+				await screen.findByRole("link", { name: "Begin Examination" }),
+			).toBeVisible();
+			await user.click(screen.getByRole("link", { name: "Begin Examination" }));
+			await openOverview(user);
+			await user.click(
+				screen.getByRole("link", { name: "Review Reflections" }),
+			);
+			expect(
+				screen.getByText("No questions have been marked for reflection."),
+			).toBeVisible();
+		});
+		it("concludes an empty examination and returns to reflections", async () => {
+			const { user } = renderExamination("/examination");
+			await openOverview(user);
+			await user.click(
+				screen.getByRole("link", { name: "Review Reflections" }),
+			);
+			await user.click(
+				screen.getByRole("link", { name: "Conclude Examination" }),
+			);
+			expect(
+				screen.getByRole("heading", {
+					name: "Take courage. Trust in His mercy.",
+				}),
+			).toHaveFocus();
+			expect(
+				screen.getByRole("heading", { name: "Act of Contrition" }),
+			).toBeVisible();
+			expect(
+				screen.getByText(/approved traditional prayer will appear here/),
+			).toBeVisible();
+			expect(screen.getByText(/seek sacramental Confession/)).toBeVisible();
+			await user.click(
+				screen.getByRole("link", { name: "Return to reflections" }),
+			);
+			expect(
+				screen.getByText("No questions have been marked for reflection."),
+			).toBeVisible();
+		});
 		it("reviews marks from opened examinations while offline", async () => {
 			const { user } = renderExamination("/examination");
 			await openOverview(user);

@@ -40,6 +40,7 @@ export default function ExaminationOverview() {
 	const { pathname, search, state } = useLocation();
 	const navigate = useNavigate();
 	const reviewing = new URLSearchParams(search).has("review");
+	const concluding = new URLSearchParams(search).has("conclusion");
 	const {
 		confirmedStateOfLifeKey,
 		catalog,
@@ -59,7 +60,8 @@ export default function ExaminationOverview() {
 			? content.data.sections
 			: undefined;
 	const currentSection = sections?.find((item) => sectionId(item) === section);
-	const currentSectionKey = reviewing ? undefined : currentSection?.key;
+	const currentSectionKey =
+		reviewing || concluding ? undefined : currentSection?.key;
 	const sectionPicker = useRef<HTMLSelectElement>(null);
 	const focusSectionHeading = useCallback(
 		(heading: HTMLHeadingElement | null) => {
@@ -83,7 +85,7 @@ export default function ExaminationOverview() {
 	}
 
 	function handleReturnFromReflections() {
-		if (state?.fromWorkspace === pathname) {
+		if (state?.fromWorkspace === pathname && !state?.fromConclusion) {
 			void navigate(-1);
 		} else {
 			void navigate(pathname, { replace: true });
@@ -92,6 +94,41 @@ export default function ExaminationOverview() {
 
 	function handleSectionChange(event: ChangeEvent<HTMLSelectElement>) {
 		void navigate(event.currentTarget.value);
+	}
+
+	if (concluding) {
+		return (
+			<Stack align="center" gap="lg" ta="center">
+				<Text c="dimmed">The road ahead</Text>
+				<Title ref={focusHeading} tabIndex={-1}>
+					Take courage. Trust in His mercy.
+				</Title>
+				<Text>
+					Turn your heart toward God, and entrust yourself to His mercy.
+				</Text>
+				<Title order={2}>Act of Contrition</Title>
+				<Text>
+					The approved traditional prayer will appear here. Its exact wording is
+					deferred.
+				</Text>
+				<Text>
+					Resolve to amend your life and seek sacramental Confession when
+					appropriate. This application does not replace the sacrament.
+				</Text>
+				<Button component={Link} to={href("/")} mih="3rem" autoContrast>
+					Return Home
+				</Button>
+				<Button
+					component={Link}
+					to={{ pathname, search: "?review" }}
+					state={{ fromWorkspace: pathname, fromConclusion: true }}
+					mih="3rem"
+					variant="subtle"
+				>
+					Return to reflections
+				</Button>
+			</Stack>
+		);
 	}
 
 	if (reviewing) {
@@ -150,6 +187,14 @@ export default function ExaminationOverview() {
 					</section>
 				))}
 				<Group>
+					<Button
+						component={Link}
+						to={{ pathname, search: "?conclusion" }}
+						mih="3rem"
+						autoContrast
+					>
+						Conclude Examination
+					</Button>
 					<Button mih="3rem" autoContrast onClick={handleReturnFromReflections}>
 						Return to examination
 					</Button>
