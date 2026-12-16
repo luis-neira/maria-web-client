@@ -1,5 +1,9 @@
 import { index, type RouteConfig, route } from "@react-router/dev/routes";
-import { examinationRouteId } from "./examination/route-ids";
+import {
+	examinationRouteId,
+	examinationWorkspacePattern,
+	examinationWorkspaceRouteId,
+} from "./examination/route-ids";
 
 export default [
 	index("home/routes/home.tsx"),
@@ -10,7 +14,9 @@ export default [
 		[
 			index("examination/routes/select.tsx"),
 			route("preparation", "examination/routes/preparation.tsx"),
-			route("common", "examination/routes/common.tsx"),
+			route(examinationWorkspacePattern, "examination/routes/overview.tsx", {
+				id: examinationWorkspaceRouteId,
+			}),
 		],
 	),
 ] satisfies RouteConfig;

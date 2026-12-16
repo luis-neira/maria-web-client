@@ -1,0 +1,381 @@
+import { Button, Group, NativeSelect, Stack, Text, Title } from "@mantine/core";
+import { type ChangeEvent, useCallback, useEffect, useId, useRef } from "react";
+import {
+	href,
+	Link,
+	Navigate,
+	useLocation,
+	useNavigate,
+	useParams,
+} from "react-router";
+import type { CatalogEntry, Question, Section } from "../content";
+import { examinationWorkspacePath } from "../route-ids";
+import styles from "./overview.module.css";
+import { useExaminationSession } from "./session";
+
+const descriptions: Partial<Record<CatalogEntry["resourceType"], string>> = {
+	commandments: "Reflect on the commandments.",
+	"church-precepts": "Reflect on the precepts of the Church.",
+	"order-of-penance": "Reflect on the questions and sayings of the Gospel.",
+	"social-teaching-themes": "Reflect on our responsibilities to others.",
+};
+
+function sectionId(section: Section) {
+	return section.key.split("/").at(-1);
+}
+
+function overviewPath(entry?: CatalogEntry, section?: Section) {
+	return href(examinationWorkspacePath, {
+		examination: entry?.resourceType,
+		section: section && sectionId(section),
+	});
+}
+
+function focusHeading(heading: HTMLHeadingElement | null) {
+	heading?.focus({ preventScroll: true });
+}
+
+export default function ExaminationOverview() {
+	const { examination, section } = useParams();
+	const { pathname, search, state } = useLocation();
+	const navigate = useNavigate();
+	const reviewing = new URLSearchParams(search).has("review");
+	const {
+		confirmedStateOfLifeKey,
+		catalog,
+		entry,
+		content,
+		examinations,
+		visitedSections,
+		onSectionOpened,
+		onCatalogRetry,
+		onContentRetry,
+		onChangeStateOfLife,
+	} = useExaminationSession();
+	const sections =
+		content?.status === "ready" && content.data.kind === "sectioned"
+			? content.data.sections
+			: undefined;
+	const currentSection = sections?.find((item) => sectionId(item) === section);
+	const currentSectionKey = reviewing ? undefined : currentSection?.key;
+	const sectionPicker = useRef<HTMLSelectElement>(null);
+	const focusSectionHeading = useCallback(
+		(heading: HTMLHeadingElement | null) => {
+			// Native select arrow navigation can change the section while the picker retains focus.
+			if (document.activeElement !== sectionPicker.current)
+				focusHeading(heading);
+		},
+		[],
+	);
+
+	useEffect(() => {
+		if (currentSectionKey) onSectionOpened(currentSectionKey);
+	}, [currentSectionKey, onSectionOpened]);
+
+	if (!confirmedStateOfLifeKey) return <Navigate to={href("/")} replace />;
+	if (catalog?.status === "ready" && examination && !entry) {
+		return <Navigate to={overviewPath()} replace />;
+	}
+	if (content?.status === "ready" && section && !currentSection) {
+		return <Navigate to={overviewPath(entry)} replace />;
+	}
+
+	function handleReturnFromReflections() {
+		if (state?.fromWorkspace === pathname) {
+			void navigate(-1);
+		} else {
+			void navigate(pathname, { replace: true });
+		}
+	}
+
+	function handleSectionChange(event: ChangeEvent<HTMLSelectElement>) {
+		void navigate(event.currentTarget.value);
+	}
+
+	if (reviewing) {
+		return (
+			<Stack gap="lg">
+				<Title key="reflections" ref={focusHeading} tabIndex={-1}>
+					Review Reflections
+				</Title>
+				<Text>No questions have been marked for reflection.</Text>
+				<Group>
+					<Button mih="3rem" autoContrast onClick={handleReturnFromReflections}>
+						Return to examination
+					</Button>
+				</Group>
+			</Stack>
+		);
+	}
+
+	return (
+		<Stack gap="lg">
+			<Title
+				key={currentSection ? "reader" : (entry?.key ?? "overview")}
+				ref={focusHeading}
+				tabIndex={-1}
+			>
+				{entry?.title ?? "Your Examination"}
+			</Title>
+			{!catalog && <Text role="status">Loading examinations…</Text>}
+			{catalog?.status === "error" && (
+				<LoadFailure
+					message="The examination catalog could not be loaded."
+					onRetry={onCatalogRetry}
+				/>
+			)}
+			{catalog?.status === "ready" &&
+				!entry &&
+				(catalog.data.length === 0 ? (
+					<Text>No examinations are available for this state of life.</Text>
+				) : (
+					<ul className={styles.navigationList} aria-label="Examinations">
+						{catalog.data.map((item) => (
+							<NavigationRow
+								key={item.key}
+								title={item.title}
+								description={descriptions[item.resourceType]}
+								to={overviewPath(item)}
+								visited={examinations[item.key]?.status === "ready"}
+							/>
+						))}
+					</ul>
+				))}
+			{entry && !content && (
+				<Text role="status">Loading examination content…</Text>
+			)}
+			{content?.status === "error" && (
+				<LoadFailure
+					message="The examination content could not be loaded."
+					onRetry={onContentRetry}
+				/>
+			)}
+			{entry && sections && !currentSection && (
+				<ul className={styles.navigationList} aria-label="Sections">
+					{sections.map((item) => (
+						<NavigationRow
+							key={item.key}
+							title={item.title}
+							citation={item.citation}
+							to={overviewPath(entry, item)}
+							visited={visitedSections.has(item.key)}
+						/>
+					))}
+				</ul>
+			)}
+			{entry && sections && currentSection && (
+				<>
+					<NativeSelect
+						label="Section"
+						size="md"
+						ref={sectionPicker}
+						classNames={{ input: styles.sectionPickerInput }}
+						miw={0}
+						value={overviewPath(entry, currentSection)}
+						onChange={handleSectionChange}
+						data={sections.map((item) => ({
+							value: overviewPath(entry, item),
+							label: visitedSections.has(item.key)
+								? `${item.title} (Visited)`
+								: item.title,
+						}))}
+					/>
+					<Group>
+						<Button
+							component={Link}
+							to={overviewPath(entry)}
+							mih="3rem"
+							variant="subtle"
+						>
+							All sections
+						</Button>
+					</Group>
+					<Title
+						key={currentSection.key}
+						ref={focusSectionHeading}
+						order={2}
+						tabIndex={-1}
+					>
+						{currentSection.title}
+					</Title>
+					{currentSection.citation && <Text>{currentSection.citation}</Text>}
+					<Questions
+						questions={currentSection.questions}
+						emptyMessage="There are no questions in this section."
+					/>
+				</>
+			)}
+			{content?.status === "ready" && content.data.kind === "sectionless" && (
+				<Questions
+					questions={content.data.questions}
+					emptyMessage="There are no questions in this examination."
+				/>
+			)}
+			{entry && (
+				<ReaderNavigation
+					entry={entry}
+					sections={sections}
+					section={currentSection}
+				/>
+			)}
+			<Group gap="sm">
+				<Button
+					component={Link}
+					to={{ pathname, search: "?review" }}
+					state={{ fromWorkspace: pathname }}
+					mih="3rem"
+					variant="subtle"
+				>
+					Review Reflections
+				</Button>
+				{!entry && (
+					<Button onClick={onChangeStateOfLife} mih="3rem" variant="subtle">
+						Change state of life
+					</Button>
+				)}
+				{catalog?.status === "ready" && catalog.data.length === 0 && (
+					<Button component={Link} to={href("/")} mih="3rem" variant="subtle">
+						Return Home
+					</Button>
+				)}
+			</Group>
+		</Stack>
+	);
+}
+
+function NavigationRow({
+	title,
+	description,
+	citation,
+	to,
+	visited,
+}: {
+	title: string;
+	description?: string;
+	citation?: string;
+	to: string;
+	visited: boolean;
+}) {
+	const descriptionId = useId();
+	return (
+		<li>
+			<Link
+				className={styles.navigationRow}
+				to={to}
+				aria-describedby={description ? descriptionId : undefined}
+			>
+				<span>
+					<span>{title}</span>
+					{description && (
+						<span
+							id={descriptionId}
+							className={styles.detail}
+							aria-hidden="true"
+						>
+							{description}
+						</span>
+					)}
+					{citation && (
+						<>
+							{" "}
+							<span className={styles.detail}>{citation}</span>
+						</>
+					)}
+					{visited && (
+						<>
+							{" "}
+							<span className={styles.detail}>Visited</span>
+						</>
+					)}
+				</span>
+				<span className={styles.chevron} aria-hidden="true">
+					›
+				</span>
+			</Link>
+		</li>
+	);
+}
+
+function LoadFailure({
+	message,
+	onRetry,
+}: {
+	message: string;
+	onRetry: () => void;
+}) {
+	return (
+		<div>
+			<Text role="alert">{message}</Text>
+			<Button mt="sm" mih="3rem" autoContrast onClick={onRetry}>
+				Retry
+			</Button>
+		</div>
+	);
+}
+
+function Questions({
+	questions,
+	emptyMessage,
+}: {
+	questions: Question[];
+	emptyMessage: string;
+}) {
+	if (questions.length === 0) return <Text>{emptyMessage}</Text>;
+	return (
+		<ul className={styles.questionList} aria-label="Questions">
+			{questions.map((question) => (
+				<Text component="li" key={question.key} className={styles.question}>
+					{question.text}
+				</Text>
+			))}
+		</ul>
+	);
+}
+
+function ReaderNavigation({
+	entry,
+	sections,
+	section,
+}: {
+	entry: CatalogEntry;
+	sections?: Section[];
+	section?: Section;
+}) {
+	const index = sections && section ? sections.indexOf(section) : -1;
+	const previous = index > 0 ? sections?.[index - 1] : undefined;
+	const next = index >= 0 ? sections?.[index + 1] : undefined;
+
+	return (
+		<Group gap="sm" component="nav" aria-label="Examination navigation">
+			{previous && (
+				<Button
+					component={Link}
+					to={overviewPath(entry, previous)}
+					mih="3rem"
+					variant="default"
+				>
+					Previous
+				</Button>
+			)}
+			{next && (
+				<Button
+					component={Link}
+					to={overviewPath(entry, next)}
+					mih="3rem"
+					autoContrast
+				>
+					Next
+				</Button>
+			)}
+			<Button
+				component={Link}
+				to={overviewPath()}
+				mih="3rem"
+				autoContrast
+				variant={next ? "subtle" : "filled"}
+			>
+				Examination overview
+			</Button>
+		</Group>
+	);
+}

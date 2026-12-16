@@ -1,6 +1,7 @@
 import { Anchor, Stack, Text, Title } from "@mantine/core";
 import { useEffect, useRef } from "react";
 import { href, Link, Navigate } from "react-router";
+import { examinationWorkspacePath } from "../route-ids";
 import styles from "./preparation.module.css";
 import { useExaminationSession } from "./session";
 
@@ -62,7 +63,7 @@ export default function SpiritualPreparation() {
 			<Anchor
 				className={styles.primary}
 				component={Link}
-				to={href("/examination/common")}
+				to={href(examinationWorkspacePath)}
 			>
 				<span aria-hidden="true">†</span>
 				Continue to the examination

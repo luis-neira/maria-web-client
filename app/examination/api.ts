@@ -6,10 +6,13 @@ export type StateOfLife = CatalogOption & {
 	stateOfLifeCategoryKey: string;
 };
 
-async function fetchList<T>(path: string, signal: AbortSignal): Promise<T[]> {
+export async function fetchList<T>(
+	path: string,
+	signal: AbortSignal,
+): Promise<T[]> {
 	let payload: unknown;
 	try {
-		payload = await httpClient.getJson(`/api/${path}`, signal);
+		payload = await httpClient.getJson(path, signal);
 	} catch (error) {
 		if (error instanceof HttpStatusError) {
 			throw new Error(`Maria API returned HTTP ${error.status} for ${path}`);
@@ -25,8 +28,8 @@ async function fetchList<T>(path: string, signal: AbortSignal): Promise<T[]> {
 
 export async function loadStateOfLifeCatalog(signal: AbortSignal) {
 	const [categories, statesOfLife] = await Promise.all([
-		fetchList<CatalogOption>("state-of-life-categories", signal),
-		fetchList<StateOfLife>("states-of-life", signal),
+		fetchList<CatalogOption>("/api/state-of-life-categories", signal),
+		fetchList<StateOfLife>("/api/states-of-life", signal),
 	]);
 	return { categories, statesOfLife };
 }

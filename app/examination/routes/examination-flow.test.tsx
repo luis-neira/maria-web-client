@@ -1,18 +1,20 @@
 import { MantineProvider } from "@mantine/core";
-import { act, render, screen, waitFor, within } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import axios from "axios";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import Home from "../../home/routes/home";
-import { httpClient } from "../../http/client";
 import App from "../../root";
 
-vi.mock("../../http/client", () => ({ httpClient: { getJson: vi.fn() } }));
-
-import { examinationRouteId } from "../route-ids";
-import CommonExamination from "./common";
+import {
+	examinationRouteId,
+	examinationWorkspacePattern,
+	examinationWorkspaceRouteId,
+} from "../route-ids";
+import ExaminationOverview from "./overview";
 import SpiritualPreparation from "./preparation";
 import SelectStateOfLife from "./select";
-import Examination, { clientLoader } from "./session";
+import Examination, { clientLoader, shouldRevalidate } from "./session";
 
 const categoryPath = "/api/state-of-life-categories";
 const statesPath = "/api/states-of-life";
@@ -29,36 +31,97 @@ const states = [
 	{ key: "single", stateOfLifeCategoryKey: "lay-state", title: "Single" },
 ];
 
+const generalExaminations = [
+	{
+		resourceType: "commandments",
+		title: "Ten Commandments",
+		path: "/api/commandments",
+	},
+	{
+		resourceType: "church-precepts",
+		title: "Church precepts",
+		path: "/api/church-precepts",
+	},
+	{
+		resourceType: "order-of-penance",
+		title: "Order of Penance",
+		path: "/api/order-of-penance",
+	},
+	{
+		resourceType: "social-teaching-themes",
+		title: "Catholic Social Teaching",
+		path: "/api/social-teaching-themes",
+	},
+];
+
+const catalogRoot = "/api/states-of-life";
+const stateOfLifeExamination = {
+	resourceType: "state-of-life-examination",
+	title: "An Examination for Married Persons",
+	path: `${catalogRoot}/married/examination`,
+};
+
 function publicCatalogResponse(url: string) {
-	switch (new URL(url, "http://localhost").pathname) {
+	switch (url) {
 		case categoryPath:
 			return { data: categories };
 		case statesPath:
 			return { data: states };
+		case `${catalogRoot}/priest/examination-catalog`:
+			return { data: generalExaminations };
+		case `${catalogRoot}/married/examination-catalog`:
+			return { data: [...generalExaminations, stateOfLifeExamination] };
+		case "/api/commandments":
+			return {
+				data: [
+					{ number: 1, text: "First commandment" },
+					{ number: 2, text: "Second commandment" },
+					{ number: 3, text: "Third commandment" },
+				],
+			};
+		case "/api/commandments/1/questions":
+			return { data: [{ id: 1, text: "First question" }] };
+		case "/api/commandments/2/questions":
+			return { data: [] };
+		case "/api/commandments/3/questions":
+			return { data: [{ id: 1, text: "Third question" }] };
+		case "/api/church-precepts":
+			return { data: [] };
+		case "/api/order-of-penance":
+			return {
+				data: null,
+				links: [
+					{
+						rel: "prep-questions",
+						href: "/api/order-of-penance/prep-questions",
+						action: "GET",
+					},
+					{
+						rel: "gospel-sayings",
+						href: "/api/order-of-penance/gospel-sayings",
+						action: "GET",
+					},
+				],
+			};
+		case "/api/order-of-penance/prep-questions":
+			return { data: [{ id: 1, text: "Preparation question" }] };
+		case "/api/order-of-penance/gospel-sayings":
+			return { data: [{ id: 1, text: "Gospel saying", citation: "Jn 1:1" }] };
+		case "/api/order-of-penance/gospel-sayings/1/questions":
+			return { data: [{ id: 1, text: "Gospel question" }] };
+		case stateOfLifeExamination.path:
+			return {
+				data: {
+					id: 7,
+					title: stateOfLifeExamination.title,
+					stateOfLifeKey: "married",
+				},
+			};
+		case `${stateOfLifeExamination.path}/duties`:
+			return { data: [{ id: 9, title: "Duties to God" }] };
+		case `${stateOfLifeExamination.path}/duties/9/questions`:
+			return { data: [{ id: 1, text: "Duty question" }] };
 		default:
-			if (url.startsWith("/api/commandments/"))
-				return { data: [{ id: 1, text: "First question" }] };
-			if (url.startsWith("/api/church-precepts/"))
-				return { data: [{ id: 2, text: "Precept question" }] };
-			if (url.startsWith("/api/order-of-penance/gospel-sayings/"))
-				return { data: [{ id: 3, text: "Gospel question" }] };
-			if (url.startsWith("/api/social-teaching-themes/"))
-				return { data: [{ id: 4, text: "Social question" }] };
-			if (url === "/api/commandments")
-				return {
-					data: [
-						{ number: 1, text: "First commandment" },
-						{ number: 2, text: "Second commandment" },
-					],
-				};
-			if (url === "/api/church-precepts")
-				return { data: [{ id: 2, text: "First precept" }] };
-			if (url === "/api/order-of-penance/prep-questions")
-				return { data: [{ id: 3, text: "Preparation question" }] };
-			if (url === "/api/order-of-penance/gospel-sayings")
-				return { data: [{ id: 3, text: "Gospel saying", citation: "Jn 1:1" }] };
-			if (url === "/api/social-teaching-themes")
-				return { data: [{ id: 4, title: "Dignity" }] };
 			throw new Error(`Unexpected Maria API request: ${url}`);
 	}
 }
@@ -80,11 +143,16 @@ function renderExamination(initialUrl = "/") {
 						path: "/examination",
 						Component: Examination,
 						loader: clientLoader,
+						shouldRevalidate,
 						HydrateFallback: Loading,
 						children: [
 							{ index: true, Component: SelectStateOfLife },
 							{ path: "preparation", Component: SpiritualPreparation },
-							{ path: "common", Component: CommonExamination },
+							{
+								id: examinationWorkspaceRouteId,
+								path: examinationWorkspacePattern,
+								Component: ExaminationOverview,
+							},
 						],
 					},
 				],
@@ -115,10 +183,34 @@ async function chooseOption(
 	return radio;
 }
 
-beforeEach(() => {
-	vi.mocked(httpClient.getJson).mockImplementation(async (url) =>
-		publicCatalogResponse(url),
+async function openOverview(
+	user: ReturnType<typeof userEvent.setup>,
+	category = "Clerical state",
+	stateOfLife = "Priest",
+) {
+	await screen.findByRole("radio", { name: category });
+	await chooseOption(user, "Category", category);
+	await chooseOption(user, "State of life", stateOfLife);
+	await user.click(screen.getByRole("button", { name: "Continue" }));
+	await user.click(
+		await screen.findByRole("link", { name: "Continue to the examination" }),
 	);
+}
+
+const mariaResponse =
+	vi.fn<(path: string, signal: AbortSignal) => Promise<unknown>>();
+
+beforeEach(() => {
+	mariaResponse.mockReset();
+	mariaResponse.mockImplementation(async (path) => publicCatalogResponse(path));
+	vi.spyOn(axios, "get").mockImplementation(async (url, options) => {
+		const { pathname, search, hash } = new URL(url);
+		const payload = await mariaResponse(
+			pathname + search + hash,
+			options?.signal as AbortSignal,
+		);
+		return { status: 200, data: JSON.stringify(payload) };
+	});
 	vi.stubGlobal(
 		"matchMedia",
 		vi.fn().mockReturnValue({
@@ -189,79 +281,269 @@ describe("examination flow", () => {
 	});
 
 	describe("session and navigation", () => {
-		it("recovers from an examination content failure when retried", async () => {
+		it("shows the ordered general catalog without requesting content or adding a state-of-life examination", async () => {
 			const { user } = renderExamination("/examination");
-			await screen.findByRole("radio", { name: "Lay state" });
-			await chooseOption(user, "Category", "Clerical state");
-			await chooseOption(user, "State of life", "Priest");
-			vi.spyOn(console, "warn").mockImplementation(() => {});
-			vi.mocked(httpClient.getJson).mockImplementationOnce(async () => {
-				throw new TypeError("offline");
-			});
-			await user.click(screen.getByRole("button", { name: "Continue" }));
+			await openOverview(user);
+			const list = await screen.findByRole("list", { name: "Examinations" });
+			const links = within(list).getAllByRole("link");
+			expect(links).toHaveLength(4);
+			expect(links[0]).toHaveAccessibleName("Ten Commandments");
+			expect(links[1]).toHaveAccessibleName("Church precepts");
+			expect(links[2]).toHaveAccessibleName("Order of Penance");
+			expect(links[3]).toHaveAccessibleName("Catholic Social Teaching");
+			expect(mariaResponse.mock.calls.map(([path]) => path)).toEqual([
+				categoryPath,
+				statesPath,
+				`${catalogRoot}/priest/examination-catalog`,
+			]);
+		});
+
+		it("appends the applicable state-of-life examination and opens its duties", async () => {
+			const { user } = renderExamination("/examination");
+			await openOverview(user, "Lay state", "Married");
+			const list = await screen.findByRole("list", { name: "Examinations" });
+			const choice = within(list).getAllByRole("link").at(-1);
+			expect(choice).toHaveAccessibleName(stateOfLifeExamination.title);
 			await user.click(
-				screen.getByRole("link", { name: "Continue to the examination" }),
+				within(list).getByRole("link", { name: stateOfLifeExamination.title }),
 			);
+			await user.click(
+				await screen.findByRole("link", { name: "Duties to God" }),
+			);
+
+			expect(screen.getByText("Duty question")).toBeVisible();
+		});
+
+		it("retries a catalog failure and shows a neutral successful empty state", async () => {
+			const catalogPath = `${catalogRoot}/priest/examination-catalog`;
+			let available = false;
+			vi.spyOn(console, "warn").mockImplementation(() => {});
+			mariaResponse.mockImplementation(async (path) => {
+				if (path !== catalogPath) return publicCatalogResponse(path);
+				if (!available) throw new TypeError("offline");
+				return { data: [] };
+			});
+			const { user } = renderExamination("/examination");
+			await openOverview(user);
+
+			expect(await screen.findByRole("alert")).toHaveTextContent(
+				"The examination catalog could not be loaded.",
+			);
+			available = true;
+			await user.click(screen.getByRole("button", { name: "Retry" }));
+			expect(
+				await screen.findByText(
+					"No examinations are available for this state of life.",
+				),
+			).toBeVisible();
+			expect(screen.getByRole("link", { name: "Return Home" })).toHaveAttribute(
+				"href",
+				"/",
+			);
+		});
+
+		it("starts a fresh session when changing the state of life", async () => {
+			const { router, user } = renderExamination("/examination");
+			await openOverview(user);
+			await screen.findByRole("list", { name: "Examinations" });
+			await user.click(
+				screen.getByRole("button", { name: "Change state of life" }),
+			);
+			expect(
+				await screen.findByRole("radio", { name: "Clerical state" }),
+			).not.toBeChecked();
+			await act(() => router.navigate(-1));
+			expect(
+				await screen.findByRole("heading", {
+					name: "Examination of Conscience",
+				}),
+			).toBeVisible();
+			await user.click(screen.getByRole("link", { name: "Begin Examination" }));
+			await openOverview(user, "Lay state", "Married");
+			expect(
+				await screen.findByRole("link", { name: stateOfLifeExamination.title }),
+			).toBeVisible();
+		});
+
+		it("keeps loaded content when a visitor interrupts a pending state-of-life change", async () => {
+			const { router, user } = renderExamination("/examination");
+			await openOverview(user);
+			await user.click(
+				await screen.findByRole("link", { name: "Ten Commandments" }),
+			);
+			await screen.findByRole("list", { name: "Sections" });
+			await act(() => router.navigate("/examination/overview?source=reader"));
+
+			mariaResponse.mockImplementation(async (path, signal) => {
+				if (path === categoryPath) {
+					return new Promise((_resolve, reject) => {
+						signal.addEventListener("abort", () =>
+							reject(new Error("aborted")),
+						);
+					});
+				}
+				return publicCatalogResponse(path);
+			});
+			await user.click(
+				screen.getByRole("button", { name: "Change state of life" }),
+			);
+			expect(router.state.navigation.state).toBe("loading");
+
+			await user.click(
+				screen.getByRole("link", { name: "Ten Commandments Visited" }),
+			);
+			expect(
+				await screen.findByRole("link", { name: "First commandment" }),
+			).toBeVisible();
+		});
+
+		it("shows the overview for one choice and opens an empty sectionless examination directly", async () => {
+			mariaResponse.mockImplementation(async (path) => {
+				if (path === `${catalogRoot}/priest/examination-catalog`) {
+					return {
+						data: [
+							{
+								resourceType: "church-precepts",
+								title: "Precepts of the Church",
+								path: "/api/church-precepts",
+							},
+						],
+					};
+				}
+				return publicCatalogResponse(path);
+			});
+			const { user } = renderExamination("/examination");
+			await openOverview(user);
+
+			expect(
+				screen.getByRole("heading", { name: "Your Examination" }),
+			).toBeVisible();
+			await user.click(
+				await screen.findByRole("link", { name: "Precepts of the Church" }),
+			);
+			expect(
+				await screen.findByText("There are no questions in this examination."),
+			).toBeVisible();
+			expect(
+				screen.queryByRole("list", { name: "Sections" }),
+			).not.toBeInTheDocument();
+			expect(
+				screen.getByRole("link", { name: "Review Reflections" }),
+			).toBeVisible();
+		});
+
+		it("returns from failed nested requests and retries without losing visited examinations", async () => {
+			let connected = false;
+			vi.spyOn(console, "warn").mockImplementation(() => {});
+			mariaResponse.mockImplementation(async (path) => {
+				if (path === "/api/commandments/2/questions" && !connected)
+					throw new TypeError("offline");
+				return publicCatalogResponse(path);
+			});
+			const { user } = renderExamination("/examination");
+			await openOverview(user);
+			await user.click(
+				await screen.findByRole("link", { name: "Church precepts" }),
+			);
+			await screen.findByText("There are no questions in this examination.");
+			await user.click(
+				screen.getByRole("link", { name: "Examination overview" }),
+			);
+
+			await user.click(screen.getByRole("link", { name: "Ten Commandments" }));
 			expect(await screen.findByRole("alert")).toHaveTextContent(
 				"The examination content could not be loaded.",
 			);
-			await user.click(screen.getByRole("button", { name: "Try again" }));
+			await user.click(
+				screen.getByRole("link", { name: "Examination overview" }),
+			);
 			expect(
-				await screen.findByRole("button", { name: "Ten Commandments" }),
+				screen.getByRole("link", { name: "Church precepts Visited" }),
+			).toBeVisible();
+			await user.click(screen.getByRole("link", { name: "Ten Commandments" }));
+			connected = true;
+			await user.click(screen.getByRole("button", { name: "Retry" }));
+			expect(
+				await screen.findByRole("link", { name: "First commandment" }),
 			).toBeVisible();
 		});
-		it("lets a visitor choose a collection and navigate its sections offline", async () => {
-			const { user } = renderExamination("/examination");
-			await screen.findByRole("radio", { name: "Lay state" });
-			await chooseOption(user, "Category", "Clerical state");
-			await chooseOption(user, "State of life", "Priest");
-			await user.click(screen.getByRole("button", { name: "Continue" }));
+
+		it("navigates freely among cached sections and examinations after losing connectivity", async () => {
+			const { router, user } = renderExamination("/examination");
+			await openOverview(user);
 			await user.click(
-				await screen.findByRole("link", {
-					name: "Continue to the examination",
-				}),
+				await screen.findByRole("link", { name: "Order of Penance" }),
 			);
-			expect(
-				await screen.findByRole("heading", { name: "Your Examination" }),
-			).toBeVisible();
-			expect(
-				await screen.findByRole("button", {
-					name: "Ten Commandments",
-					description: "Reflect on the commandments.",
-				}),
-			).toBeVisible();
+			const groups = within(
+				await screen.findByRole("list", { name: "Sections" }),
+			).getAllByRole("link");
+			expect(groups[0]).toHaveAccessibleName("Introductory questions");
+			await user.click(groups[0]);
+			expect(screen.getByText("Preparation question")).toBeVisible();
 			await user.click(
-				await screen.findByRole("button", { name: "Ten Commandments" }),
+				screen.getByRole("link", { name: "Examination overview" }),
 			);
+			await user.click(screen.getByRole("link", { name: "Ten Commandments" }));
 			await user.click(
-				screen.getByRole("button", { name: "First commandment" }),
+				await screen.findByRole("link", { name: "First commandment" }),
 			);
 			expect(screen.getByText("First question")).toBeVisible();
-			vi.mocked(httpClient.getJson).mockRejectedValue(new TypeError("offline"));
-			await user.click(screen.getByRole("button", { name: "Next" }));
+
+			const requests = mariaResponse;
+			requests.mockClear();
+			requests.mockRejectedValue(new TypeError("offline"));
+			await user.click(screen.getByRole("link", { name: "Next" }));
 			expect(
-				screen.getByRole("heading", { name: "Second commandment" }),
+				screen.getByText("There are no questions in this section."),
 			).toBeVisible();
-			await user.click(screen.getByRole("button", { name: "All sections" }));
+			await user.click(screen.getByRole("link", { name: "Previous" }));
 			expect(
-				screen.getByRole("button", { name: /First commandment.*Visited/ }),
-			).toBeVisible();
-			await user.click(
-				screen.getByRole("link", { name: "Return to preparation" }),
+				screen.getByRole("heading", { name: "First commandment" }),
+			).toHaveFocus();
+
+			const picker = screen.getByRole("combobox", { name: "Section" });
+			await user.selectOptions(
+				picker,
+				within(picker).getByRole("option", { name: "Third commandment" }),
 			);
+			expect(screen.getByText("Third question")).toBeVisible();
+			await act(() => router.navigate(-1));
+			expect(screen.getByText("First question")).toBeVisible();
+			await act(() => router.navigate(1));
 			await user.click(
-				screen.getByRole("link", { name: "Continue to the examination" }),
+				screen.getByRole("link", { name: "Review Reflections" }),
 			);
 			expect(
-				screen.getByRole("button", { name: /First commandment.*Visited/ }),
+				screen.getByText("No questions have been marked for reflection."),
 			).toBeVisible();
 			await user.click(
-				screen.getByRole("button", { name: "Choose another collection" }),
+				screen.getByRole("button", { name: "Return to examination" }),
+			);
+			expect(screen.getByText("Third question")).toBeVisible();
+
+			await user.click(
+				screen.getByRole("link", { name: "Examination overview" }),
 			);
 			await user.click(
-				screen.getByRole("button", { name: "Order of Penance" }),
+				screen.getByRole("link", { name: "Ten Commandments Visited" }),
 			);
-			expect(screen.getByText("Preparation question")).toBeVisible();
+			expect(
+				screen.getByRole("link", { name: "Third commandment Visited" }),
+			).toBeVisible();
+			await user.click(
+				screen.getByRole("link", { name: "Examination overview" }),
+			);
+			await user.click(
+				screen.getByRole("link", { name: "Order of Penance Visited" }),
+			);
+			expect(
+				screen.getByRole("link", { name: "Introductory questions Visited" }),
+			).toBeVisible();
+			await user.click(
+				screen.getByRole("link", { name: "Gospel saying Jn 1:1" }),
+			);
+			expect(screen.getByText("Gospel question")).toBeVisible();
+			expect(requests).not.toHaveBeenCalled();
 		});
 		it("offers the opening prayer and guidance during preparation", async () => {
 			const { user } = renderExamination("/examination");
@@ -296,35 +578,10 @@ describe("examination flow", () => {
 				hash: "",
 				state: null,
 			});
-			await waitFor(() =>
-				expect(
-					vi
-						.mocked(httpClient.getJson)
-						.mock.calls.map(([url]) => {
-							const { pathname, search, hash } = new URL(
-								String(url),
-								"http://localhost",
-							);
-							return pathname + search + hash;
-						})
-						.sort(),
-				).toEqual(
-					[
-						categoryPath,
-						statesPath,
-						"/api/commandments",
-						"/api/commandments/1/questions",
-						"/api/commandments/2/questions",
-						"/api/church-precepts",
-						"/api/church-precepts/2/questions",
-						"/api/order-of-penance/prep-questions",
-						"/api/order-of-penance/gospel-sayings",
-						"/api/order-of-penance/gospel-sayings/3/questions",
-						"/api/social-teaching-themes",
-						"/api/social-teaching-themes/4/questions",
-					].sort(),
-				),
-			);
+			expect(mariaResponse.mock.calls.map(([path]) => path)).toEqual([
+				categoryPath,
+				statesPath,
+			]);
 		});
 		it.each([
 			["Category", "Clerical state"],
@@ -404,9 +661,7 @@ describe("examination flow", () => {
 			await screen.findByRole("heading", { name: "In the presence of God." });
 
 			vi.spyOn(console, "warn").mockImplementationOnce(() => {});
-			vi.mocked(httpClient.getJson).mockRejectedValueOnce(
-				new TypeError("Failed to fetch"),
-			);
+			mariaResponse.mockRejectedValueOnce(new TypeError("Failed to fetch"));
 			await act(() => router.revalidate());
 
 			expect(
@@ -433,7 +688,7 @@ describe("examination flow", () => {
 
 			await act(() => router.navigate(-1));
 			await chooseOption(user, "State of life", "Single");
-			vi.mocked(httpClient.getJson).mockImplementation(async (input) => {
+			mariaResponse.mockImplementation(async (input) => {
 				const url = String(input);
 				if (new URL(url, "http://localhost").pathname === statesPath) {
 					return { data: states.filter(({ key }) => key !== "single") };
@@ -452,7 +707,7 @@ describe("examination flow", () => {
 		});
 		it("offers a retry when the catalog data is not an array", async () => {
 			vi.spyOn(console, "warn").mockImplementationOnce(() => {});
-			vi.mocked(httpClient.getJson).mockResolvedValueOnce({
+			mariaResponse.mockResolvedValueOnce({
 				data: null,
 			});
 			const { user } = renderExamination("/examination");
@@ -468,11 +723,12 @@ describe("examination flow", () => {
 		});
 		it("propagates an aborted catalog request instead of treating it as a load failure", async () => {
 			const controller = new AbortController();
-			const failure = new Error("aborted");
-			vi.mocked(httpClient.getJson).mockImplementation(
+			mariaResponse.mockImplementation(
 				(_path, signal) =>
 					new Promise((_resolve, reject) => {
-						signal.addEventListener("abort", () => reject(failure));
+						signal.addEventListener("abort", () =>
+							reject(new Error("aborted")),
+						);
 					}),
 			);
 			const result = clientLoader({
@@ -481,7 +737,7 @@ describe("examination flow", () => {
 				}),
 			});
 			controller.abort();
-			await expect(result).rejects.toBe(failure);
+			await expect(result).rejects.toThrow("HTTP request aborted");
 		});
 	});
 });

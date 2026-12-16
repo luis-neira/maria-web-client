@@ -1,48 +1,104 @@
 import { httpClient } from "../http/client";
-import { loadCommonExamination } from "./content";
+import {
+	type CatalogEntry,
+	loadExamination,
+	loadExaminationCatalog,
+} from "./content";
 
 vi.mock("../http/client", () => ({ httpClient: { getJson: vi.fn() } }));
 
-describe("common examination content", () => {
-	it("preserves the four collections and their grouped questions", async () => {
-		vi.mocked(httpClient.getJson).mockImplementation(async (path) => {
-			const records: Record<string, unknown[]> = {
-				"/api/commandments": [{ number: 1, text: "First commandment" }],
-				"/api/commandments/1/questions": [{ id: 1, text: "First question" }],
-				"/api/church-precepts": [{ id: 2, text: "First precept" }],
-				"/api/church-precepts/2/questions": [
-					{ id: 3, text: "Precept question" },
-				],
-				"/api/order-of-penance/prep-questions": [
-					{ id: 4, text: "Preparation question" },
-				],
-				"/api/order-of-penance/gospel-sayings": [
-					{ id: 5, text: "Gospel saying", citation: "Jn 1:1" },
-				],
-				"/api/order-of-penance/gospel-sayings/5/questions": [
-					{ id: 6, text: "Gospel question" },
-				],
-				"/api/social-teaching-themes": [{ id: 7, title: "Dignity" }],
-				"/api/social-teaching-themes/7/questions": [
-					{ id: 8, text: "Social question" },
-				],
-			};
-			if (!(path in records)) throw new Error(`Unexpected request ${path}`);
-			return { data: records[path] };
+describe("examination content", () => {
+	it("uses the catalog order and the starting path supplied for each resource", async () => {
+		const requests = vi.mocked(httpClient.getJson);
+		requests.mockImplementation(async (path) => {
+			switch (path) {
+				case "/api/states-of-life/lay%2Fvisitor/examination-catalog":
+					return {
+						data: [
+							{
+								resourceType: "social-teaching-themes",
+								title: "Social teaching",
+								path: "/api/themes",
+							},
+							{
+								resourceType: "church-precepts",
+								title: "Precepts",
+								path: "/api/church-precepts",
+							},
+						],
+					};
+				case "/api/themes":
+					return { data: [{ id: 5, title: "Dignity" }] };
+				case "/api/themes/5/questions":
+					return {
+						data: [
+							{ id: 2, text: "Social question two" },
+							{ id: 1, text: "Social question one" },
+						],
+					};
+				case "/api/church-precepts":
+					return { data: [{ id: 5, text: "First precept" }] };
+				case "/api/church-precepts/5/questions":
+					return { data: [{ id: 2, text: "Precept question" }] };
+				default:
+					throw new Error(`Unexpected request ${path}`);
+			}
 		});
-		const collections = await loadCommonExamination(
-			new AbortController().signal,
-		);
-		expect(collections[2].sections[0].citation).toBe("Jn 1:1");
-		expect(collections.map((collection) => collection.title)).toEqual([
-			"Ten Commandments",
-			"Church precepts",
-			"Order of Penance",
-			"Catholic social teaching",
+
+		const signal = new AbortController().signal;
+		const entries = await loadExaminationCatalog("lay/visitor", signal);
+		expect(entries.map(({ title }) => title)).toEqual([
+			"Social teaching",
+			"Precepts",
 		]);
-		expect(collections[2].questions?.[0].text).toBe("Preparation question");
-		expect(collections[2].sections[0].questions[0].text).toBe(
-			"Gospel question",
-		);
+		const social = await loadExamination(entries[0], signal);
+		const precepts = await loadExamination(entries[1], signal);
+
+		expect(social).toEqual({
+			kind: "sectioned",
+			sections: [
+				{
+					key: "/api/themes/5",
+					title: "Dignity",
+					questions: [
+						{ key: "/api/themes/5/questions/2", text: "Social question two" },
+						{ key: "/api/themes/5/questions/1", text: "Social question one" },
+					],
+				},
+			],
+		});
+		expect(precepts).toEqual({
+			kind: "sectioned",
+			sections: [
+				{
+					key: "/api/church-precepts/5",
+					title: "First precept",
+					questions: [
+						{
+							key: "/api/church-precepts/5/questions/2",
+							text: "Precept question",
+						},
+					],
+				},
+			],
+		});
+	});
+
+	it("rejects invalid question records rather than presenting a partial examination", async () => {
+		const entry: CatalogEntry = {
+			key: "commandments:/api/commandments",
+			path: "/api/commandments",
+			resourceType: "commandments",
+			title: "Ten Commandments",
+		};
+		vi.mocked(httpClient.getJson)
+			.mockResolvedValueOnce({
+				data: [{ number: 1, text: "First commandment" }],
+			})
+			.mockResolvedValueOnce({ data: [{ id: 2, text: null }] });
+
+		await expect(
+			loadExamination(entry, new AbortController().signal),
+		).rejects.toThrow("Invalid text");
 	});
 });
