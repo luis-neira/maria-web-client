@@ -5,7 +5,6 @@ import {
 	href,
 	Link,
 	Navigate,
-	redirect,
 	type ShouldRevalidateFunctionArgs,
 	useLoaderData,
 	useLocation,
@@ -14,80 +13,12 @@ import {
 	useRevalidator,
 } from "react-router";
 import { application } from "../../../application";
-import type { Application } from "../../../composition";
-import type {
-	ExaminationContent,
-	Question,
-	Section,
-} from "../../examination-content";
+import type { Question, Section } from "../../examination-content";
 import type { MarkedReflection } from "../../session/session";
 import { examinationWorkspacePath } from "../route-ids";
 import { useExaminationSession } from "../session";
-import type { Route } from "./+types/overview";
 import styles from "./overview.module.css";
-
-type Snapshot<T> = { status: "ready"; data: T } | { status: "error" };
-
-export function createOverviewLoader({
-	examinationCatalogService,
-	examinationContentServices,
-	examinationSession,
-}: Pick<
-	Application,
-	| "examinationCatalogService"
-	| "examinationContentServices"
-	| "examinationSession"
->) {
-	return async function clientLoader({
-		request,
-		params,
-	}: Pick<Route.ClientLoaderArgs, "request" | "params">) {
-		const selection = examinationSession.getSnapshot()?.confirmedStateOfLifeKey;
-		if (!selection) throw redirect(href("/examination"));
-
-		let catalog: Snapshot<CatalogEntry[]>;
-		try {
-			catalog = {
-				status: "ready",
-				data: await examinationCatalogService.loadCatalog(
-					selection,
-					request.signal,
-				),
-			};
-		} catch (error) {
-			if (request.signal.aborted) throw error;
-			console.warn("Could not load the examination catalog.", error);
-			return {
-				catalog: { status: "error" } as Snapshot<CatalogEntry[]>,
-				entry: undefined,
-				content: undefined,
-			};
-		}
-
-		const entry = catalog.data.find(
-			(item) => item.resourceType === params.examination,
-		);
-
-		let content: Snapshot<ExaminationContent> | undefined;
-		if (entry) {
-			try {
-				content = {
-					status: "ready",
-					data: await examinationContentServices[entry.resourceType](
-						entry.path,
-						request.signal,
-					),
-				};
-			} catch (error) {
-				if (request.signal.aborted) throw error;
-				console.warn("Could not load examination content.", error);
-				content = { status: "error" };
-			}
-		}
-
-		return { catalog, entry, content };
-	};
-}
+import { createOverviewLoader } from "./overview-loader";
 
 export const clientLoader = createOverviewLoader(application);
 

@@ -10,9 +10,9 @@ import { createAxiosClient } from "../../http/axios-client";
 import { AppShell } from "../../root";
 
 import ExaminationOverview, {
-	createOverviewLoader,
 	shouldRevalidate as workspaceShouldRevalidate,
 } from "./overview/overview";
+import { createOverviewLoader } from "./overview/overview-loader";
 import SpiritualPreparation from "./preparation/preparation";
 import {
 	examinationRouteId,
