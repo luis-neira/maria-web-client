@@ -1,64 +1,64 @@
 {
-	"name": "maria-web-client",
-	"author": "Luis Neira",
-	"repository": {
-		"type": "git"
-	},
-	"private": true,
-	"type": "module",
-	"engines": {
-		"node": ">=22.23.0"
-	},
-	"scripts": {
-		"build": "react-router build",
-		"dev": "react-router dev",
-		"start": "react-router-serve ./build/server/index.js",
-		"typecheck": "react-router typegen && tsc",
-		"check": "biome check --error-on-warnings",
-		"check:fix": "biome check --write",
-		"check:staged": "biome check --staged --error-on-warnings --files-ignore-unknown=true --no-errors-on-unmatched",
-		"test": "vitest run",
-		"test:watch": "vitest",
-		"test:coverage": "vitest run --coverage",
-		"verify": "npm run check && npm run typecheck && npm run test:coverage",
-		"prepare": "husky"
-	},
-	"dependencies": {
-		"@fontsource-variable/inter": "^5.3.0",
-		"@fontsource/instrument-serif": "^5.3.0",
-		"@mantine/core": "^9.8.3",
-		"@mantine/hooks": "^9.8.3",
-		"@react-router/node": "^8.5.3",
-		"@react-router/serve": "^8.5.3",
-		"@reduxjs/toolkit": "2.16.0",
-		"axios": "^1.22.0",
-		"isbot": "^5.1.36",
-		"react": "^19.3.1",
-		"react-dom": "^19.3.1",
-		"react-router": "^8.5.3"
-	},
-	"devDependencies": {
-		"@biomejs/biome": "2.6.9",
-		"@commitlint/cli": "^21.3.0",
-		"@commitlint/config-conventional": "^21.3.0",
-		"@react-router/dev": "^8.5.3",
-		"@testing-library/dom": "^10.4.2",
-		"@testing-library/jest-dom": "^8.0.0",
-		"@testing-library/react": "^16.3.3",
-		"@testing-library/user-event": "14.6.15",
-		"@types/node": "^22",
-		"@types/react": "^19.3.0",
-		"@types/react-dom": "^19.3.0",
-		"@vitest/coverage-v8": "^5.1.2",
-		"biome-plugin-padding": "^0.4.2",
-		"husky": "^9.1.7",
-		"jsdom": "^31.0.1",
-		"postcss": "^8.5.34",
-		"postcss-preset-mantine": "^1.18.0",
-		"postcss-simple-vars": "^7.0.1",
-		"typescript": "^5.9.3",
-		"vite": "^8.0.3",
-		"vitest": "^5.1.2"
-	},
-	"license": "MIT"
+  "name": "maria-web-client",
+  "author": "Luis Neira",
+  "repository": {
+    "type": "git"
+  },
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.23.0"
+  },
+  "scripts": {
+    "build": "react-router build",
+    "dev": "react-router dev",
+    "start": "react-router-serve ./build/server/index.js",
+    "typecheck": "react-router typegen && tsc",
+    "check": "biome check --error-on-warnings",
+    "check:fix": "biome check --write",
+    "check:staged": "biome check --staged --error-on-warnings --files-ignore-unknown=true --no-errors-on-unmatched",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "verify": "npm run check && npm run typecheck && npm run test:coverage",
+    "prepare": "husky"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.3.0",
+    "@fontsource/instrument-serif": "^5.3.0",
+    "@mantine/core": "^9.8.3",
+    "@mantine/hooks": "^9.8.3",
+    "@react-router/node": "^8.5.3",
+    "@react-router/serve": "^8.5.3",
+    "@reduxjs/toolkit": "2.16.0",
+    "axios": "^1.22.0",
+    "isbot": "^5.1.36",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router": "^8.5.3"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.9",
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "@react-router/dev": "^8.5.3",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "14.6.15",
+    "@types/node": "^22",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitest/coverage-v8": "^5.1.2",
+    "biome-plugin-padding": "^0.4.2",
+    "husky": "^9.1.7",
+    "jsdom": "^31.0.1",
+    "postcss": "^8.5.34",
+    "postcss-preset-mantine": "^1.18.0",
+    "postcss-simple-vars": "^7.0.1",
+    "typescript": "^5.9.3",
+    "vite": "^8.0.3",
+    "vitest": "^5.1.2"
+  },
+  "license": "MIT"
 }

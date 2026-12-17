@@ -1,49 +1,49 @@
 .controls {
-	position: absolute;
-	top: max(var(--mantine-spacing-md), env(safe-area-inset-top));
-	right: max(2rem, env(safe-area-inset-right));
-	display: flex;
-	align-items: center;
-	z-index: 1;
+  position: absolute;
+  top: max(var(--mantine-spacing-md), env(safe-area-inset-top));
+  right: max(2rem, env(safe-area-inset-right));
+  display: flex;
+  align-items: center;
+  z-index: 1;
 }
 .control {
-	display: grid;
-	place-items: center;
-	width: 3rem;
-	height: 3rem;
-	padding: 0;
-	border: 0;
-	background: transparent;
-	color: var(--mantine-color-text);
-	font-size: 1.5rem;
-	line-height: 1;
-	text-decoration: none;
-	cursor: pointer;
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--mantine-color-text);
+  font-size: 1.5rem;
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
 }
 /* Keep the close icon aligned with the same inset as the label while
    retaining its full touch target. */
 a.control {
-	justify-items: end;
+  justify-items: end;
 }
 .controls:has(a.control) button.control {
-	justify-items: end;
-	padding-right: 0.5rem;
+  justify-items: end;
+  padding-right: 0.5rem;
 }
 .control:focus-visible {
-	outline: 3px solid var(--mantine-color-anchor);
-	outline-offset: 2px;
+  outline: 3px solid var(--mantine-color-anchor);
+  outline-offset: 2px;
 }
 
 .brand {
-	color: var(--mantine-color-dimmed);
-	font-size: 0.65rem;
-	letter-spacing: 0.11em;
-	text-transform: uppercase;
-	position: absolute;
-	top: max(var(--mantine-spacing-md), env(safe-area-inset-top));
-	left: max(2rem, env(safe-area-inset-left));
-	min-height: 3rem;
-	display: flex;
-	align-items: center;
-	max-width: calc(100% - 9rem);
+  color: var(--mantine-color-dimmed);
+  font-size: 0.65rem;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  position: absolute;
+  top: max(var(--mantine-spacing-md), env(safe-area-inset-top));
+  left: max(2rem, env(safe-area-inset-left));
+  min-height: 3rem;
+  display: flex;
+  align-items: center;
+  max-width: calc(100% - 9rem);
 }

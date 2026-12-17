@@ -1,45 +1,140 @@
 {
-	"$schema": "https://biomejs.dev/schemas/2.6.9/schema.json",
-	"vcs": {
-		"enabled": true,
-		"clientKind": "git",
-		"useIgnoreFile": true
-	},
-	"files": {
-		"ignoreUnknown": false,
-		"includes": [
-			"**",
-			"!!coverage",
-			"!.agents/skills",
-			"!.claude/skills",
-			"!!docs"
-		]
-	},
-	"formatter": {
-		"enabled": true,
-		"indentStyle": "tab"
-	},
-	"linter": {
-		"enabled": true,
-		"rules": {
-			"preset": "recommended",
-			"style": {
-				"useBlockStatements": "error"
-			}
-		}
-	},
-	"javascript": {
-		"formatter": {
-			"quoteStyle": "double"
-		}
-	},
-	"assist": {
-		"enabled": true,
-		"actions": {
-			"source": {
-				"organizeImports": "on"
-			}
-		}
-	},
-	"plugins": ["./.biome/padding-line-between-statements.grit"]
+  "$schema": "https://biomejs.dev/schemas/2.6.9/schema.json",
+  "vcs": {
+    "enabled": true,
+    "clientKind": "git",
+    "useIgnoreFile": true
+  },
+  "files": {
+    "ignoreUnknown": false,
+    "includes": [
+      "**",
+      "!!coverage",
+      "!.agents/skills",
+      "!.claude/skills",
+      "!!docs"
+    ]
+  },
+  "formatter": {
+    "enabled": true,
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineEnding": "lf",
+    "lineWidth": 80
+  },
+  "javascript": {
+    "formatter": {
+      "quoteStyle": "single",
+      "jsxQuoteStyle": "double",
+      "quoteProperties": "asNeeded",
+      "trailingCommas": "none",
+      "semicolons": "asNeeded",
+      "arrowParentheses": "asNeeded",
+      "bracketSpacing": true,
+      "bracketSameLine": false
+    }
+  },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "preset": "recommended",
+      "style": {
+        "useBlockStatements": "error",
+        "useConst": "error",
+        "useSingleVarDeclarator": "error",
+        "useArrayLiterals": "error",
+        "useShorthandAssign": "error",
+        "useDefaultParameterLast": "error",
+        "useConsistentBuiltinInstantiation": "error",
+        "noMultilineString": "error",
+        "noYodaExpression": "error"
+      },
+      "correctness": {
+        "noUnusedVariables": "error",
+        "noUnusedImports": "error",
+        "noUndeclaredVariables": "error",
+        "noConstAssign": "error",
+        "noUnreachable": "error",
+        "noUnreachableSuper": "error",
+        "noInvalidConstructorSuper": "error",
+        "noSwitchDeclarations": "error",
+        "noUnsafeFinally": "error",
+        "noInvalidUseBeforeDeclaration": "error"
+      },
+      "suspicious": {
+        "noVar": "error",
+        "noDoubleEquals": "error",
+        "noEqualsToNull": "off",
+        "noDebugger": "error",
+        "noDuplicateCase": "error",
+        "noDuplicateClassMembers": "error",
+        "noDuplicateObjectKeys": "error",
+        "noDuplicateParameters": "error",
+        "noClassAssign": "error",
+        "noCatchAssign": "error",
+        "noControlCharactersInRegex": "error",
+        "noSparseArray": "error",
+        "noSelfCompare": "error",
+        "noShadowRestrictedNames": "error",
+        "noUnsafeNegation": "error",
+        "noUnusedExpressions": "error",
+        "noWith": "error",
+        "noAssignInExpressions": "error"
+      },
+      "complexity": {
+        "noExtraBooleanCast": "error",
+        "noForEach": "off",
+        "noUselessCatch": "error",
+        "noUselessConstructor": "error",
+        "noUselessRename": "error",
+        "noUselessLabel": "error",
+        "noUselessLoneBlockStatements": "error",
+        "noUselessEscapeInRegex": "error"
+      },
+      "security": {
+        "noGlobalEval": "error"
+      },
+      "performance": {
+        "noDelete": "off"
+      }
+    }
+  },
+  "assist": {
+    "enabled": true,
+    "actions": {
+      "source": {
+        "organizeImports": "on"
+      }
+    }
+  },
+  "plugins": ["./.biome/padding-line-between-statements.grit"],
+  "overrides": [
+    {
+      "includes": [
+        "**/*.test.ts",
+        "**/*.test.tsx",
+        "**/*.spec.ts",
+        "**/*.spec.tsx",
+        "**/setupTests.ts",
+        "**/vitest.setup.ts"
+      ],
+      "javascript": {
+        "globals": [
+          "vi",
+          "vitest",
+          "describe",
+          "it",
+          "test",
+          "expect",
+          "beforeAll",
+          "afterAll",
+          "beforeEach",
+          "afterEach",
+          "suite",
+          "assert",
+          "expectTypeOf"
+        ]
+      }
+    }
+  ]
 }

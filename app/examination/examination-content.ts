@@ -1,15 +1,15 @@
-export type Question = { key: string; text: string };
+export type Question = { key: string; text: string }
 
 export type Section = {
-	key: string;
-	title: string;
-	citation?: string;
-	questions: Question[];
-};
+  key: string
+  title: string
+  citation?: string
+  questions: Question[]
+}
 
-export type ExaminationContent = Section[];
+export type ExaminationContent = Section[]
 
 export type ExaminationContentService = (
-	path: string,
-	signal: AbortSignal,
-) => Promise<ExaminationContent>;
+  path: string,
+  signal: AbortSignal
+) => Promise<ExaminationContent>

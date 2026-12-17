@@ -1,74 +1,74 @@
-import type { CatalogEntry } from "@services/examination-catalog";
-import { href, redirect } from "react-router";
-import type { ClientDependencies } from "../../../client-dependencies";
-import type { ExaminationContent } from "../../examination-content";
-import type { Route } from "./+types/overview";
+import type { CatalogEntry } from '@services/examination-catalog'
+import { href, redirect } from 'react-router'
+import type { ClientDependencies } from '../../../client-dependencies'
+import type { ExaminationContent } from '../../examination-content'
+import type { Route } from './+types/overview'
 
-type Snapshot<T> = { status: "ready"; data: T } | { status: "error" };
+type Snapshot<T> = { status: 'ready'; data: T } | { status: 'error' }
 
 export function createOverviewLoader({
-	examinationCatalogService,
-	examinationContentServices,
-	examinationSession,
+  examinationCatalogService,
+  examinationContentServices,
+  examinationSession
 }: ClientDependencies) {
-	return async function clientLoader({
-		request,
-		params,
-	}: Pick<Route.ClientLoaderArgs, "request" | "params">) {
-		const selection = examinationSession.getSnapshot()?.confirmedStateOfLifeKey;
+  return async function clientLoader({
+    request,
+    params
+  }: Pick<Route.ClientLoaderArgs, 'request' | 'params'>) {
+    const selection = examinationSession.getSnapshot()?.confirmedStateOfLifeKey
 
-		if (!selection) {
-			throw redirect(href("/examination"));
-		}
+    if (!selection) {
+      throw redirect(href('/examination'))
+    }
 
-		let catalog: Snapshot<CatalogEntry[]>;
-		try {
-			catalog = {
-				status: "ready",
-				data: await examinationCatalogService.loadCatalog(
-					selection,
-					request.signal,
-				),
-			};
-		} catch (error) {
-			if (request.signal.aborted) {
-				throw error;
-			}
+    let catalog: Snapshot<CatalogEntry[]>
+    try {
+      catalog = {
+        status: 'ready',
+        data: await examinationCatalogService.loadCatalog(
+          selection,
+          request.signal
+        )
+      }
+    } catch (error) {
+      if (request.signal.aborted) {
+        throw error
+      }
 
-			console.warn("Could not load the examination catalog.", error);
+      console.warn('Could not load the examination catalog.', error)
 
-			return {
-				catalog: { status: "error" } as Snapshot<CatalogEntry[]>,
-				entry: undefined,
-				content: undefined,
-			};
-		}
+      return {
+        catalog: { status: 'error' } as Snapshot<CatalogEntry[]>,
+        entry: undefined,
+        content: undefined
+      }
+    }
 
-		const entry = catalog.data.find(
-			(item) => item.resourceType === params.examination,
-		);
+    const entry = catalog.data.find(
+      item => item.resourceType === params.examination
+    )
 
-		let content: Snapshot<ExaminationContent> | undefined;
+    let content: Snapshot<ExaminationContent> | undefined
 
-		if (entry) {
-			try {
-				content = {
-					status: "ready",
-					data: await examinationContentServices[entry.resourceType](
-						entry.path,
-						request.signal,
-					),
-				};
-			} catch (error) {
-				if (request.signal.aborted) {
-					throw error;
-				}
+    if (entry) {
+      try {
+        content = {
+          status: 'ready',
+          data: await examinationContentServices[entry.resourceType](
+            entry.path,
+            request.signal
+          )
+        }
+      } catch (error) {
+        if (request.signal.aborted) {
+          throw error
+        }
 
-				console.warn("Could not load examination content.", error);
-				content = { status: "error" };
-			}
-		}
+        console.warn('Could not load examination content.', error)
+        content = { status: 'error' }
+      }
+    }
 
-		return { catalog, entry, content };
-	};
+    return { catalog, entry, content }
+  }
 }

@@ -1,51 +1,51 @@
 .navigationList,
 .questionList {
-	margin: 0;
-	padding: 0;
-	list-style: none;
-	border-top: 1px solid var(--mantine-color-default-border);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--mantine-color-default-border);
 }
 
 .navigationRow {
-	display: grid;
-	grid-template-columns: minmax(0, 1fr) auto;
-	align-items: center;
-	gap: 0.75rem;
-	min-height: 3.5rem;
-	padding: 0.875rem 0.25rem;
-	border-bottom: 1px solid var(--mantine-color-default-border);
-	color: var(--mantine-color-text);
-	font-weight: 600;
-	text-decoration: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3.5rem;
+  padding: 0.875rem 0.25rem;
+  border-bottom: 1px solid var(--mantine-color-default-border);
+  color: var(--mantine-color-text);
+  font-weight: 600;
+  text-decoration: none;
 }
 
 .navigationRow:hover {
-	color: var(--mantine-color-anchor);
+  color: var(--mantine-color-anchor);
 }
 
 .navigationRow:focus-visible {
-	outline: 3px solid var(--mantine-color-anchor);
-	outline-offset: 2px;
+  outline: 3px solid var(--mantine-color-anchor);
+  outline-offset: 2px;
 }
 
 .detail {
-	display: block;
-	margin-top: 0.25rem;
-	font-size: 0.875rem;
-	font-weight: 400;
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 0.875rem;
+  font-weight: 400;
 }
 
 .chevron {
-	color: var(--mantine-color-anchor);
-	font-size: 1.5rem;
+  color: var(--mantine-color-anchor);
+  font-size: 1.5rem;
 }
 
 .sectionPickerInput {
-	min-height: 3rem;
-	text-overflow: ellipsis;
+  min-height: 3rem;
+  text-overflow: ellipsis;
 }
 
 .question {
-	padding: 1rem 0;
-	border-bottom: 1px solid var(--mantine-color-default-border);
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--mantine-color-default-border);
 }

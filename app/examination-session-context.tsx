@@ -1,28 +1,28 @@
-import { createContext, type ReactNode, useContext } from "react";
-import type { ExaminationSession } from "./examination/session/session";
+import { createContext, type ReactNode, useContext } from 'react'
+import type { ExaminationSession } from './examination/session/session'
 
-const SessionContext = createContext<ExaminationSession | null>(null);
+const SessionContext = createContext<ExaminationSession | null>(null)
 
 export function ExaminationSessionProvider({
-	session,
-	children,
+  session,
+  children
 }: {
-	session: ExaminationSession;
-	children: ReactNode;
+  session: ExaminationSession
+  children: ReactNode
 }) {
-	return (
-		<SessionContext.Provider value={session}>
-			{children}
-		</SessionContext.Provider>
-	);
+  return (
+    <SessionContext.Provider value={session}>
+      {children}
+    </SessionContext.Provider>
+  )
 }
 
 export function useExaminationSessionStore() {
-	const session = useContext(SessionContext);
+  const session = useContext(SessionContext)
 
-	if (!session) {
-		throw new Error("ExaminationSessionProvider is missing");
-	}
+  if (!session) {
+    throw new Error('ExaminationSessionProvider is missing')
+  }
 
-	return session;
+  return session
 }

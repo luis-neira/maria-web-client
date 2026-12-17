@@ -1,29 +1,29 @@
 import type {
-	ExaminationCatalogApi,
-	ExaminationCatalogResource,
-} from "@api/examination-catalog";
+  ExaminationCatalogApi,
+  ExaminationCatalogResource
+} from '@api/examination-catalog'
 
-export type CatalogEntry = ExaminationCatalogResource & { key: string };
+export type CatalogEntry = ExaminationCatalogResource & { key: string }
 
 export function createExaminationCatalogService({
-	examinationCatalogApi,
+  examinationCatalogApi
 }: {
-	examinationCatalogApi: ExaminationCatalogApi;
+  examinationCatalogApi: ExaminationCatalogApi
 }) {
-	async function loadCatalog(
-		stateOfLifeKey: string,
-		signal: AbortSignal,
-	): Promise<CatalogEntry[]> {
-		const items = await examinationCatalogApi.listForStateOfLife(
-			stateOfLifeKey,
-			signal,
-		);
+  async function loadCatalog(
+    stateOfLifeKey: string,
+    signal: AbortSignal
+  ): Promise<CatalogEntry[]> {
+    const items = await examinationCatalogApi.listForStateOfLife(
+      stateOfLifeKey,
+      signal
+    )
 
-		return items.map((item) => ({
-			...item,
-			key: `${item.resourceType}:${item.path}`,
-		}));
-	}
+    return items.map(item => ({
+      ...item,
+      key: `${item.resourceType}:${item.path}`
+    }))
+  }
 
-	return { loadCatalog };
+  return { loadCatalog }
 }
