@@ -68,21 +68,17 @@ function focusHeading(heading: HTMLHeadingElement | null) {
 
 export default function ExaminationOverview() {
   const { examination, section } = useParams()
-  const { pathname, search, state } = useLocation()
+  const { pathname } = useLocation()
   const navigate = useNavigate()
-  const reviewing = new URLSearchParams(search).has('review')
-  const concluding = new URLSearchParams(search).has('conclusion')
   const {
     confirmedStateOfLifeKey,
     session,
-    onToggleMark,
     onSectionOpened,
     onExaminationOpened
   } = useExaminationSession()
   const { catalog, entry, content } = useLoaderData<typeof clientLoader>()
   const { revalidate } = useRevalidator()
   const visitedSections = session?.visitedSections ?? []
-  const marks = session?.marks ?? []
   function handleRetry() {
     void revalidate()
   }
@@ -92,8 +88,7 @@ export default function ExaminationOverview() {
       ? content.data
       : undefined
   const currentSection = sections?.find(item => sectionId(item) === section)
-  const currentSectionKey =
-    reviewing || concluding ? undefined : currentSection?.key
+  const currentSectionKey = currentSection?.key
   const sectionPicker = useRef<HTMLSelectElement>(null)
   const focusSectionHeading = useCallback(
     (heading: HTMLHeadingElement | null) => {
@@ -129,124 +124,8 @@ export default function ExaminationOverview() {
     return <Navigate to={overviewPath(entry)} replace />
   }
 
-  function handleReturnFromReflections() {
-    if (state?.fromWorkspace === pathname && !state?.fromConclusion) {
-      void navigate(-1)
-    } else {
-      void navigate(pathname, { replace: true })
-    }
-  }
-
   function handleSectionChange(event: ChangeEvent<HTMLSelectElement>) {
     void navigate(event.currentTarget.value)
-  }
-
-  if (concluding) {
-    return (
-      <Stack align="center" gap="lg" ta="center">
-        <Text c="dimmed">The road ahead</Text>
-        <Title ref={focusHeading} tabIndex={-1}>
-          Take courage. Trust in His mercy.
-        </Title>
-        <Text>
-          Turn your heart toward God, and entrust yourself to His mercy.
-        </Text>
-        <Title order={2}>Act of Contrition</Title>
-        <Text>
-          The approved traditional prayer will appear here. Its exact wording is
-          deferred.
-        </Text>
-        <Text>
-          Resolve to amend your life and seek sacramental Confession when
-          appropriate. This application does not replace the sacrament.
-        </Text>
-        <Button component={Link} to={href('/')} mih="3rem" autoContrast>
-          Return Home
-        </Button>
-        <Button
-          component={Link}
-          to={{ pathname, search: '?review' }}
-          state={{ fromWorkspace: pathname, fromConclusion: true }}
-          mih="3rem"
-          variant="subtle"
-        >
-          Return to reflections
-        </Button>
-      </Stack>
-    )
-  }
-
-  if (reviewing) {
-    const groups = marks.reduce<
-      Array<{
-        item: MarkedReflection['examination']
-        sections: Array<{
-          key: string
-          title: string
-          questions: MarkedReflection[]
-        }>
-      }>
-    >((result, mark) => {
-      let group = result.find(({ item }) => item.key === mark.examination.key)
-
-      if (!group) {
-        group = { item: mark.examination, sections: [] }
-        result.push(group)
-      }
-
-      let section = group.sections.find(item => item.key === mark.section.key)
-
-      if (!section) {
-        section = { ...mark.section, questions: [] }
-        group.sections.push(section)
-      }
-
-      section.questions.push(mark)
-
-      return result
-    }, [])
-
-    return (
-      <Stack gap="lg">
-        <Title key="reflections" ref={focusHeading} tabIndex={-1}>
-          Review Reflections
-        </Title>
-        {groups.length === 0 && (
-          <Text>No questions have been marked for reflection.</Text>
-        )}
-        {groups.map(({ item, sections }) => (
-          <section key={item.key}>
-            <Title order={2}>{item.title}</Title>
-            {sections.map(group => (
-              <section key={group.key}>
-                <Title order={3}>{group.title}</Title>
-                {group.questions.map(reflection => (
-                  <ReflectionQuestion
-                    key={reflection.key}
-                    question={reflection.question}
-                    reflection={reflection}
-                    onToggleMark={onToggleMark}
-                  />
-                ))}
-              </section>
-            ))}
-          </section>
-        ))}
-        <Group>
-          <Button
-            component={Link}
-            to={{ pathname, search: '?conclusion' }}
-            mih="3rem"
-            autoContrast
-          >
-            Conclude Examination
-          </Button>
-          <Button mih="3rem" autoContrast onClick={handleReturnFromReflections}>
-            Return to examination
-          </Button>
-        </Group>
-      </Stack>
-    )
   }
 
   return (
@@ -367,8 +246,8 @@ export default function ExaminationOverview() {
       <Group gap="sm">
         <Button
           component={Link}
-          to={{ pathname, search: '?review' }}
-          state={{ fromWorkspace: pathname }}
+          to="/examination/reflections"
+          state={{ origin: pathname }}
           mih="3rem"
           variant="subtle"
         >
@@ -505,33 +384,6 @@ function MarkButton({
     >
       {marked ? 'Bookmarked' : 'Mark for reflection'}
     </Button>
-  )
-}
-
-function ReflectionQuestion({
-  question,
-  reflection,
-  onToggleMark
-}: {
-  question: Question
-  reflection: MarkedReflection
-  onToggleMark: (reflection: MarkedReflection) => void
-}) {
-  function handleClick() {
-    onToggleMark(reflection)
-  }
-
-  return (
-    <div>
-      <Text>{question.text}</Text>
-      <Button
-        variant="subtle"
-        aria-label={`Remove from reflections: ${question.text}`}
-        onClick={handleClick}
-      >
-        Remove
-      </Button>
-    </div>
   )
 }
 
