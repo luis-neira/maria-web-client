@@ -2,6 +2,7 @@ import { Button, Group, NativeSelect, Text, Title } from '@mantine/core'
 import type { CatalogEntry } from '@services/examination-catalog'
 import { type ChangeEvent, useCallback, useRef } from 'react'
 import { Link, useNavigate, useOutletContext } from 'react-router'
+import { commandmentIntroductions } from '../../commandment-introductions'
 import { Bookmark } from '../../components/bookmark'
 import type { Question, Section } from '../../examination-content'
 import { focusHeading } from '../../focus-heading'
@@ -48,6 +49,10 @@ function SectionReader({
   onToggleMark: ScreenContext['onToggleMark']
 }) {
   const navigate = useNavigate()
+  const introduction =
+    currentSection.commandmentNumber === undefined
+      ? undefined
+      : commandmentIntroductions[currentSection.commandmentNumber]
   const sectionPicker = useRef<HTMLSelectElement>(null)
   const focusSectionHeading = useCallback(
     (heading: HTMLHeadingElement | null) => {
@@ -88,6 +93,11 @@ function SectionReader({
           All sections
         </Button>
       </Group>
+      {introduction && (
+        <Text c="dimmed" size="sm">
+          {introduction.title}
+        </Text>
+      )}
       <Title
         key={currentSection.key}
         ref={focusSectionHeading}
@@ -96,6 +106,7 @@ function SectionReader({
       >
         {currentSection.title}
       </Title>
+      {introduction && <Text>{introduction.text}</Text>}
       {currentSection.citation && <Text>{currentSection.citation}</Text>}
       <Questions
         questions={currentSection.questions}

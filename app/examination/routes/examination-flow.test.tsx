@@ -315,6 +315,68 @@ describe('examination flow', () => {
   })
 
   describe('session and navigation', () => {
+    it('shows introductions by Commandment number while retaining traditional titles', async () => {
+      mariaResponse.mockImplementation(async path =>
+        path === '/api/commandments'
+          ? {
+              data: [
+                { number: 3, text: 'Third commandment' },
+                { number: 1, text: 'First commandment' }
+              ]
+            }
+          : publicCatalogResponse(path)
+      )
+      const { user } = renderExamination('/state-of-life')
+      await openOverview(user)
+      await user.click(
+        await screen.findByRole('link', { name: 'Ten Commandments' })
+      )
+      await user.click(
+        await screen.findByRole('link', { name: 'Third commandment' })
+      )
+      expect(screen.getByText('The Lord’s Day')).toBeVisible()
+      expect(
+        screen.getByText('Consider the time you devote to God.')
+      ).toBeVisible()
+      expect(
+        screen.getByRole('heading', { name: 'Third commandment' })
+      ).toHaveFocus()
+      await user.click(screen.getByRole('link', { name: 'All sections' }))
+      await user.click(screen.getByRole('link', { name: 'First commandment' }))
+      expect(screen.getByText('Faith, hope and charity')).toBeVisible()
+      expect(
+        screen.getByText('Consider the place God holds in your life.')
+      ).toBeVisible()
+      await user.click(
+        screen.getByRole('button', {
+          name: 'Mark for reflection: First question'
+        })
+      )
+      await user.click(screen.getByRole('link', { name: 'Review Reflections' }))
+      expect(
+        screen.getByRole('heading', { name: 'First commandment' })
+      ).toBeVisible()
+    })
+
+    it('does not show Commandment introductions in another examination', async () => {
+      const { user } = renderExamination('/state-of-life')
+      await openOverview(user)
+      await user.click(
+        await screen.findByRole('link', { name: 'Order of Penance' })
+      )
+      await user.click(
+        await screen.findByRole('link', { name: 'Introductory questions' })
+      )
+      expect(
+        screen.getByRole('heading', { name: 'Introductory questions' })
+      ).toBeVisible()
+      expect(
+        screen.queryByText('Faith, hope and charity')
+      ).not.toBeInTheDocument()
+      expect(
+        screen.queryByText('Consider the place God holds in your life.')
+      ).not.toBeInTheDocument()
+    })
     it('opens selection when the workspace has no session', async () => {
       renderExamination('/state-of-life')
       expect(

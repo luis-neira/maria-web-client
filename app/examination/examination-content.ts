@@ -3,6 +3,7 @@ export type Question = { key: string; text: string }
 export type Section = {
   key: string
   title: string
+  commandmentNumber?: number
   citation?: string
   questions: Question[]
 }

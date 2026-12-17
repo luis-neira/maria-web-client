@@ -158,6 +158,7 @@ describe('examination content', () => {
     await expect(loadExamination(entry, signal)).resolves.toEqual([
       {
         key: '/api/commandments/1',
+        commandmentNumber: 1,
         title: 'First commandment',
         questions: [{ key: '/api/commandments/1/questions/2', text: null }]
       }

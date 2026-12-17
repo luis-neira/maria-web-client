@@ -3,12 +3,15 @@ import type { TextResource } from './resource-lists'
 
 export function createCommandmentsApi(apiClient: ApiClient) {
   return {
-    async list(path: string, signal: AbortSignal): Promise<TextResource[]> {
+    async list(
+      path: string,
+      signal: AbortSignal
+    ): Promise<{ number: number; text: string }[]> {
       const response = await apiClient.getJson<{
         data: { number: number; text: string }[]
       }>(path, signal)
 
-      return response.data.map(({ number, text }) => ({ id: number, text }))
+      return response.data.map(({ number, text }) => ({ number, text }))
     }
   }
 }

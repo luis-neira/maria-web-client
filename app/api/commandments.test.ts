@@ -10,7 +10,7 @@ describe('commandments service', () => {
 
     await expect(
       service.list('/catalog/commandments', signal)
-    ).resolves.toEqual([{ id: 1, text: 'First commandment' }])
+    ).resolves.toEqual([{ number: 1, text: 'First commandment' }])
     expect(getJson).toHaveBeenCalledWith('/catalog/commandments', signal)
   })
 })

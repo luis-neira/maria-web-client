@@ -15,17 +15,18 @@ export function createCommandmentsContentService({
     const items = await commandmentsApi.list(path, signal)
 
     const sectionRequests = items.map(async item => {
-      const key = `${path}/${item.id}`
+      const key = `${path}/${item.number}`
 
       const questionItems = await commandmentQuestionsApi.listForCommandment(
         path,
-        item.id,
+        item.number,
         signal
       )
 
       return {
         key,
         title: item.text,
+        commandmentNumber: item.number,
         questions: questionItems.map(question => ({
           key: `${key}/questions/${question.id}`,
           text: question.text
