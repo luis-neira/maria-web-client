@@ -616,7 +616,12 @@ describe('examination flow', () => {
         name: 'Mark for reflection: First question'
       })
       expect(mark).toHaveAttribute('aria-pressed', 'false')
+      expect(mark).toHaveTextContent(/^$/)
       await user.click(mark)
+      expect(mark).toHaveAttribute('aria-pressed', 'true')
+      await user.keyboard('[Space]')
+      expect(mark).toHaveAttribute('aria-pressed', 'false')
+      await user.keyboard('{Enter}')
       expect(mark).toHaveAttribute('aria-pressed', 'true')
       await user.click(screen.getByRole('link', { name: 'Review Reflections' }))
       expect(screen.getByText('First question')).toBeVisible()

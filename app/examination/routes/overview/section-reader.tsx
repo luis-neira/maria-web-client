@@ -2,6 +2,7 @@ import { Button, Group, NativeSelect, Text, Title } from '@mantine/core'
 import type { CatalogEntry } from '@services/examination-catalog'
 import { type ChangeEvent, useCallback, useRef } from 'react'
 import { Link, useNavigate, useOutletContext } from 'react-router'
+import { Bookmark } from '../../components/bookmark'
 import type { Question, Section } from '../../examination-content'
 import { focusHeading } from '../../focus-heading'
 import type { MarkedReflection } from '../../session/session'
@@ -169,13 +170,14 @@ function MarkButton({
   }
 
   return (
-    <Button
-      variant="subtle"
+    <button
+      type="button"
+      className={styles.markButton}
       aria-label={`Mark for reflection: ${reflection.question.text}`}
       aria-pressed={marked}
       onClick={handleClick}
     >
-      {marked ? 'Bookmarked' : 'Mark for reflection'}
-    </Button>
+      <Bookmark marked={marked} className={styles.bookmark} />
+    </button>
   )
 }

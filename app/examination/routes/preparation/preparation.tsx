@@ -1,6 +1,7 @@
 import { Anchor, Stack, Text, Title } from '@mantine/core'
 import { useEffect, useRef } from 'react'
 import { href, Link, Navigate } from 'react-router'
+import { Bookmark } from '../../components/bookmark'
 import { useExaminationSession } from '../examination-layout'
 import { examinationWorkspacePath } from '../route-ids'
 import styles from './preparation.module.css'
@@ -42,15 +43,7 @@ export default function SpiritualPreparation() {
         Reflect honestly before God. Take your time.
       </Text>
       <div className={styles.guidance}>
-        <svg aria-hidden="true" viewBox="0 0 24 28" className={styles.bookmark}>
-          <path
-            d="M5 3H19V24L12 19 5 24Z"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinejoin="round"
-          />
-        </svg>
+        <Bookmark className={styles.bookmark} />
         <div>
           <Text fw={600}>Mark for reflection</Text>
           <Text className={styles.guidanceText}>
