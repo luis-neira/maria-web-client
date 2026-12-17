@@ -84,3 +84,30 @@
 .primary span {
   font: 1.75em / 1 var(--mantine-font-family-headings);
 }
+
+.recognition {
+  width: min(100%, 38rem);
+  padding: 1.5rem;
+  border: 1px solid var(--app-gold);
+  animation: recognitionFade 400ms ease-out;
+}
+.stateName {
+  font: 2rem / 1.2 var(--mantine-font-family-headings);
+  margin: 0.5rem 0;
+}
+.stateDescription {
+  color: var(--mantine-color-dimmed);
+}
+@keyframes recognitionFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .recognition {
+    animation: none;
+  }
+}

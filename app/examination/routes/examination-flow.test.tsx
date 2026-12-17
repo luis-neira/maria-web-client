@@ -287,6 +287,14 @@ describe('examination flow', () => {
       expect(choice).not.toHaveAccessibleDescription()
       expect(screen.getByText('Your journey awaits.')).toBeVisible()
       expect(screen.getByRole('button', { name: 'Continue' })).toBeEnabled()
+      await user.click(screen.getByRole('button', { name: 'Continue' }))
+      const recognition = await screen.findByRole('region', {
+        name: 'Your state of life'
+      })
+      expect(recognition).toHaveTextContent(/^Your state of lifeNew choice$/)
+      expect(
+        await screen.findByText(/Come, Holy Ghost, fill the hearts/)
+      ).toBeVisible()
     })
     it('reveals descriptions on focus without selecting and recognizes a keyboard selection', async () => {
       const { user } = renderExamination('/state-of-life')
@@ -998,6 +1006,12 @@ describe('examination flow', () => {
       await chooseOption(user, 'Category', 'Lay state')
       await chooseOption(user, 'State of life', 'Single')
       await user.click(screen.getByRole('button', { name: 'Continue' }))
+      expect(await screen.findByText('Single')).toBeVisible()
+      expect(
+        screen.getByText(
+          'To live faithfully and generously in the circumstances of your present life.'
+        )
+      ).toBeVisible()
       expect(
         await screen.findByText(/Come, Holy Ghost, fill the hearts/)
       ).toBeVisible()

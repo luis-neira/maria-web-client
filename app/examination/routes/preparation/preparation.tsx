@@ -1,9 +1,10 @@
 import { Anchor, Stack, Text, Title } from '@mantine/core'
 import { useEffect, useRef } from 'react'
-import { href, Link, Navigate } from 'react-router'
+import { href, Link, Navigate, useRouteLoaderData } from 'react-router'
 import { Bookmark } from '../../components/bookmark'
-import { useExaminationSession } from '../examination-layout'
-import { examinationWorkspacePath } from '../route-ids'
+import { stateDescriptions } from '../../state-descriptions'
+import { type clientLoader, useExaminationSession } from '../examination-layout'
+import { examinationRouteId, examinationWorkspacePath } from '../route-ids'
 import styles from './preparation.module.css'
 
 export function meta() {
@@ -12,6 +13,10 @@ export function meta() {
 
 export default function SpiritualPreparation() {
   const { confirmedStateOfLifeKey } = useExaminationSession()
+  const loaderData = useRouteLoaderData<typeof clientLoader>(examinationRouteId)
+  const selected = loaderData?.catalog?.statesOfLife.find(
+    ({ key }) => key === confirmedStateOfLifeKey
+  )
   const heading = useRef<HTMLHeadingElement>(null)
 
   useEffect(() => {
@@ -28,6 +33,17 @@ export default function SpiritualPreparation() {
       <Title ref={heading} tabIndex={-1} className={styles.title}>
         In the presence of God.
       </Title>
+      {selected && (
+        <section className={styles.recognition} aria-label="Your state of life">
+          <Text className={styles.eyebrow}>Your state of life</Text>
+          <Text className={styles.stateName}>{selected.title}</Text>
+          {stateDescriptions[selected.key] && (
+            <Text className={styles.stateDescription}>
+              {stateDescriptions[selected.key]}
+            </Text>
+          )}
+        </section>
+      )}
       <Text className={styles.introduction}>
         Before you look within, turn your heart toward Him.
       </Text>
