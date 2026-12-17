@@ -24,6 +24,7 @@ export function createStateOfLifeExaminationContentService({
 				duty.id,
 				signal,
 			);
+
 			return {
 				key,
 				title: duty.title,

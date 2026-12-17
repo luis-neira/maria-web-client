@@ -16,6 +16,7 @@ export function createOverviewLoader({
 		params,
 	}: Pick<Route.ClientLoaderArgs, "request" | "params">) {
 		const selection = examinationSession.getSnapshot()?.confirmedStateOfLifeKey;
+
 		if (!selection) throw redirect(href("/examination"));
 
 		let catalog: Snapshot<CatalogEntry[]>;
@@ -30,6 +31,7 @@ export function createOverviewLoader({
 		} catch (error) {
 			if (request.signal.aborted) throw error;
 			console.warn("Could not load the examination catalog.", error);
+
 			return {
 				catalog: { status: "error" } as Snapshot<CatalogEntry[]>,
 				entry: undefined,
@@ -42,6 +44,7 @@ export function createOverviewLoader({
 		);
 
 		let content: Snapshot<ExaminationContent> | undefined;
+
 		if (entry) {
 			try {
 				content = {

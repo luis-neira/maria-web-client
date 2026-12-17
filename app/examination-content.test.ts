@@ -29,7 +29,9 @@ describe("examination content", () => {
 						},
 					],
 				};
+
 			if (path === "/api/examination") return { data: { id: 1 } };
+
 			if (path === "/api/examination/duties") return { data: [] };
 			throw new Error(`Unexpected request ${path}`);
 		});

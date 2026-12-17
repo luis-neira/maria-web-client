@@ -12,6 +12,7 @@ let categoriesStatus = 200;
 beforeAll(async () => {
 	server = createServer((request, response) => {
 		response.setHeader("Content-Type", "application/json");
+
 		if (request.url === "/api/state-of-life-categories") {
 			response.writeHead(categoriesStatus);
 			response.end(JSON.stringify({ data: [{ key: "lay", title: "Lay" }] }));
@@ -29,6 +30,7 @@ beforeAll(async () => {
 	});
 	await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
 	const address = server.address();
+
 	if (!address || typeof address === "string") throw new Error("No address");
 	loadStateOfLifeCatalog = createClientDependencies(
 		createAxiosClient(`http://127.0.0.1:${address.port}`),

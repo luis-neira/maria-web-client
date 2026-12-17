@@ -69,6 +69,7 @@ export function createClientDependencies(httpClient: HttpClient) {
 		stateOfLifeCategoriesApi: createStateOfLifeCategoriesApi(apiClient),
 		statesOfLifeApi: createStatesOfLifeApi(apiClient),
 	});
+
 	return {
 		examinationCatalogService,
 		examinationContentServices,

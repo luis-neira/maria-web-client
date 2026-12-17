@@ -20,6 +20,7 @@ export function createDutiesApi(apiClient: ApiClient) {
 		},
 	};
 }
+
 export function createDutyQuestionsApi(apiClient: ApiClient) {
 	return {
 		async listForDuty(

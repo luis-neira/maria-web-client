@@ -16,6 +16,7 @@ export default function Home() {
 
 	useEffect(() => {
 		examinationSession.clear();
+
 		if (visited.current) return;
 		visited.current = true;
 		try {

@@ -200,6 +200,7 @@ async function chooseOption(
 		{ name: option },
 	);
 	await user.click(radio);
+
 	return radio;
 }
 
@@ -229,6 +230,7 @@ beforeEach(() => {
 			pathname + search + hash,
 			options?.signal as AbortSignal,
 		);
+
 		return { status: 200, data: JSON.stringify(payload) };
 	});
 	vi.stubGlobal(
@@ -542,7 +544,9 @@ describe("examination flow", () => {
 			vi.spyOn(console, "warn").mockImplementation(() => {});
 			mariaResponse.mockImplementation(async (path) => {
 				if (path !== catalogPath) return publicCatalogResponse(path);
+
 				if (!available) throw new TypeError("offline");
+
 				return { data: [] };
 			});
 			const { user } = renderExamination("/examination");
@@ -677,6 +681,7 @@ describe("examination flow", () => {
 						);
 					});
 				}
+
 				return publicCatalogResponse(path);
 			});
 			await user.click(
@@ -705,6 +710,7 @@ describe("examination flow", () => {
 						],
 					};
 				}
+
 				return publicCatalogResponse(path);
 			});
 			const { user } = renderExamination("/examination");
@@ -733,6 +739,7 @@ describe("examination flow", () => {
 			mariaResponse.mockImplementation(async (path) => {
 				if (path === "/api/commandments/2/questions" && !connected)
 					throw new TypeError("offline");
+
 				return publicCatalogResponse(path);
 			});
 			const { user } = renderExamination("/examination");
@@ -933,9 +940,11 @@ describe("examination flow", () => {
 			await chooseOption(user, "State of life", "Single");
 			mariaResponse.mockImplementation(async (input) => {
 				const url = String(input);
+
 				if (new URL(url, "http://localhost").pathname === statesPath) {
 					return { data: states.filter(({ key }) => key !== "single") };
 				}
+
 				return publicCatalogResponse(url);
 			});
 			await act(() => router.revalidate());

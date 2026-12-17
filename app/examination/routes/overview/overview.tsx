@@ -31,11 +31,13 @@ export function shouldRevalidate({
 	defaultShouldRevalidate,
 }: ShouldRevalidateFunctionArgs) {
 	if (currentParams.examination !== nextParams.examination) return true;
+
 	if (
 		currentUrl.pathname !== nextUrl.pathname ||
 		currentUrl.search !== nextUrl.search
 	)
 		return false;
+
 	return defaultShouldRevalidate;
 }
 
@@ -110,9 +112,11 @@ export default function ExaminationOverview() {
 
 	if (!confirmedStateOfLifeKey)
 		return <Navigate to={href("/examination")} replace />;
+
 	if (catalog?.status === "ready" && examination && !entry) {
 		return <Navigate to={overviewPath()} replace />;
 	}
+
 	if (content?.status === "ready" && section && !currentSection) {
 		return <Navigate to={overviewPath(entry)} replace />;
 	}
@@ -176,20 +180,26 @@ export default function ExaminationOverview() {
 			}>
 		>((result, mark) => {
 			let group = result.find(({ item }) => item.key === mark.examination.key);
+
 			if (!group) {
 				group = { item: mark.examination, sections: [] };
 				result.push(group);
 			}
+
 			let section = group.sections.find(
 				(item) => item.key === mark.section.key,
 			);
+
 			if (!section) {
 				section = { ...mark.section, questions: [] };
 				group.sections.push(section);
 			}
+
 			section.questions.push(mark);
+
 			return result;
 		}, []);
+
 		return (
 			<Stack gap="lg">
 				<Title key="reflections" ref={focusHeading} tabIndex={-1}>
@@ -387,6 +397,7 @@ function NavigationRow({
 	visited: boolean;
 }) {
 	const descriptionId = useId();
+
 	return (
 		<li>
 			<Link
@@ -438,7 +449,9 @@ function Questions({
 	section: Section;
 }) {
 	const { session, onToggleMark } = useExaminationSession();
+
 	if (questions.length === 0) return <Text>{emptyMessage}</Text>;
+
 	return (
 		<ul className={styles.questionList} aria-label="Questions">
 			{questions.map((question) => {
@@ -448,6 +461,7 @@ function Questions({
 					examination: { key: entry.key, title: entry.title },
 					section: { key: section.key, title: section.title },
 				};
+
 				return (
 					<Text component="li" key={question.key} className={styles.question}>
 						{question.text}
@@ -478,6 +492,7 @@ function MarkButton({
 	function handleClick() {
 		onToggleMark(reflection);
 	}
+
 	return (
 		<Button
 			variant="subtle"
@@ -502,6 +517,7 @@ function ReflectionQuestion({
 	function handleClick() {
 		onToggleMark(reflection);
 	}
+
 	return (
 		<div>
 			<Text>{question.text}</Text>

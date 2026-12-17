@@ -31,6 +31,7 @@ export function createOrderOfPenanceContentService({
 							item.id,
 							signal,
 						);
+
 					return {
 						key,
 						title: item.text,
@@ -41,6 +42,7 @@ export function createOrderOfPenanceContentService({
 						})),
 					};
 				});
+
 				return Promise.all(sectionRequests);
 			}),
 		]);

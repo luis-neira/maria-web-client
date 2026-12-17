@@ -26,6 +26,7 @@ export function shouldRevalidate({
 		currentUrl.search !== nextUrl.search
 	)
 		return nextUrl.pathname === href("/examination") && defaultShouldRevalidate;
+
 	return defaultShouldRevalidate;
 }
 
@@ -39,6 +40,7 @@ type Context = {
 	onSelectionCleared: (change: () => void) => void;
 	onSelectionConfirmed: (key: string) => void;
 };
+
 export function useExaminationSession() {
 	return useOutletContext<Context>();
 }
@@ -93,6 +95,7 @@ export default function ExaminationLayout() {
 
 	function handleCancel() {
 		setPendingAction(undefined);
+
 		if (blocker.state === "blocked") blocker.reset();
 	}
 

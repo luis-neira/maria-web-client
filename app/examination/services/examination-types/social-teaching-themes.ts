@@ -22,6 +22,7 @@ export function createSocialTeachingThemesContentService({
 				item.id,
 				signal,
 			);
+
 			return {
 				key,
 				title: item.title,

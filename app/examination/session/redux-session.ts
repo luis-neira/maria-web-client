@@ -26,6 +26,7 @@ const slice = createSlice({
 			const index = state.session.marks.findIndex(
 				(mark) => mark.key === action.payload.key,
 			);
+
 			if (index === -1) state.session.marks.push(action.payload);
 			else state.session.marks.splice(index, 1);
 		},
@@ -48,6 +49,7 @@ const slice = createSlice({
 
 export function createExaminationSession(): ExaminationSession {
 	const store = configureStore({ reducer: slice.reducer });
+
 	return {
 		getSnapshot: () => store.getState().session,
 		subscribe: store.subscribe,

@@ -16,9 +16,11 @@ export function createAxiosClient(baseUrl: string): HttpClient {
 					signal.aborted ? "HTTP request aborted" : "HTTP request failed",
 				);
 			}
+
 			if (response.status < 200 || response.status >= 300) {
 				throw new HttpStatusError(response.status);
 			}
+
 			try {
 				return JSON.parse(response.data as string) as T;
 			} catch {

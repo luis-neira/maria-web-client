@@ -19,6 +19,8 @@ export function ExaminationSessionProvider({
 
 export function useExaminationSessionStore() {
 	const session = useContext(SessionContext);
+
 	if (!session) throw new Error("ExaminationSessionProvider is missing");
+
 	return session;
 }

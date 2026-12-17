@@ -18,10 +18,12 @@ export function createExaminationCatalogService({
 			stateOfLifeKey,
 			signal,
 		);
+
 		return items.map((item) => ({
 			...item,
 			key: `${item.resourceType}:${item.path}`,
 		}));
 	}
+
 	return { loadCatalog };
 }

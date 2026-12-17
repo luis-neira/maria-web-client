@@ -22,6 +22,7 @@ export function createCommandmentsContentService({
 				item.id,
 				signal,
 			);
+
 			return {
 				key,
 				title: item.text,

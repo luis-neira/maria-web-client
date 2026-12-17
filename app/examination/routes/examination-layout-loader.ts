@@ -14,6 +14,7 @@ export function createExaminationLayoutLoader({
 		} catch (error) {
 			if (request.signal.aborted) throw error;
 			console.warn("Could not load the public state-of-life catalog.", error);
+
 			return { catalog: null };
 		}
 	};
