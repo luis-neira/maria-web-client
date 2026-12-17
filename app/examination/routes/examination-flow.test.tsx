@@ -315,6 +315,41 @@ describe('examination flow', () => {
   })
 
   describe('session and navigation', () => {
+    it('offers only reflection controls alongside questions', async () => {
+      const { user } = renderExamination('/state-of-life')
+      await openOverview(user)
+      await user.click(
+        await screen.findByRole('link', { name: 'Ten Commandments' })
+      )
+      await user.click(
+        await screen.findByRole('link', { name: 'First commandment' })
+      )
+
+      expect(
+        screen.getByRole('heading', { name: 'Ten Commandments' })
+      ).toBeVisible()
+      expect(
+        screen.getByRole('heading', { name: 'First commandment' })
+      ).toBeVisible()
+      const questions = screen.getByRole('list', { name: 'Questions' })
+      expect(within(questions).getAllByRole('button')).toHaveLength(1)
+      expect(
+        within(questions).getByRole('button', {
+          name: 'Mark for reflection: First question'
+        })
+      ).toBeVisible()
+      expect(within(questions).queryByRole('link')).not.toBeInTheDocument()
+      expect(
+        screen.queryByRole('button', {
+          name: /learn more|teach|catechism|explanation/i
+        })
+      ).not.toBeInTheDocument()
+      expect(
+        screen.queryByRole('link', {
+          name: /learn more|teach|catechism|explanation/i
+        })
+      ).not.toBeInTheDocument()
+    })
     it('shows introductions by Commandment number while retaining traditional titles', async () => {
       mariaResponse.mockImplementation(async path =>
         path === '/api/commandments'
