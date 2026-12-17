@@ -18,7 +18,7 @@ export function createOverviewLoader({
     const selection = examinationSession.getSnapshot()?.confirmedStateOfLifeKey
 
     if (!selection) {
-      throw redirect(href('/examination'))
+      throw redirect(href('/state-of-life'))
     }
 
     let catalog: Snapshot<CatalogEntry[]>

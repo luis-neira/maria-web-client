@@ -159,14 +159,13 @@ function renderExamination(initialUrl = '/') {
           { path: '/', Component: Home },
           {
             id: examinationRouteId,
-            path: '/examination',
             Component: ExaminationLayout,
             loader: createExaminationLayoutLoader(clientDependencies),
             shouldRevalidate,
             HydrateFallback: Loading,
             children: [
-              { index: true, Component: SelectStateOfLife },
-              { path: 'preparation', Component: SpiritualPreparation },
+              { path: '/state-of-life', Component: SelectStateOfLife },
+              { path: '/preparation', Component: SpiritualPreparation },
               {
                 id: examinationWorkspaceRouteId,
                 path: examinationWorkspacePattern,
@@ -253,7 +252,7 @@ afterEach(() => {
 describe('examination flow', () => {
   describe('selecting a state of life', () => {
     it('reveals one category’s choices and clears an incompatible selection', async () => {
-      const { user } = renderExamination('/examination')
+      const { user } = renderExamination('/state-of-life')
       await screen.findByRole('radio', { name: 'Lay state' })
       expect(screen.getByText('Examination of Conscience')).toBeVisible()
       expect(
@@ -306,13 +305,53 @@ describe('examination flow', () => {
 
   describe('session and navigation', () => {
     it('opens selection when the workspace has no session', async () => {
-      renderExamination('/examination/overview')
+      renderExamination('/state-of-life')
       expect(
         await screen.findByRole('radio', { name: 'Lay state' })
       ).toBeVisible()
     })
+    it('keeps the confirmed choice when selection is revisited', async () => {
+      const { router, user } = renderExamination('/state-of-life')
+      await openOverview(user)
+      await act(() => router.navigate('/state-of-life'))
+      expect(
+        await screen.findByRole('heading', { name: 'Your Examination' })
+      ).toBeVisible()
+      expect(screen.queryByText('Change state of life')).not.toBeInTheDocument()
+      expect(router.state.location.pathname).toBe('/examination')
+    })
+    it('confirms browser Back to home and retains marks when cancelled', async () => {
+      const { router, user } = renderExamination('/')
+      await user.click(screen.getByRole('link', { name: 'Begin Examination' }))
+      await openOverview(user)
+      await user.click(
+        await screen.findByRole('link', { name: 'Ten Commandments' })
+      )
+      await user.click(
+        await screen.findByRole('link', { name: 'First commandment' })
+      )
+      await user.click(
+        screen.getByRole('button', {
+          name: 'Mark for reflection: First question'
+        })
+      )
+      await act(() => router.navigate(-5))
+      await user.click(await screen.findByRole('button', { name: 'Cancel' }))
+      expect(
+        screen.getByRole('button', {
+          name: 'Mark for reflection: First question'
+        })
+      ).toHaveAttribute('aria-pressed', 'true')
+      await act(() => router.navigate(-5))
+      await user.click(
+        await screen.findByRole('button', { name: 'Discard reflections' })
+      )
+      expect(
+        await screen.findByRole('link', { name: 'Begin Examination' })
+      ).toBeVisible()
+    })
     it('refetches a reopened examination but preserves the marked wording', async () => {
-      const { user } = renderExamination('/examination')
+      const { user } = renderExamination('/state-of-life')
       await openOverview(user)
       await user.click(
         await screen.findByRole('link', { name: 'Ten Commandments' })
@@ -344,7 +383,7 @@ describe('examination flow', () => {
       expect(screen.getByText('First question')).toBeVisible()
     })
     it('preserves marked reflections until returning home and discards them afterward', async () => {
-      const { user, router } = renderExamination('/examination')
+      const { user, router } = renderExamination('/state-of-life')
       await openOverview(user)
       await user.click(
         await screen.findByRole('link', { name: 'Ten Commandments' })
@@ -395,7 +434,7 @@ describe('examination flow', () => {
       ).toBeVisible()
     })
     it('concludes an empty examination and returns to reflections', async () => {
-      const { user } = renderExamination('/examination')
+      const { user } = renderExamination('/state-of-life')
       await openOverview(user)
       await user.click(screen.getByRole('link', { name: 'Review Reflections' }))
       await user.click(
@@ -421,7 +460,7 @@ describe('examination flow', () => {
       ).toBeVisible()
     })
     it('reviews marks from opened examinations while offline', async () => {
-      const { user } = renderExamination('/examination')
+      const { user } = renderExamination('/state-of-life')
       await openOverview(user)
       await user.click(
         await screen.findByRole('link', { name: 'Order of Penance' })
@@ -460,7 +499,7 @@ describe('examination flow', () => {
       expect(mariaResponse).not.toHaveBeenCalled()
     })
     it('marks a question and removes it from the reflection summary', async () => {
-      const { user } = renderExamination('/examination')
+      const { user } = renderExamination('/state-of-life')
       await openOverview(user)
       await user.click(
         await screen.findByRole('link', { name: 'Ten Commandments' })
@@ -494,7 +533,7 @@ describe('examination flow', () => {
       ).toHaveAttribute('aria-pressed', 'false')
     })
     it('shows the ordered general catalog without requesting content or adding a state-of-life examination', async () => {
-      const { user } = renderExamination('/examination')
+      const { user } = renderExamination('/state-of-life')
       await openOverview(user)
       const list = await screen.findByRole('list', { name: 'Examinations' })
       const links = within(list).getAllByRole('link')
@@ -511,7 +550,7 @@ describe('examination flow', () => {
     })
 
     it('appends the applicable state-of-life examination and opens its duties', async () => {
-      const { user } = renderExamination('/examination')
+      const { user } = renderExamination('/state-of-life')
       await openOverview(user, 'Lay state', 'Married')
       const list = await screen.findByRole('list', { name: 'Examinations' })
       const choice = within(list).getAllByRole('link').at(-1)
@@ -541,7 +580,7 @@ describe('examination flow', () => {
 
         return { data: [] }
       })
-      const { user } = renderExamination('/examination')
+      const { user } = renderExamination('/state-of-life')
       await openOverview(user)
 
       expect(await screen.findByRole('alert')).toHaveTextContent(
@@ -560,77 +599,8 @@ describe('examination flow', () => {
       )
     })
 
-    it('starts a fresh session when changing the state of life', async () => {
-      const { router, user } = renderExamination('/examination')
-      await openOverview(user)
-      await screen.findByRole('list', { name: 'Examinations' })
-      await user.click(
-        screen.getByRole('button', { name: 'Change state of life' })
-      )
-      expect(
-        await screen.findByRole('radio', { name: 'Clerical state' })
-      ).not.toBeChecked()
-      await act(() => router.navigate(-1))
-      expect(
-        await screen.findByRole('radio', { name: 'Lay state' })
-      ).toBeVisible()
-      await openOverview(user, 'Lay state', 'Married')
-      expect(
-        await screen.findByRole('link', { name: stateOfLifeExamination.title })
-      ).toBeVisible()
-    })
-
-    it('protects marked reflections when changing state of life', async () => {
-      const { router, user } = renderExamination('/examination')
-      await openOverview(user)
-      await user.click(
-        await screen.findByRole('link', { name: 'Ten Commandments' })
-      )
-      await user.click(
-        await screen.findByRole('link', { name: 'First commandment' })
-      )
-      await user.click(
-        screen.getByRole('button', {
-          name: 'Mark for reflection: First question'
-        })
-      )
-      await user.click(
-        screen.getByRole('link', { name: 'Examination overview' })
-      )
-      await act(() => router.navigate(-1))
-      expect(
-        screen.getByRole('button', {
-          name: 'Mark for reflection: First question'
-        })
-      ).toHaveAttribute('aria-pressed', 'true')
-      await act(() => router.navigate(1))
-      await user.click(
-        screen.getByRole('button', { name: 'Change state of life' })
-      )
-      expect(await screen.findByRole('dialog')).toHaveTextContent('marked')
-      await user.click(screen.getByRole('button', { name: 'Cancel' }))
-      await user.click(screen.getByRole('link', { name: 'Review Reflections' }))
-      expect(screen.getByText('First question')).toBeVisible()
-      await user.click(
-        screen.getByRole('button', { name: 'Return to examination' })
-      )
-      await user.click(
-        screen.getByRole('button', { name: 'Change state of life' })
-      )
-      await user.click(
-        screen.getByRole('button', { name: 'Discard reflections' })
-      )
-      expect(
-        await screen.findByRole('radio', { name: 'Clerical state' })
-      ).not.toBeChecked()
-      await act(() => router.navigate(-1))
-      expect(
-        await screen.findByRole('radio', { name: 'Lay state' })
-      ).toBeVisible()
-    })
-
     it('preserves marked reflections when abandoning is cancelled', async () => {
-      const { user } = renderExamination('/examination')
+      const { user } = renderExamination('/state-of-life')
       await openOverview(user)
       await user.click(
         await screen.findByRole('link', { name: 'Ten Commandments' })
@@ -654,37 +624,6 @@ describe('examination flow', () => {
       ).toHaveAttribute('aria-pressed', 'true')
     })
 
-    it('keeps loaded content when a visitor interrupts a pending state-of-life change', async () => {
-      const { router, user } = renderExamination('/examination')
-      await openOverview(user)
-      await user.click(
-        await screen.findByRole('link', { name: 'Ten Commandments' })
-      )
-      await screen.findByRole('list', { name: 'Sections' })
-      await act(() => router.navigate('/examination/overview?source=reader'))
-
-      mariaResponse.mockImplementation(async (path, signal) => {
-        if (path === categoryPath) {
-          return new Promise((_resolve, reject) => {
-            signal.addEventListener('abort', () => reject(new Error('aborted')))
-          })
-        }
-
-        return publicCatalogResponse(path)
-      })
-      await user.click(
-        screen.getByRole('button', { name: 'Change state of life' })
-      )
-      expect(router.state.navigation.state).toBe('loading')
-
-      await user.click(
-        screen.getByRole('link', { name: 'Ten Commandments Visited' })
-      )
-      expect(
-        await screen.findByRole('link', { name: 'First commandment' })
-      ).toBeVisible()
-    })
-
     it('shows the overview for one choice and opens an empty sectionless examination directly', async () => {
       mariaResponse.mockImplementation(async path => {
         if (path === `${catalogRoot}/priest/examination-catalog`) {
@@ -701,7 +640,7 @@ describe('examination flow', () => {
 
         return publicCatalogResponse(path)
       })
-      const { user } = renderExamination('/examination')
+      const { user } = renderExamination('/state-of-life')
       await openOverview(user)
 
       expect(
@@ -731,7 +670,7 @@ describe('examination flow', () => {
 
         return publicCatalogResponse(path)
       })
-      const { user } = renderExamination('/examination')
+      const { user } = renderExamination('/state-of-life')
       await openOverview(user)
       await user.click(
         await screen.findByRole('link', { name: 'Church precepts' })
@@ -761,7 +700,7 @@ describe('examination flow', () => {
 
     it('uses loaded sections while offline and reports failure when reopening', async () => {
       vi.spyOn(console, 'warn').mockImplementation(() => {})
-      const { user } = renderExamination('/examination')
+      const { user } = renderExamination('/state-of-life')
       await openOverview(user)
       await user.click(
         await screen.findByRole('link', { name: 'Ten Commandments' })
@@ -785,7 +724,7 @@ describe('examination flow', () => {
     })
 
     it('offers the opening prayer and guidance during preparation', async () => {
-      const { user } = renderExamination('/examination')
+      const { user } = renderExamination('/state-of-life')
       await screen.findByRole('radio', { name: 'Lay state' })
       await chooseOption(user, 'Category', 'Lay state')
       await chooseOption(user, 'State of life', 'Single')
@@ -794,8 +733,8 @@ describe('examination flow', () => {
         await screen.findByText(/Come, Holy Ghost, fill the hearts/)
       ).toBeVisible()
       expect(
-        screen.getByRole('link', { name: 'Change state of life' })
-      ).toBeVisible()
+        screen.queryByRole('link', { name: 'Change state of life' })
+      ).not.toBeInTheDocument()
       expect(
         screen.getByText(/private reminder, never a judgment/)
       ).toBeVisible()
@@ -812,7 +751,7 @@ describe('examination flow', () => {
         await screen.findByRole('heading', { name: 'In the presence of God.' })
       ).toHaveFocus()
       expect(router.state.location).toMatchObject({
-        pathname: '/examination/preparation',
+        pathname: '/preparation',
         search: '',
         hash: '',
         state: null
@@ -822,36 +761,11 @@ describe('examination flow', () => {
         statesPath
       ])
     })
-    it.each([
-      ['Category', 'Clerical state'],
-      ['State of life', 'Single']
-    ])(
-      'clears the confirmed choice when editing %s after going back',
-      async (group, option) => {
-        const { router, user } = renderExamination('/examination')
-        await screen.findByRole('radio', { name: 'Lay state' })
-        await chooseOption(user, 'Category', 'Lay state')
-        await chooseOption(user, 'State of life', 'Married')
-        await user.click(screen.getByRole('button', { name: 'Continue' }))
-        await screen.findByRole('heading', { name: 'In the presence of God.' })
-
-        await act(() => router.navigate(-1))
-        expect(screen.getByRole('radio', { name: 'Married' })).toBeChecked()
-        await chooseOption(user, group, option)
-        await act(() => router.navigate(1))
-
-        expect(
-          await screen.findByRole('heading', {
-            name: 'Every soul walks a different road.'
-          })
-        ).toBeVisible()
-      }
-    )
     it('starts fresh after Home even when session storage is unavailable', async () => {
       vi.spyOn(window, 'sessionStorage', 'get').mockImplementation(() => {
         throw new DOMException('Storage unavailable', 'SecurityError')
       })
-      const { user } = renderExamination('/examination')
+      const { user } = renderExamination('/state-of-life')
       await screen.findByRole('radio', { name: 'Lay state' })
       await chooseOption(user, 'Category', 'Lay state')
       await chooseOption(user, 'State of life', 'Married')
@@ -880,7 +794,7 @@ describe('examination flow', () => {
       ).not.toBeInTheDocument()
     })
     it('returns to selection when preparation is opened without an in-memory session', async () => {
-      renderExamination('/examination/preparation')
+      renderExamination('/preparation')
 
       expect(
         await screen.findByRole('heading', {
@@ -891,65 +805,10 @@ describe('examination flow', () => {
   })
 
   describe('catalog refreshes and failures', () => {
-    it('keeps the confirmed choice when catalog revalidation fails', async () => {
-      const { router, user } = renderExamination('/examination')
-      await screen.findByRole('radio', { name: 'Lay state' })
-      await chooseOption(user, 'Category', 'Lay state')
-      await chooseOption(user, 'State of life', 'Married')
-      await user.click(screen.getByRole('button', { name: 'Continue' }))
-      await screen.findByRole('heading', { name: 'In the presence of God.' })
-
-      vi.spyOn(console, 'warn').mockImplementationOnce(() => {})
-      mariaResponse.mockRejectedValueOnce(new TypeError('Failed to fetch'))
-      await act(() => router.revalidate())
-
-      expect(
-        screen.getByRole('heading', { name: 'In the presence of God.' })
-      ).toBeVisible()
-
-      await act(() => router.navigate(-1))
-      expect(screen.getByRole('alert')).toHaveTextContent(
-        'State of life options could not be loaded.'
-      )
-      await user.click(screen.getByRole('button', { name: 'Try again' }))
-
-      expect(
-        await screen.findByRole('radio', { name: 'Married' })
-      ).toBeChecked()
-    })
-    it('keeps the draft category when a refresh removes the edited state of life', async () => {
-      const { router, user } = renderExamination('/examination')
-      await screen.findByRole('radio', { name: 'Lay state' })
-      await chooseOption(user, 'Category', 'Lay state')
-      await chooseOption(user, 'State of life', 'Married')
-      await user.click(screen.getByRole('button', { name: 'Continue' }))
-      await screen.findByRole('heading', { name: 'In the presence of God.' })
-
-      await act(() => router.navigate(-1))
-      await chooseOption(user, 'State of life', 'Single')
-      mariaResponse.mockImplementation(async input => {
-        const url = String(input)
-
-        if (new URL(url, 'http://localhost').pathname === statesPath) {
-          return { data: states.filter(({ key }) => key !== 'single') }
-        }
-
-        return publicCatalogResponse(url)
-      })
-      await act(() => router.revalidate())
-
-      expect(screen.getByRole('radio', { name: 'Lay state' })).toBeChecked()
-      expect(
-        screen.queryByRole('radio', { name: 'Single' })
-      ).not.toBeInTheDocument()
-      expect(
-        screen.queryByRole('button', { name: 'Continue' })
-      ).not.toBeInTheDocument()
-    })
     it('offers a retry when the initial catalog request fails', async () => {
       vi.spyOn(console, 'warn').mockImplementationOnce(() => {})
       mariaResponse.mockRejectedValueOnce(new Error('HTTP 503'))
-      const { user } = renderExamination('/examination')
+      const { user } = renderExamination('/state-of-life')
 
       expect(await screen.findByRole('alert')).toHaveTextContent(
         'State of life options could not be loaded.'

@@ -30,7 +30,7 @@ describe('Home', () => {
     window.history.replaceState(null, '', '/')
     const router = createBrowserRouter([
       { path: '/', element: <Home /> },
-      { path: '/examination', element: <h1>Choose your state of life</h1> }
+      { path: '/state-of-life', element: <h1>Choose your state of life</h1> }
     ])
     render(
       <MantineProvider forceColorScheme="light">
@@ -52,7 +52,7 @@ describe('Home', () => {
   it('preserves the Home welcome and offers a single examination entry', async () => {
     const router = createMemoryRouter([
       { path: '/', element: <Home /> },
-      { path: '/examination', element: <h1>Choose your state of life</h1> }
+      { path: '/state-of-life', element: <h1>Choose your state of life</h1> }
     ])
     render(
       <MantineProvider forceColorScheme="light">

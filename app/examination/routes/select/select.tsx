@@ -1,15 +1,16 @@
 import { Button, Stack, Text, Title } from '@mantine/core'
 import type { CatalogOption } from '@services/state-of-life-choices'
-import { type ChangeEvent, useReducer } from 'react'
+import { type ChangeEvent, useReducer, useRef } from 'react'
 import {
   href,
+  Navigate,
   useNavigate,
   useRevalidator,
   useRouteLoaderData
 } from 'react-router'
 import { LoadFailure } from '../../components/load-failure'
 import { type clientLoader, useExaminationSession } from '../examination-layout'
-import { examinationRouteId } from '../route-ids'
+import { examinationRouteId, examinationWorkspacePath } from '../route-ids'
 import styles from './select.module.css'
 
 export function meta() {
@@ -60,6 +61,11 @@ export default function SelectStateOfLife() {
 
   const { revalidate, state } = useRevalidator()
   const navigate = useNavigate()
+  const continuing = useRef(false)
+
+  if (confirmedStateOfLifeKey && !continuing.current) {
+    return <Navigate to={href(examinationWorkspacePath)} replace />
+  }
 
   if (!loaderData) {
     throw new Error(
@@ -98,8 +104,9 @@ export default function SelectStateOfLife() {
 
   function handleContinue() {
     if (selected) {
+      continuing.current = true
       onSelectionConfirmed(selected.key)
-      void navigate(href('/examination/preparation'))
+      void navigate(href('/preparation'))
     }
   }
 

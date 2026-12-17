@@ -18,7 +18,7 @@ export default function SpiritualPreparation() {
   }, [])
 
   if (confirmedStateOfLifeKey === undefined) {
-    return <Navigate to={href('/examination')} replace />
+    return <Navigate to={href('/state-of-life')} replace />
   }
 
   return (
@@ -68,9 +68,6 @@ export default function SpiritualPreparation() {
         <span aria-hidden="true">†</span>
         Continue to the examination
         <span aria-hidden="true">†</span>
-      </Anchor>
-      <Anchor component={Link} to={href('/examination')}>
-        Change state of life
       </Anchor>
     </Stack>
   )

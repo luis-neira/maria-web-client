@@ -68,7 +68,7 @@ export default function Home() {
         >
           <Anchor
             component={Link}
-            to={href('/examination')}
+            to={href('/state-of-life')}
             className={styles.homeLink}
           >
             <span aria-hidden="true">†</span>

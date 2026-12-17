@@ -77,8 +77,7 @@ export default function ExaminationOverview() {
     session,
     onToggleMark,
     onSectionOpened,
-    onExaminationOpened,
-    onChangeStateOfLife
+    onExaminationOpened
   } = useExaminationSession()
   const { catalog, entry, content } = useLoaderData<typeof clientLoader>()
   const { revalidate } = useRevalidator()
@@ -119,7 +118,7 @@ export default function ExaminationOverview() {
   }, [entry, content, onExaminationOpened])
 
   if (!confirmedStateOfLifeKey) {
-    return <Navigate to={href('/examination')} replace />
+    return <Navigate to={href('/state-of-life')} replace />
   }
 
   if (catalog?.status === 'ready' && examination && !entry) {
@@ -375,11 +374,6 @@ export default function ExaminationOverview() {
         >
           Review Reflections
         </Button>
-        {!entry && (
-          <Button onClick={onChangeStateOfLife} mih="3rem" variant="subtle">
-            Change state of life
-          </Button>
-        )}
         {catalog?.status === 'ready' && catalog.data.length === 0 && (
           <Button component={Link} to={href('/')} mih="3rem" variant="subtle">
             Return Home

@@ -1,12 +1,10 @@
 import { Button, Group, Modal, Text } from '@mantine/core'
-import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
+import { useCallback, useState, useSyncExternalStore } from 'react'
 import {
   href,
   Outlet,
   type ShouldRevalidateFunctionArgs,
   useBlocker,
-  useLocation,
-  useNavigate,
   useOutletContext
 } from 'react-router'
 import { clientDependencies } from '../../client-dependencies'
@@ -25,7 +23,9 @@ export function shouldRevalidate({
     currentUrl.pathname !== nextUrl.pathname ||
     currentUrl.search !== nextUrl.search
   ) {
-    return nextUrl.pathname === href('/examination') && defaultShouldRevalidate
+    return (
+      nextUrl.pathname === href('/state-of-life') && defaultShouldRevalidate
+    )
   }
 
   return defaultShouldRevalidate
@@ -37,7 +37,6 @@ type Context = {
   onToggleMark: (reflection: MarkedReflection) => void
   onSectionOpened: (key: string) => void
   onExaminationOpened: (key: string) => void
-  onChangeStateOfLife: () => void
   onSelectionCleared: (change: () => void) => void
   onSelectionConfirmed: (key: string) => void
 }
@@ -53,46 +52,15 @@ export default function ExaminationLayout() {
     examinationSession.getSnapshot,
     examinationSession.getSnapshot
   )
-  const location = useLocation()
-  const navigate = useNavigate()
-
-  const [replacementFrom, setReplacementFrom] = useState<string>()
-  const [pendingAction, setPendingAction] = useState<
-    { type: 'replacement' } | { type: 'selection'; change: () => void }
-  >()
+  const [pendingAction, setPendingAction] = useState<{
+    type: 'selection'
+    change: () => void
+  }>()
 
   const blocker = useBlocker(
     ({ nextLocation }) =>
       Boolean(session?.marks.length) && nextLocation.pathname === href('/')
   )
-
-  const replacementCommitted =
-    location.pathname === href('/examination') &&
-    replacementFrom !== undefined &&
-    location.state?.replacementFrom === replacementFrom
-
-  useEffect(() => {
-    if (replacementCommitted) {
-      examinationSession.clear()
-      setReplacementFrom(undefined)
-    }
-  }, [replacementCommitted, examinationSession])
-
-  const startReplacement = useCallback(() => {
-    setPendingAction(undefined)
-    setReplacementFrom(location.key)
-    void navigate(href('/examination'), {
-      state: { replacementFrom: location.key }
-    })
-  }, [location.key, navigate])
-
-  const handleChangeStateOfLife = useCallback(() => {
-    if (session?.marks.length) {
-      setPendingAction({ type: 'replacement' })
-    } else {
-      startReplacement()
-    }
-  }, [session?.marks.length, startReplacement])
 
   function handleCancel() {
     setPendingAction(undefined)
@@ -109,8 +77,6 @@ export default function ExaminationLayout() {
       examinationSession.clear()
       pendingAction.change()
       setPendingAction(undefined)
-    } else {
-      startReplacement()
     }
   }
 
@@ -131,14 +97,11 @@ export default function ExaminationLayout() {
       <Outlet
         context={
           {
-            session: replacementCommitted ? undefined : session,
-            confirmedStateOfLifeKey: replacementCommitted
-              ? undefined
-              : session?.confirmedStateOfLifeKey,
+            session,
+            confirmedStateOfLifeKey: session?.confirmedStateOfLifeKey,
             onToggleMark: examinationSession.toggleMark,
             onSectionOpened: examinationSession.visitSection,
             onExaminationOpened: examinationSession.visitExamination,
-            onChangeStateOfLife: handleChangeStateOfLife,
             onSelectionCleared: handleSelectionCleared,
             onSelectionConfirmed: examinationSession.confirmSelection
           } satisfies Context
