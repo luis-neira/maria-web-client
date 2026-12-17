@@ -25,9 +25,10 @@ export function createOverviewLoader({
     try {
       catalog = {
         status: 'ready',
-        data: await examinationCatalogService.loadCatalog(
-          selection,
-          request.signal
+        data: (
+          await examinationCatalogService.loadCatalog(selection, request.signal)
+        ).filter(
+          item => !['reflections', 'conclusion'].includes(item.resourceType)
         )
       }
     } catch (error) {

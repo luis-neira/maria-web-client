@@ -310,6 +310,80 @@ describe('examination flow', () => {
         await screen.findByRole('radio', { name: 'Lay state' })
       ).toBeVisible()
     })
+    it('reserves reflections and conclusion from the examination catalog', async () => {
+      mariaResponse.mockImplementation(async path => {
+        if (path === `${catalogRoot}/priest/examination-catalog`) {
+          return {
+            data: [
+              ...generalExaminations,
+              {
+                resourceType: 'reflections',
+                title: 'Reserved',
+                path: '/reserved'
+              },
+              {
+                resourceType: 'conclusion',
+                title: 'Also reserved',
+                path: '/reserved'
+              }
+            ]
+          }
+        }
+
+        return publicCatalogResponse(path)
+      })
+      const { user } = renderExamination('/state-of-life')
+      await openOverview(user)
+      expect(
+        await screen.findByRole('link', { name: 'Ten Commandments' })
+      ).toBeVisible()
+      expect(
+        screen.queryByRole('link', { name: 'Reserved' })
+      ).not.toBeInTheDocument()
+      expect(
+        screen.queryByRole('link', { name: 'Also reserved' })
+      ).not.toBeInTheDocument()
+    })
+    it('navigates numeric sections and recovers from invalid paths', async () => {
+      const { router, user } = renderExamination('/state-of-life')
+      await openOverview(user)
+      await user.click(
+        await screen.findByRole('link', { name: 'Ten Commandments' })
+      )
+      expect(router.state.location.pathname).toBe('/examination/commandments')
+      await user.click(
+        await screen.findByRole('link', { name: 'First commandment' })
+      )
+      expect(router.state.location.pathname).toBe('/examination/commandments/1')
+      await user.click(
+        screen.getByRole('button', {
+          name: 'Mark for reflection: First question'
+        })
+      )
+      await user.click(screen.getByRole('link', { name: 'All sections' }))
+      expect(
+        screen.getByRole('link', { name: 'First commandment Visited' })
+      ).toBeVisible()
+      await act(() => router.navigate('/examination/commandments/invalid'))
+      expect(router.state.location.pathname).toBe('/examination/commandments')
+      await user.click(
+        screen.getByRole('link', { name: 'First commandment Visited' })
+      )
+      expect(
+        screen.getByRole('button', {
+          name: 'Mark for reflection: First question'
+        })
+      ).toHaveAttribute('aria-pressed', 'true')
+      await act(() => router.navigate('/examination/invalid'))
+      expect(router.state.location.pathname).toBe('/examination')
+    })
+    it('redirects a section without a session to state-of-life selection', async () => {
+      const { router } = renderExamination('/examination/commandments/1')
+      expect(
+        await screen.findByRole('radio', { name: 'Lay state' })
+      ).toBeVisible()
+      expect(router.state.location.pathname).toBe('/state-of-life')
+    })
     it('keeps the confirmed choice when selection is revisited', async () => {
       const { router, user } = renderExamination('/state-of-life')
       await openOverview(user)
