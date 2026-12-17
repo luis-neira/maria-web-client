@@ -1,12 +1,9 @@
 import { Button, Group, Stack, Text, Title } from '@mantine/core'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router'
 import type { Question } from '../../examination-content'
+import { focusHeading } from '../../focus-heading'
 import type { MarkedReflection } from '../../session/session'
 import { useExaminationSession } from '../examination-layout'
-
-function focusHeading(heading: HTMLHeadingElement | null) {
-  heading?.focus({ preventScroll: true })
-}
 
 export default function Reflections() {
   const { session, onToggleMark } = useExaminationSession()

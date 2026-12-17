@@ -15,6 +15,7 @@ import {
 import { clientDependencies } from '../../../client-dependencies'
 import { LoadFailure } from '../../components/load-failure'
 import type { Section } from '../../examination-content'
+import { focusHeading } from '../../focus-heading'
 import { useExaminationSession } from '../examination-layout'
 import { examinationWorkspacePath } from '../route-ids'
 import styles from './overview.module.css'
@@ -71,10 +72,6 @@ export function overviewPath(entry?: CatalogEntry, section?: Section) {
     examination: entry.resourceType,
     section: sectionId(section) ?? ''
   })
-}
-
-export function focusHeading(heading: HTMLHeadingElement | null) {
-  heading?.focus({ preventScroll: true })
 }
 
 export default function ExaminationOverview() {

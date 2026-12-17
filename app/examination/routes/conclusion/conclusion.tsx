@@ -1,10 +1,7 @@
 import { Button, Stack, Text, Title } from '@mantine/core'
 import { href, Link, Navigate, useLocation } from 'react-router'
+import { focusHeading } from '../../focus-heading'
 import { useExaminationSession } from '../examination-layout'
-
-function focusHeading(heading: HTMLHeadingElement | null) {
-  heading?.focus({ preventScroll: true })
-}
 
 export default function Conclusion() {
   const { session } = useExaminationSession()
