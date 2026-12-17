@@ -19,6 +19,14 @@ export default [
       route('state-of-life', 'examination/routes/select/select.tsx'),
       route('preparation', 'examination/routes/preparation/preparation.tsx'),
       route(
+        'examination/reflections',
+        'examination/routes/reflections/reflections.tsx'
+      ),
+      route(
+        'examination/conclusion',
+        'examination/routes/conclusion/conclusion.tsx'
+      ),
+      route(
         examinationWorkspacePattern,
         'examination/routes/overview/overview.tsx',
         {

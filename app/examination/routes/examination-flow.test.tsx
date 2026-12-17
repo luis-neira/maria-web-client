@@ -8,6 +8,7 @@ import { ExaminationSessionProvider } from '../../examination-session-context'
 import Home from '../../home/routes/home'
 import { createAxiosClient } from '../../http/axios-client'
 import { AppShell } from '../../root'
+import Conclusion from './conclusion/conclusion'
 import ExaminationLayout, {
   clientLoader,
   shouldRevalidate
@@ -18,6 +19,7 @@ import ExaminationOverview, {
 } from './overview/overview'
 import { createOverviewLoader } from './overview/overview-loader'
 import SpiritualPreparation from './preparation/preparation'
+import Reflections from './reflections/reflections'
 import {
   examinationRouteId,
   examinationWorkspacePattern,
@@ -166,6 +168,8 @@ function renderExamination(initialUrl = '/') {
             children: [
               { path: '/state-of-life', Component: SelectStateOfLife },
               { path: '/preparation', Component: SpiritualPreparation },
+              { path: '/examination/reflections', Component: Reflections },
+              { path: '/examination/conclusion', Component: Conclusion },
               {
                 id: examinationWorkspaceRouteId,
                 path: examinationWorkspacePattern,
@@ -338,7 +342,7 @@ describe('examination flow', () => {
       await act(() => router.navigate(-5))
       await user.click(await screen.findByRole('button', { name: 'Cancel' }))
       expect(
-        screen.getByRole('button', {
+        await screen.findByRole('button', {
           name: 'Mark for reflection: First question'
         })
       ).toHaveAttribute('aria-pressed', 'true')
@@ -397,6 +401,7 @@ describe('examination flow', () => {
         })
       )
       await user.click(screen.getByRole('link', { name: 'Review Reflections' }))
+      expect(router.state.location.pathname).toBe('/examination/reflections')
       await user.click(
         screen.getByRole('link', { name: 'Conclude Examination' })
       )
@@ -433,6 +438,25 @@ describe('examination flow', () => {
         screen.getByText('No questions have been marked for reflection.')
       ).toBeVisible()
     })
+    it.each(['/examination/reflections', '/examination/conclusion'])(
+      'redirects %s to selection without an active session',
+      async path => {
+        const { router } = renderExamination(path)
+        await screen.findByRole('radio', { name: 'Lay state' })
+        expect(router.state.location.pathname).toBe('/state-of-life')
+      }
+    )
+
+    it('returns to the examination list when the reflection origin is unknown', async () => {
+      const { router, user } = renderExamination('/state-of-life')
+      await openOverview(user)
+      await act(() => router.navigate('/examination/reflections'))
+      await user.click(
+        screen.getByRole('button', { name: 'Return to examination' })
+      )
+      expect(router.state.location.pathname).toBe('/examination')
+    })
+
     it('concludes an empty examination and returns to reflections', async () => {
       const { user } = renderExamination('/state-of-life')
       await openOverview(user)
