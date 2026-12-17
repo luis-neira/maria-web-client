@@ -1,6 +1,6 @@
 import { Button, Stack, Text, Title } from '@mantine/core'
 import type { CatalogOption } from '@services/state-of-life-choices'
-import { type ChangeEvent, useReducer, useRef } from 'react'
+import { type ChangeEvent, type KeyboardEvent, useReducer, useRef } from 'react'
 import {
   href,
   Navigate,
@@ -12,6 +12,28 @@ import { LoadFailure } from '../../components/load-failure'
 import { type clientLoader, useExaminationSession } from '../examination-layout'
 import { examinationRouteId, examinationWorkspacePath } from '../route-ids'
 import styles from './select.module.css'
+
+const categoryDescriptions: Record<string, string> = {
+  'lay-state': 'To seek holiness amid the ordinary circumstances of the world.',
+  'clerical-state': 'To serve God and His people through sacred ministry.',
+  'consecrated-life': 'To dedicate one’s life to God in a particular way.'
+}
+
+const stateDescriptions: Record<string, string> = {
+  single:
+    'To live faithfully and generously in the circumstances of your present life.',
+  married:
+    'To grow in holiness through faithful love of your spouse and the responsibilities of married life.',
+  widowed:
+    'To persevere in faith, hope and charity through a changed season of life.',
+  bishop: 'To teach, sanctify and shepherd the people entrusted to your care.',
+  priest: 'To serve God and His people through priestly ministry.',
+  deacon: 'To serve through the ministry of the Word, liturgy and charity.',
+  religious:
+    'To pursue holiness through the profession of the evangelical counsels.',
+  'consecrated-virgin':
+    'To be consecrated to God and devoted to the service of the Church.'
+}
 
 export function meta() {
   return [{ title: 'Choose your state of life | Examination of Conscience' }]
@@ -93,6 +115,10 @@ export default function SelectStateOfLife() {
   }
 
   function handleCategoryChange(key: string) {
+    if (key === categoryKey) {
+      return
+    }
+
     onSelectionCleared(() => dispatch({ type: 'categoryChanged', key }))
   }
 
@@ -137,6 +163,7 @@ export default function SelectStateOfLife() {
           prompt="What is your state in life?"
           name="state-of-life-category"
           options={catalog.categories}
+          descriptions={categoryDescriptions}
           selectedKey={category?.key}
           onChange={handleCategoryChange}
         />
@@ -147,6 +174,7 @@ export default function SelectStateOfLife() {
             separated
             name="state-of-life"
             options={choices}
+            descriptions={stateDescriptions}
             selectedKey={selected?.key}
             onChange={handleStateOfLifeChange}
           >
@@ -154,6 +182,13 @@ export default function SelectStateOfLife() {
               <Text>No states of life are available in this category.</Text>
             )}
           </OptionGroup>
+        )}
+        {selected && (
+          <div className={styles.recognition}>
+            <Text className={styles.eyebrow}>Your state of life</Text>
+            <strong>{selected.title}</strong>
+            <Text>Your journey awaits.</Text>
+          </div>
         )}
         {selected && (
           <Button
@@ -194,6 +229,7 @@ function OptionGroup({
   separated = false,
   name,
   options,
+  descriptions,
   selectedKey,
   onChange,
   children
@@ -203,12 +239,33 @@ function OptionGroup({
   separated?: boolean
   name: string
   options: CatalogOption[]
+  descriptions: Record<string, string>
   selectedKey: string | undefined
   onChange: (key: string) => void
   children?: React.ReactNode
 }) {
   function handleChange(event: ChangeEvent<HTMLInputElement>) {
     onChange(event.currentTarget.value)
+  }
+
+  function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+    if (event.key === 'Enter') {
+      event.preventDefault()
+      onChange(event.currentTarget.value)
+    }
+
+    if (
+      ['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp'].includes(event.key)
+    ) {
+      event.preventDefault()
+      const radios = Array.from(
+        event.currentTarget.closest('fieldset')?.querySelectorAll('input') ?? []
+      )
+      const direction =
+        event.key === 'ArrowRight' || event.key === 'ArrowDown' ? 1 : -1
+      const index = radios.indexOf(event.currentTarget)
+      radios[(index + direction + radios.length) % radios.length]?.focus()
+    }
   }
 
   return (
@@ -224,22 +281,37 @@ function OptionGroup({
         {prompt}
       </Title>
       {options.map(({ key, title }) => (
-        <label key={key}>
-          <input
-            type="radio"
-            name={name}
-            value={key}
-            checked={selectedKey === key}
-            onChange={handleChange}
-          />
-          <span aria-hidden="true" className={styles.dagger}>
-            †
-          </span>
-          {title}
-          <span aria-hidden="true" className={styles.dagger}>
-            †
-          </span>
-        </label>
+        <div key={key} className={styles.option}>
+          <label>
+            <input
+              type="radio"
+              name={name}
+              value={key}
+              checked={selectedKey === key}
+              onChange={handleChange}
+              onKeyDown={handleKeyDown}
+              tabIndex={0}
+              aria-describedby={
+                descriptions[key] ? `${name}-${key}-description` : undefined
+              }
+            />
+            <span aria-hidden="true" className={styles.dagger}>
+              †
+            </span>
+            {title}
+            <span aria-hidden="true" className={styles.dagger}>
+              †
+            </span>
+          </label>
+          {descriptions[key] && (
+            <p
+              id={`${name}-${key}-description`}
+              className={styles.optionDescription}
+            >
+              {descriptions[key]}
+            </p>
+          )}
+        </div>
       ))}
       {children}
     </fieldset>

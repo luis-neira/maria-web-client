@@ -262,6 +262,68 @@ afterEach(() => {
 
 describe('examination flow', () => {
   describe('selecting a state of life', () => {
+    it('allows an API choice without prototype copy', async () => {
+      mariaResponse.mockImplementation(async path => {
+        if (path === statesPath) {
+          return {
+            data: [
+              ...states,
+              {
+                key: 'new-choice',
+                stateOfLifeCategoryKey: 'lay-state',
+                title: 'New choice'
+              }
+            ]
+          }
+        }
+
+        return publicCatalogResponse(path)
+      })
+      const { user } = renderExamination('/state-of-life')
+      await screen.findByRole('radio', { name: 'Lay state' })
+      await chooseOption(user, 'Category', 'Lay state')
+      const choice = await chooseOption(user, 'State of life', 'New choice')
+      expect(choice).toBeChecked()
+      expect(choice).not.toHaveAccessibleDescription()
+      expect(screen.getByText('Your journey awaits.')).toBeVisible()
+      expect(screen.getByRole('button', { name: 'Continue' })).toBeEnabled()
+    })
+    it('reveals descriptions on focus without selecting and recognizes a keyboard selection', async () => {
+      const { user } = renderExamination('/state-of-life')
+      const lay = await screen.findByRole('radio', { name: 'Lay state' })
+      lay.focus()
+      expect(lay).not.toBeChecked()
+      expect(lay).toHaveAccessibleDescription(
+        'To seek holiness amid the ordinary circumstances of the world.'
+      )
+      expect(
+        screen.getByText(
+          'To seek holiness amid the ordinary circumstances of the world.'
+        )
+      ).toBeVisible()
+      await user.keyboard('{Enter}')
+      expect(lay).toBeChecked()
+      const married = screen.getByRole('radio', { name: 'Married' })
+      married.focus()
+      expect(married).not.toBeChecked()
+      await user.keyboard(' ')
+      expect(married).toBeChecked()
+      expect(screen.getByText('Your journey awaits.')).toBeVisible()
+      const single = screen.getByRole('radio', { name: 'Single' })
+      await user.keyboard('{ArrowRight}')
+      expect(single).toHaveFocus()
+      expect(
+        screen.getByText(
+          'To grow in holiness through faithful love of your spouse and the responsibilities of married life.'
+        )
+      ).toBeVisible()
+      expect(
+        screen.getByText(
+          'To live faithfully and generously in the circumstances of your present life.'
+        )
+      ).toBeVisible()
+      expect(single).not.toBeChecked()
+    })
     it('reveals one category’s choices and clears an incompatible selection', async () => {
       const { user } = renderExamination('/state-of-life')
       await screen.findByRole('radio', { name: 'Lay state' })
