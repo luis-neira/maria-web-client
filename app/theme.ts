@@ -20,7 +20,7 @@ export const theme = createTheme({
     ]
   },
   primaryColor: 'venetianRed',
-  primaryShade: { light: 7, dark: 4 },
+  primaryShade: { light: 7, dark: 5 },
   fontFamily: 'Inter Variable, sans-serif',
   headings: {
     fontFamily: 'Instrument Serif, serif',
