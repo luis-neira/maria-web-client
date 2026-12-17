@@ -1,6 +1,22 @@
+/* The label and controls are pinned, so the page reserves their band
+   instead of letting content start underneath them. */
+.shell {
+  --header-band-top: max(var(--mantine-spacing-md), env(safe-area-inset-top));
+  --header-band-row: 3rem;
+
+  padding-top: max(
+    calc(
+      var(--header-band-top) +
+      var(--header-band-row) +
+      var(--mantine-spacing-md)
+    ),
+    clamp(2rem, 8vw, 5rem)
+  );
+}
+
 .controls {
   position: absolute;
-  top: max(var(--mantine-spacing-md), env(safe-area-inset-top));
+  top: var(--header-band-top);
   right: max(2rem, env(safe-area-inset-right));
   display: flex;
   align-items: center;
@@ -40,9 +56,9 @@ a.control {
   letter-spacing: 0.11em;
   text-transform: uppercase;
   position: absolute;
-  top: max(var(--mantine-spacing-md), env(safe-area-inset-top));
+  top: var(--header-band-top);
   left: max(2rem, env(safe-area-inset-left));
-  min-height: 3rem;
+  min-height: var(--header-band-row);
   display: flex;
   align-items: center;
   max-width: calc(100% - 9rem);

@@ -58,7 +58,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
           <Container
             component="main"
             size="40rem"
-            pt="clamp(2rem, 8vw, 5rem)"
+            className={appearanceStyles.shell}
             pb="xl"
             style={{ overflowWrap: 'anywhere' }}
           >
