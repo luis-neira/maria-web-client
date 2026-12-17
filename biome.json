@@ -44,6 +44,7 @@
         "useSingleVarDeclarator": "error",
         "useArrayLiterals": "error",
         "useShorthandAssign": "error",
+        "useNamingConvention": "error",
         "useDefaultParameterLast": "error",
         "useConsistentBuiltinInstantiation": "error",
         "noMultilineString": "error",

@@ -154,6 +154,7 @@ function renderExamination(initialUrl = '/') {
             <AppShell />
           </ExaminationSessionProvider>
         ),
+        // biome-ignore-start lint/style/useNamingConvention: React Router variables
         children: [
           { path: '/', Component: Home },
           {
@@ -176,6 +177,7 @@ function renderExamination(initialUrl = '/') {
             ]
           }
         ]
+        // biome-ignore-end lint/style/useNamingConvention: React Router variables
       }
     ],
     { initialEntries: [initialUrl] }

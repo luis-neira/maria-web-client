@@ -1,3 +1,4 @@
+// biome-ignore-all lint/style/useNamingConvention: Mantine variables
 import { Anchor, type CSSVariablesResolver, createTheme } from '@mantine/core'
 
 export const theme = createTheme({
