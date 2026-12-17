@@ -24,8 +24,9 @@ export function shouldRevalidate({
 	if (
 		currentUrl.pathname !== nextUrl.pathname ||
 		currentUrl.search !== nextUrl.search
-	)
+	) {
 		return nextUrl.pathname === href("/examination") && defaultShouldRevalidate;
+	}
 
 	return defaultShouldRevalidate;
 }
@@ -96,16 +97,21 @@ export default function ExaminationLayout() {
 	function handleCancel() {
 		setPendingAction(undefined);
 
-		if (blocker.state === "blocked") blocker.reset();
+		if (blocker.state === "blocked") {
+			blocker.reset();
+		}
 	}
 
 	function handleDiscard() {
-		if (blocker.state === "blocked") blocker.proceed();
-		else if (pendingAction?.type === "selection") {
+		if (blocker.state === "blocked") {
+			blocker.proceed();
+		} else if (pendingAction?.type === "selection") {
 			examinationSession.clear();
 			pendingAction.change();
 			setPendingAction(undefined);
-		} else startReplacement();
+		} else {
+			startReplacement();
+		}
 	}
 
 	const handleSelectionCleared = useCallback(

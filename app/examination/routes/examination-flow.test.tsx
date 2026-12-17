@@ -543,9 +543,13 @@ describe("examination flow", () => {
 			let available = false;
 			vi.spyOn(console, "warn").mockImplementation(() => {});
 			mariaResponse.mockImplementation(async (path) => {
-				if (path !== catalogPath) return publicCatalogResponse(path);
+				if (path !== catalogPath) {
+					return publicCatalogResponse(path);
+				}
 
-				if (!available) throw new TypeError("offline");
+				if (!available) {
+					throw new TypeError("offline");
+				}
 
 				return { data: [] };
 			});
@@ -737,8 +741,9 @@ describe("examination flow", () => {
 			let connected = false;
 			vi.spyOn(console, "warn").mockImplementation(() => {});
 			mariaResponse.mockImplementation(async (path) => {
-				if (path === "/api/commandments/2/questions" && !connected)
+				if (path === "/api/commandments/2/questions" && !connected) {
 					throw new TypeError("offline");
+				}
 
 				return publicCatalogResponse(path);
 			});

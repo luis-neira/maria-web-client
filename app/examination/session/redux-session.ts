@@ -10,39 +10,48 @@ const slice = createSlice({
 	initialState: { session: undefined as Session | undefined },
 	reducers: {
 		selectionConfirmed(state, action: PayloadAction<string>) {
-			if (state.session?.confirmedStateOfLifeKey !== action.payload)
+			if (state.session?.confirmedStateOfLifeKey !== action.payload) {
 				state.session = {
 					confirmedStateOfLifeKey: action.payload,
 					marks: [],
 					visitedExaminations: [],
 					visitedSections: [],
 				};
+			}
 		},
 		cleared(state) {
 			state.session = undefined;
 		},
 		markToggled(state, action: PayloadAction<MarkedReflection>) {
-			if (!state.session) return;
+			if (!state.session) {
+				return;
+			}
+
 			const index = state.session.marks.findIndex(
 				(mark) => mark.key === action.payload.key,
 			);
 
-			if (index === -1) state.session.marks.push(action.payload);
-			else state.session.marks.splice(index, 1);
+			if (index === -1) {
+				state.session.marks.push(action.payload);
+			} else {
+				state.session.marks.splice(index, 1);
+			}
 		},
 		examinationVisited(state, action: PayloadAction<string>) {
 			if (
 				state.session &&
 				!state.session.visitedExaminations.includes(action.payload)
-			)
+			) {
 				state.session.visitedExaminations.push(action.payload);
+			}
 		},
 		sectionVisited(state, action: PayloadAction<string>) {
 			if (
 				state.session &&
 				!state.session.visitedSections.includes(action.payload)
-			)
+			) {
 				state.session.visitedSections.push(action.payload);
+			}
 		},
 	},
 });

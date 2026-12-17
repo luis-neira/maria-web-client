@@ -19,7 +19,7 @@ describe("examination content", () => {
 	it("loads a state of life examination and its duties using the same signal", async () => {
 		const signal = new AbortController().signal;
 		requests.mockImplementation(async (path) => {
-			if (path === "/api/states-of-life/lay/examination-catalog")
+			if (path === "/api/states-of-life/lay/examination-catalog") {
 				return {
 					data: [
 						{
@@ -29,10 +29,16 @@ describe("examination content", () => {
 						},
 					],
 				};
+			}
 
-			if (path === "/api/examination") return { data: { id: 1 } };
+			if (path === "/api/examination") {
+				return { data: { id: 1 } };
+			}
 
-			if (path === "/api/examination/duties") return { data: [] };
+			if (path === "/api/examination/duties") {
+				return { data: [] };
+			}
+
 			throw new Error(`Unexpected request ${path}`);
 		});
 

@@ -30,13 +30,16 @@ export function shouldRevalidate({
 	nextUrl,
 	defaultShouldRevalidate,
 }: ShouldRevalidateFunctionArgs) {
-	if (currentParams.examination !== nextParams.examination) return true;
+	if (currentParams.examination !== nextParams.examination) {
+		return true;
+	}
 
 	if (
 		currentUrl.pathname !== nextUrl.pathname ||
 		currentUrl.search !== nextUrl.search
-	)
+	) {
 		return false;
+	}
 
 	return defaultShouldRevalidate;
 }
@@ -96,22 +99,28 @@ export default function ExaminationOverview() {
 	const focusSectionHeading = useCallback(
 		(heading: HTMLHeadingElement | null) => {
 			// Native select arrow navigation can change the section while the picker retains focus.
-			if (document.activeElement !== sectionPicker.current)
+			if (document.activeElement !== sectionPicker.current) {
 				focusHeading(heading);
+			}
 		},
 		[],
 	);
 
 	useEffect(() => {
-		if (currentSectionKey) onSectionOpened(currentSectionKey);
+		if (currentSectionKey) {
+			onSectionOpened(currentSectionKey);
+		}
 	}, [currentSectionKey, onSectionOpened]);
 
 	useEffect(() => {
-		if (entry && content?.status === "ready") onExaminationOpened(entry.key);
+		if (entry && content?.status === "ready") {
+			onExaminationOpened(entry.key);
+		}
 	}, [entry, content, onExaminationOpened]);
 
-	if (!confirmedStateOfLifeKey)
+	if (!confirmedStateOfLifeKey) {
 		return <Navigate to={href("/examination")} replace />;
+	}
 
 	if (catalog?.status === "ready" && examination && !entry) {
 		return <Navigate to={overviewPath()} replace />;
@@ -450,7 +459,9 @@ function Questions({
 }) {
 	const { session, onToggleMark } = useExaminationSession();
 
-	if (questions.length === 0) return <Text>{emptyMessage}</Text>;
+	if (questions.length === 0) {
+		return <Text>{emptyMessage}</Text>;
+	}
 
 	return (
 		<ul className={styles.questionList} aria-label="Questions">

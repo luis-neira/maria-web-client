@@ -17,7 +17,10 @@ export default function Home() {
 	useEffect(() => {
 		examinationSession.clear();
 
-		if (visited.current) return;
+		if (visited.current) {
+			return;
+		}
+
 		visited.current = true;
 		try {
 			if (!sessionStorage.getItem("home-visited")) {

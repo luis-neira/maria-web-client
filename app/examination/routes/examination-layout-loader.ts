@@ -12,7 +12,10 @@ export function createExaminationLayoutLoader({
 				catalog: await stateOfLifeCatalogService.loadCatalog(request.signal),
 			};
 		} catch (error) {
-			if (request.signal.aborted) throw error;
+			if (request.signal.aborted) {
+				throw error;
+			}
+
 			console.warn("Could not load the public state-of-life catalog.", error);
 
 			return { catalog: null };

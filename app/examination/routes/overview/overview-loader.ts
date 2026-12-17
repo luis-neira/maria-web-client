@@ -17,7 +17,9 @@ export function createOverviewLoader({
 	}: Pick<Route.ClientLoaderArgs, "request" | "params">) {
 		const selection = examinationSession.getSnapshot()?.confirmedStateOfLifeKey;
 
-		if (!selection) throw redirect(href("/examination"));
+		if (!selection) {
+			throw redirect(href("/examination"));
+		}
 
 		let catalog: Snapshot<CatalogEntry[]>;
 		try {
@@ -29,7 +31,10 @@ export function createOverviewLoader({
 				),
 			};
 		} catch (error) {
-			if (request.signal.aborted) throw error;
+			if (request.signal.aborted) {
+				throw error;
+			}
+
 			console.warn("Could not load the examination catalog.", error);
 
 			return {
@@ -55,7 +60,10 @@ export function createOverviewLoader({
 					),
 				};
 			} catch (error) {
-				if (request.signal.aborted) throw error;
+				if (request.signal.aborted) {
+					throw error;
+				}
+
 				console.warn("Could not load examination content.", error);
 				content = { status: "error" };
 			}
