@@ -14,17 +14,16 @@ import ExaminationLayout, {
   shouldRevalidate
 } from './examination-layout'
 import { createExaminationLayoutLoader } from './examination-layout-loader'
+import ExaminationListScreen from './overview/examination-list'
 import ExaminationOverview, {
   shouldRevalidate as workspaceShouldRevalidate
 } from './overview/overview'
 import { createOverviewLoader } from './overview/overview-loader'
+import SectionListScreen from './overview/section-list'
+import SectionReaderScreen from './overview/section-reader'
 import SpiritualPreparation from './preparation/preparation'
 import Reflections from './reflections/reflections'
-import {
-  examinationRouteId,
-  examinationWorkspacePattern,
-  examinationWorkspaceRouteId
-} from './route-ids'
+import { examinationRouteId, examinationWorkspaceRouteId } from './route-ids'
 import SelectStateOfLife from './select/select'
 
 const categoryPath = '/api/state-of-life-categories'
@@ -172,10 +171,18 @@ function renderExamination(initialUrl = '/') {
               { path: '/examination/conclusion', Component: Conclusion },
               {
                 id: examinationWorkspaceRouteId,
-                path: examinationWorkspacePattern,
+                path: 'examination',
                 Component: ExaminationOverview,
                 loader: createOverviewLoader(clientDependencies),
-                shouldRevalidate: workspaceShouldRevalidate
+                shouldRevalidate: workspaceShouldRevalidate,
+                children: [
+                  { index: true, Component: ExaminationListScreen },
+                  { path: ':examination', Component: SectionListScreen },
+                  {
+                    path: ':examination/:section',
+                    Component: SectionReaderScreen
+                  }
+                ]
               }
             ]
           }

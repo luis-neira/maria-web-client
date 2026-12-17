@@ -1,21 +1,20 @@
-import { Button, Group, NativeSelect, Stack, Text, Title } from '@mantine/core'
+import { Button, Group, Stack, Text, Title } from '@mantine/core'
 import type { CatalogEntry } from '@services/examination-catalog'
-import { type ChangeEvent, useCallback, useEffect, useId, useRef } from 'react'
+import { useEffect, useId } from 'react'
 import {
   href,
   Link,
   Navigate,
+  Outlet,
   type ShouldRevalidateFunctionArgs,
   useLoaderData,
   useLocation,
-  useNavigate,
   useParams,
   useRevalidator
 } from 'react-router'
 import { clientDependencies } from '../../../client-dependencies'
 import { LoadFailure } from '../../components/load-failure'
-import type { Question, Section } from '../../examination-content'
-import type { MarkedReflection } from '../../session/session'
+import type { Section } from '../../examination-content'
 import { useExaminationSession } from '../examination-layout'
 import { examinationWorkspacePath } from '../route-ids'
 import styles from './overview.module.css'
@@ -44,7 +43,9 @@ export function shouldRevalidate({
   return defaultShouldRevalidate
 }
 
-const descriptions: Partial<Record<CatalogEntry['resourceType'], string>> = {
+export const descriptions: Partial<
+  Record<CatalogEntry['resourceType'], string>
+> = {
   commandments: 'Reflect on the commandments.',
   'church-precepts': 'Reflect on the precepts of the Church.',
   'order-of-penance': 'Reflect on the questions and sayings of the Gospel.',
@@ -55,25 +56,35 @@ function sectionId(section: Section) {
   return section.key.split('/').at(-1)
 }
 
-function overviewPath(entry?: CatalogEntry, section?: Section) {
-  return href(examinationWorkspacePath, {
-    examination: entry?.resourceType,
-    section: section && sectionId(section)
+export function overviewPath(entry?: CatalogEntry, section?: Section) {
+  if (!entry) {
+    return href(examinationWorkspacePath)
+  }
+
+  if (!section) {
+    return href('/examination/:examination', {
+      examination: entry.resourceType
+    })
+  }
+
+  return href('/examination/:examination/:section', {
+    examination: entry.resourceType,
+    section: sectionId(section) ?? ''
   })
 }
 
-function focusHeading(heading: HTMLHeadingElement | null) {
+export function focusHeading(heading: HTMLHeadingElement | null) {
   heading?.focus({ preventScroll: true })
 }
 
 export default function ExaminationOverview() {
   const { examination, section } = useParams()
   const { pathname } = useLocation()
-  const navigate = useNavigate()
   const {
     confirmedStateOfLifeKey,
     session,
     onSectionOpened,
+    onToggleMark,
     onExaminationOpened
   } = useExaminationSession()
   const { catalog, entry, content } = useLoaderData<typeof clientLoader>()
@@ -89,16 +100,6 @@ export default function ExaminationOverview() {
       : undefined
   const currentSection = sections?.find(item => sectionId(item) === section)
   const currentSectionKey = currentSection?.key
-  const sectionPicker = useRef<HTMLSelectElement>(null)
-  const focusSectionHeading = useCallback(
-    (heading: HTMLHeadingElement | null) => {
-      // Native select arrow navigation can change the section while the picker retains focus.
-      if (document.activeElement !== sectionPicker.current) {
-        focusHeading(heading)
-      }
-    },
-    []
-  )
 
   useEffect(() => {
     if (currentSectionKey) {
@@ -124,10 +125,6 @@ export default function ExaminationOverview() {
     return <Navigate to={overviewPath(entry)} replace />
   }
 
-  function handleSectionChange(event: ChangeEvent<HTMLSelectElement>) {
-    void navigate(event.currentTarget.value)
-  }
-
   return (
     <Stack gap="lg">
       <Title
@@ -146,25 +143,6 @@ export default function ExaminationOverview() {
           retryButtonProps={{ mih: '3rem' }}
         />
       )}
-      {catalog?.status === 'ready' &&
-        !entry &&
-        (catalog.data.length === 0 ? (
-          <Text>No examinations are available for this state of life.</Text>
-        ) : (
-          <ul className={styles.navigationList} aria-label="Examinations">
-            {catalog.data.map(item => (
-              <NavigationRow
-                key={item.key}
-                title={item.title}
-                description={descriptions[item.resourceType]}
-                to={overviewPath(item)}
-                visited={
-                  session?.visitedExaminations.includes(item.key) ?? false
-                }
-              />
-            ))}
-          </ul>
-        ))}
       {entry && !content && (
         <Text role="status">Loading examination content…</Text>
       )}
@@ -176,63 +154,18 @@ export default function ExaminationOverview() {
           retryButtonProps={{ mih: '3rem' }}
         />
       )}
-      {entry && sections && !currentSection && (
-        <ul className={styles.navigationList} aria-label="Sections">
-          {sections.map(item => (
-            <NavigationRow
-              key={item.key}
-              title={item.title}
-              citation={item.citation}
-              to={overviewPath(entry, item)}
-              visited={visitedSections.includes(item.key)}
-            />
-          ))}
-        </ul>
-      )}
-      {entry && sections && currentSection && (
-        <>
-          <NativeSelect
-            label="Section"
-            size="md"
-            ref={sectionPicker}
-            classNames={{ input: styles.sectionPickerInput }}
-            miw={0}
-            value={overviewPath(entry, currentSection)}
-            onChange={handleSectionChange}
-            data={sections.map(item => ({
-              value: overviewPath(entry, item),
-              label: visitedSections.includes(item.key)
-                ? `${item.title} (Visited)`
-                : item.title
-            }))}
-          />
-          <Group>
-            <Button
-              component={Link}
-              to={overviewPath(entry)}
-              mih="3rem"
-              variant="subtle"
-            >
-              All sections
-            </Button>
-          </Group>
-          <Title
-            key={currentSection.key}
-            ref={focusSectionHeading}
-            order={2}
-            tabIndex={-1}
-          >
-            {currentSection.title}
-          </Title>
-          {currentSection.citation && <Text>{currentSection.citation}</Text>}
-          <Questions
-            questions={currentSection.questions}
-            entry={entry}
-            section={currentSection}
-            emptyMessage="There are no questions in this section."
-          />
-        </>
-      )}
+      <Outlet
+        context={{
+          catalog: catalog?.status === 'ready' ? catalog.data : undefined,
+          entry,
+          sections,
+          currentSection,
+          visitedExaminations: session?.visitedExaminations ?? [],
+          visitedSections,
+          session,
+          onToggleMark
+        }}
+      />
       {entry && content?.status === 'ready' && content.data.length === 0 && (
         <Text>There are no questions in this examination.</Text>
       )}
@@ -263,7 +196,7 @@ export default function ExaminationOverview() {
   )
 }
 
-function NavigationRow({
+export function NavigationRow({
   title,
   description,
   citation,
@@ -314,76 +247,6 @@ function NavigationRow({
         </span>
       </Link>
     </li>
-  )
-}
-
-function Questions({
-  questions,
-  emptyMessage,
-  entry,
-  section
-}: {
-  questions: Question[]
-  emptyMessage: string
-  entry: CatalogEntry
-  section: Section
-}) {
-  const { session, onToggleMark } = useExaminationSession()
-
-  if (questions.length === 0) {
-    return <Text>{emptyMessage}</Text>
-  }
-
-  return (
-    <ul className={styles.questionList} aria-label="Questions">
-      {questions.map(question => {
-        const reflection: MarkedReflection = {
-          key: JSON.stringify([entry.key, question.key]),
-          question,
-          examination: { key: entry.key, title: entry.title },
-          section: { key: section.key, title: section.title }
-        }
-
-        return (
-          <Text component="li" key={question.key} className={styles.question}>
-            {question.text}
-            <MarkButton
-              reflection={reflection}
-              marked={
-                session?.marks.some(mark => mark.key === reflection.key) ??
-                false
-              }
-              onToggleMark={onToggleMark}
-            />
-          </Text>
-        )
-      })}
-    </ul>
-  )
-}
-
-function MarkButton({
-  reflection,
-  marked,
-  onToggleMark
-}: {
-  reflection: MarkedReflection
-  marked: boolean
-  onToggleMark: (reflection: MarkedReflection) => void
-}) {
-  function handleClick() {
-    onToggleMark(reflection)
-  }
-
-  return (
-    <Button
-      variant="subtle"
-      aria-label={`Mark for reflection: ${reflection.question.text}`}
-      aria-pressed={marked}
-      onClick={handleClick}
-    >
-      {marked ? 'Bookmarked' : 'Mark for reflection'}
-    </Button>
   )
 }
 

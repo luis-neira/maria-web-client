@@ -2,7 +2,6 @@ import type { CatalogEntry } from '@services/examination-catalog'
 import { href, redirect } from 'react-router'
 import type { ClientDependencies } from '../../../client-dependencies'
 import type { ExaminationContent } from '../../examination-content'
-import type { Route } from './+types/overview'
 
 type Snapshot<T> = { status: 'ready'; data: T } | { status: 'error' }
 
@@ -14,7 +13,10 @@ export function createOverviewLoader({
   return async function clientLoader({
     request,
     params
-  }: Pick<Route.ClientLoaderArgs, 'request' | 'params'>) {
+  }: {
+    request: Request
+    params: { examination?: string }
+  }) {
     const selection = examinationSession.getSnapshot()?.confirmedStateOfLifeKey
 
     if (!selection) {

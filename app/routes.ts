@@ -1,12 +1,12 @@
 import {
   index,
   layout,
+  prefix,
   type RouteConfig,
   route
 } from '@react-router/dev/routes'
 import {
   examinationRouteId,
-  examinationWorkspacePattern,
   examinationWorkspaceRouteId
 } from './examination/routes/route-ids'
 
@@ -27,11 +27,16 @@ export default [
         'examination/routes/conclusion/conclusion.tsx'
       ),
       route(
-        examinationWorkspacePattern,
+        'examination',
         'examination/routes/overview/overview.tsx',
-        {
-          id: examinationWorkspaceRouteId
-        }
+        { id: examinationWorkspaceRouteId },
+        [
+          index('examination/routes/overview/examination-list.tsx'),
+          ...prefix(':examination', [
+            index('examination/routes/overview/section-list.tsx'),
+            route(':section', 'examination/routes/overview/section-reader.tsx')
+          ])
+        ]
       )
     ]
   )
