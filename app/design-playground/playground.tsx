@@ -9,7 +9,11 @@ import {
   Title,
   useMantineTheme
 } from '@mantine/core'
-import { useWindowScroll } from '@mantine/hooks'
+import {
+  useFocusWithin,
+  useScrollDirection,
+  useWindowScroll
+} from '@mantine/hooks'
 import homeStyles from '../home/routes/home.module.css'
 import { AppearanceControl } from '../root'
 import styles from './playground.module.css'
@@ -29,15 +33,20 @@ const semanticColors = [
 
 export default function Playground() {
   const [scroll] = useWindowScroll()
+  const direction = useScrollDirection()
+  const { ref: headerRef, focused } = useFocusWithin()
 
   return (
     <AppShell
       header={{
         height:
-          'calc(max(var(--mantine-spacing-md), env(safe-area-inset-top)) + 3rem + var(--mantine-spacing-md))'
+          'calc(max(var(--mantine-spacing-md), env(safe-area-inset-top)) + 3rem + var(--mantine-spacing-md))',
+        collapsed: direction === 'down' && scroll.y > 120 && !focused,
+        offset: false
       }}
     >
       <AppShell.Header
+        ref={headerRef}
         withBorder={false}
         style={{
           boxShadow: scroll.y > 0 ? 'var(--mantine-shadow-sm)' : 'none'
