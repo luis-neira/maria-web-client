@@ -28,6 +28,15 @@ describe('Design playground', () => {
     expect(
       screen.getByText(/proposals, not approved design decisions/i)
     ).toBeVisible()
+    expect(
+      screen.getByRole('heading', { name: 'Typography experiments' })
+    ).toBeVisible()
+    const size = screen.getByLabelText('Font size (rem)')
+    await user.clear(size)
+    await user.type(size, '2')
+    expect(size).toHaveValue('2')
+    await user.click(screen.getByRole('button', { name: 'Reset controls' }))
+    expect(size).toHaveValue('1.125')
     await user.click(screen.getByRole('tab', { name: 'Foundations' }))
     expect(screen.getByRole('heading', { name: 'Typography' })).toBeVisible()
     vi.unstubAllGlobals()

@@ -13,6 +13,7 @@ import { useWindowScroll } from '@mantine/hooks'
 import homeStyles from '../home/routes/home.module.css'
 import { AppearanceControl } from '../root'
 import styles from './playground.module.css'
+import { TypographyExperiments } from './typography'
 
 const areas = ['Foundations', 'Components', 'Patterns', 'Experiments'] as const
 const semanticColors = [
@@ -80,6 +81,7 @@ export default function Playground() {
               Experiments are proposals, not approved design decisions. They
               remain isolated until explicitly approved.
             </Text>
+            <TypographyExperiments />
           </Tabs.Panel>
         </Tabs>
       </Stack>
