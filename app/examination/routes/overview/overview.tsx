@@ -1,4 +1,4 @@
-import { Button, Group, Stack, Text, Title } from '@mantine/core'
+import { Button, Group, Stack } from '@mantine/core'
 import type { CatalogEntry } from '@services/examination-catalog'
 import { useEffect, useId } from 'react'
 import {
@@ -13,6 +13,7 @@ import {
   useRevalidator
 } from 'react-router'
 import { clientDependencies } from '../../../client-dependencies'
+import { RoleText, RoleTitle } from '../../../typography'
 import { LoadFailure } from '../../components/load-failure'
 import type { Section } from '../../examination-content'
 import { focusHeading } from '../../focus-heading'
@@ -124,14 +125,19 @@ export default function ExaminationOverview() {
 
   return (
     <Stack gap="lg">
-      <Title
+      <RoleTitle
+        variant={entry ? 'ceremonial-title' : 'literary-page-heading'}
         key={currentSection ? 'reader' : (entry?.key ?? 'overview')}
         ref={focusHeading}
         tabIndex={-1}
       >
         {entry?.title ?? 'Your Examination'}
-      </Title>
-      {!catalog && <Text role="status">Loading examinations…</Text>}
+      </RoleTitle>
+      {!catalog && (
+        <RoleText variant="supporting-text" role="status">
+          Loading examinations…
+        </RoleText>
+      )}
       {catalog?.status === 'error' && (
         <LoadFailure
           message="The examination catalog could not be loaded."
@@ -141,7 +147,9 @@ export default function ExaminationOverview() {
         />
       )}
       {entry && !content && (
-        <Text role="status">Loading examination content…</Text>
+        <RoleText variant="supporting-text" role="status">
+          Loading examination content…
+        </RoleText>
       )}
       {content?.status === 'error' && (
         <LoadFailure
@@ -164,7 +172,9 @@ export default function ExaminationOverview() {
         }}
       />
       {entry && content?.status === 'ready' && content.data.length === 0 && (
-        <Text>There are no questions in this examination.</Text>
+        <RoleText variant="supporting-text">
+          There are no questions in this examination.
+        </RoleText>
       )}
       {entry && (
         <ReaderNavigation
@@ -181,11 +191,15 @@ export default function ExaminationOverview() {
           mih="3rem"
           variant="subtle"
         >
-          Review Reflections
+          <RoleText component="span" variant="navigation">
+            Review Reflections
+          </RoleText>
         </Button>
         {catalog?.status === 'ready' && catalog.data.length === 0 && (
           <Button component={Link} to={href('/')} mih="3rem" variant="subtle">
-            Return Home
+            <RoleText component="span" variant="navigation">
+              Return Home
+            </RoleText>
           </Button>
         )}
       </Group>
@@ -216,32 +230,53 @@ export function NavigationRow({
         aria-describedby={description ? descriptionId : undefined}
       >
         <span>
-          <span>{title}</span>
+          <RoleText component="span" variant="primary-menu-choice">
+            {title}
+          </RoleText>
           {description && (
-            <span
+            <RoleText
+              component="span"
+              variant="metadata"
               id={descriptionId}
               className={styles.detail}
               aria-hidden="true"
             >
               {description}
-            </span>
+            </RoleText>
           )}
           {citation && (
             <>
               {' '}
-              <span className={styles.detail}>{citation}</span>
+              <RoleText
+                component="span"
+                variant="metadata"
+                className={styles.detail}
+              >
+                {citation}
+              </RoleText>
             </>
           )}
           {visited && (
             <>
               {' '}
-              <span className={styles.detail}>Visited</span>
+              <RoleText
+                component="span"
+                variant="metadata"
+                className={styles.detail}
+              >
+                Visited
+              </RoleText>
             </>
           )}
         </span>
-        <span className={styles.chevron} aria-hidden="true">
+        <RoleText
+          component="span"
+          variant="primary-menu-choice"
+          className={styles.chevron}
+          aria-hidden="true"
+        >
           ›
-        </span>
+        </RoleText>
       </Link>
     </li>
   )
@@ -269,7 +304,9 @@ function ReaderNavigation({
           mih="3rem"
           variant="default"
         >
-          Previous
+          <RoleText component="span" variant="navigation">
+            Previous
+          </RoleText>
         </Button>
       )}
       {next && (
@@ -279,7 +316,9 @@ function ReaderNavigation({
           mih="3rem"
           autoContrast
         >
-          Next
+          <RoleText component="span" variant="navigation">
+            Next
+          </RoleText>
         </Button>
       )}
       <Button
@@ -289,7 +328,9 @@ function ReaderNavigation({
         autoContrast
         variant={next ? 'subtle' : 'filled'}
       >
-        Examination overview
+        <RoleText component="span" variant="navigation">
+          Examination overview
+        </RoleText>
       </Button>
     </Group>
   )

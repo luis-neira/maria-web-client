@@ -1,4 +1,4 @@
-import { Button, Group, Modal, Text } from '@mantine/core'
+import { Button, Group, Modal } from '@mantine/core'
 import { useCallback, useState, useSyncExternalStore } from 'react'
 import {
   href,
@@ -9,6 +9,7 @@ import {
 } from 'react-router'
 import { clientDependencies } from '../../client-dependencies'
 import { useExaminationSessionStore } from '../../examination-session-context'
+import { RoleText } from '../../typography'
 import type { MarkedReflection, Session } from '../session/session'
 import { createExaminationLayoutLoader } from './examination-layout-loader'
 
@@ -110,16 +111,28 @@ export default function ExaminationLayout() {
       <Modal
         opened={Boolean(pendingAction) || blocker.state === 'blocked'}
         onClose={handleCancel}
-        title="Discard marked reflections?"
+        title={
+          <RoleText component="span" variant="supporting-text">
+            Discard marked reflections?
+          </RoleText>
+        }
         closeButtonProps={{ 'aria-label': 'Close dialog' }}
         centered
       >
-        <Text>Your marked reflections will be lost.</Text>
+        <RoleText variant="supporting-text">
+          Your marked reflections will be lost.
+        </RoleText>
         <Group mt="md">
           <Button variant="default" onClick={handleCancel}>
-            Cancel
+            <RoleText component="span" variant="navigation">
+              Cancel
+            </RoleText>
           </Button>
-          <Button onClick={handleDiscard}>Discard reflections</Button>
+          <Button onClick={handleDiscard}>
+            <RoleText component="span" variant="navigation">
+              Discard reflections
+            </RoleText>
+          </Button>
         </Group>
       </Modal>
     </>

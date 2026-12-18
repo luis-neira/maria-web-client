@@ -1,7 +1,8 @@
 import '@mantine/core/styles.css'
-import '@fontsource/instrument-serif/400.css'
-import '@fontsource/instrument-serif/400-italic.css'
-import '@fontsource-variable/inter'
+import '@fontsource-variable/cinzel'
+import '@fontsource-variable/eb-garamond'
+import '@fontsource-variable/eb-garamond/wght-italic.css'
+import '@fontsource-variable/source-sans-3'
 import './navigation.css'
 
 import {
@@ -11,7 +12,6 @@ import {
   MantineProvider,
   mantineHtmlProps,
   Text,
-  Title,
   useComputedColorScheme,
   useMantineColorScheme
 } from '@mantine/core'
@@ -34,12 +34,19 @@ import { clientDependencies } from './client-dependencies'
 import { ExaminationSessionProvider } from './examination-session-context'
 import navigationStyles from './navigation.module.css'
 import { cssVariablesResolver, theme } from './theme'
+import { RoleText, RoleTitle } from './typography'
 
 export function meta() {
   return [{ title: 'Commandments' }]
 }
 
 export function Layout({ children }: { children: React.ReactNode }) {
+  const { pathname } = useLocation()
+  const isReader =
+    pathname === '/examination' ||
+    (pathname.startsWith('/examination/') &&
+      pathname !== '/examination/reflections')
+
   return (
     <html lang="en" {...mantineHtmlProps}>
       <head>
@@ -57,7 +64,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         >
           <Container
             component="main"
-            size="40rem"
+            size={isReader ? '44rem' : '40rem'}
             className={appearanceStyles.shell}
             pb="xl"
             style={{ overflowWrap: 'anywhere' }}
@@ -118,9 +125,13 @@ export function AppearanceControl() {
   return (
     <>
       {pathname !== '/' && (
-        <span className={appearanceStyles.brand}>
+        <RoleText
+          component="span"
+          variant="metadata"
+          className={appearanceStyles.brand}
+        >
           Examination of Conscience
-        </span>
+        </RoleText>
       )}
       <div className={appearanceStyles.controls}>
         <button
@@ -131,7 +142,9 @@ export function AppearanceControl() {
           }
           onClick={handleToggle}
         >
-          <span aria-hidden="true">{scheme === 'dark' ? '☀' : '☾'}</span>
+          <RoleText component="span" variant="navigation" aria-hidden="true">
+            {scheme === 'dark' ? '☀' : '☾'}
+          </RoleText>
         </button>
         {pathname !== '/' && (
           <Link
@@ -139,7 +152,9 @@ export function AppearanceControl() {
             className={appearanceStyles.control}
             aria-label="Close examination and return home"
           >
-            <span aria-hidden="true">×</span>
+            <RoleText component="span" variant="navigation" aria-hidden="true">
+              ×
+            </RoleText>
           </Link>
         )}
       </div>
@@ -181,8 +196,10 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
 
   return (
     <>
-      <Title mb="md">{message}</Title>
-      <Text component="p">{details}</Text>
+      <RoleTitle order={1} variant="literary-page-heading" mb="md">
+        {message}
+      </RoleTitle>
+      <RoleText variant="supporting-text">{details}</RoleText>
       {stack && (
         <Code block mt="md" p="md">
           {stack}

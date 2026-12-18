@@ -1,4 +1,4 @@
-import { Button, Stack, Text, Title } from '@mantine/core'
+import { Button, Stack, Text } from '@mantine/core'
 import type { CatalogOption } from '@services/state-of-life-choices'
 import { type ChangeEvent, type KeyboardEvent, useReducer, useRef } from 'react'
 import {
@@ -8,6 +8,7 @@ import {
   useRevalidator,
   useRouteLoaderData
 } from 'react-router'
+import { RoleText, RoleTitle } from '../../../typography'
 import { LoadFailure } from '../../components/load-failure'
 import { stateDescriptions } from '../../state-descriptions'
 import { type clientLoader, useExaminationSession } from '../examination-layout'
@@ -170,9 +171,18 @@ export default function SelectStateOfLife() {
         )}
         {selected && (
           <div className={styles.recognition}>
-            <Text className={styles.eyebrow}>Your state of life</Text>
-            <strong>{selected.title}</strong>
-            <Text>Your journey awaits.</Text>
+            <RoleText variant="eyebrow-label" className={styles.eyebrow}>
+              Your state of life
+            </RoleText>
+            <RoleTitle
+              component="strong"
+              order={2}
+              variant="chapter-heading"
+              className={styles.selectedTitle}
+            >
+              {selected.title}
+            </RoleTitle>
+            <RoleText variant="supporting-text">Your journey awaits.</RoleText>
           </div>
         )}
         {selected && (
@@ -184,7 +194,9 @@ export default function SelectStateOfLife() {
             onClick={handleContinue}
           >
             <span aria-hidden="true">†</span>
-            Continue
+            <RoleText component="span" variant="primary-menu-choice">
+              Continue
+            </RoleText>
             <span aria-hidden="true">†</span>
           </Button>
         )}
@@ -194,11 +206,15 @@ export default function SelectStateOfLife() {
 
   return (
     <Stack gap="lg" className={styles.selection}>
-      <Text className={styles.eyebrow}>Before we begin</Text>
-      <Title className={styles.title}>Every soul walks a different road.</Title>
-      <Text className={styles.description}>
+      <RoleText variant="eyebrow-label" className={styles.eyebrow}>
+        Before we begin
+      </RoleText>
+      <RoleTitle variant="literary-page-heading" className={styles.title}>
+        Every soul walks a different road.
+      </RoleTitle>
+      <RoleText variant="supporting-text" className={styles.description}>
         Let us consider the life entrusted to you.
-      </Text>
+      </RoleText>
       <div className={styles.ornament} aria-hidden="true">
         <span />
       </div>
@@ -262,9 +278,9 @@ function OptionGroup({
       }
     >
       <legend className={styles.visuallyHidden}>{legend}</legend>
-      <Title order={2} className={styles.prompt}>
+      <RoleTitle variant="chapter-heading" order={2} className={styles.prompt}>
         {prompt}
-      </Title>
+      </RoleTitle>
       {options.map(({ key, title }) => (
         <div key={key} className={styles.option}>
           <label>
@@ -280,21 +296,32 @@ function OptionGroup({
                 descriptions[key] ? `${name}-${key}-description` : undefined
               }
             />
-            <span aria-hidden="true" className={styles.dagger}>
-              †
-            </span>
-            {title}
-            <span aria-hidden="true" className={styles.dagger}>
-              †
-            </span>
+            <RoleText
+              component="span"
+              variant={
+                selectedKey === key
+                  ? 'selected-menu-choice'
+                  : 'primary-menu-choice'
+              }
+              className={styles.optionLabel}
+            >
+              <span aria-hidden="true" className={styles.dagger}>
+                †
+              </span>
+              {title}
+              <span aria-hidden="true" className={styles.dagger}>
+                †
+              </span>
+            </RoleText>
           </label>
           {descriptions[key] && (
-            <p
+            <RoleText
+              variant="supporting-text"
               id={`${name}-${key}-description`}
               className={styles.optionDescription}
             >
               {descriptions[key]}
-            </p>
+            </RoleText>
           )}
         </div>
       ))}

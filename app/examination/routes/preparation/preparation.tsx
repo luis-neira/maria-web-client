@@ -1,6 +1,7 @@
-import { Anchor, Stack, Text, Title } from '@mantine/core'
+import { Anchor, Stack } from '@mantine/core'
 import { useEffect, useRef } from 'react'
 import { href, Link, Navigate, useRouteLoaderData } from 'react-router'
+import { RoleText, RoleTitle } from '../../../typography'
 import { Bookmark } from '../../components/bookmark'
 import { stateDescriptions } from '../../state-descriptions'
 import { type clientLoader, useExaminationSession } from '../examination-layout'
@@ -29,44 +30,64 @@ export default function SpiritualPreparation() {
 
   return (
     <Stack gap="lg" className={styles.preparation}>
-      <Text className={styles.eyebrow}>Preparation</Text>
-      <Title ref={heading} tabIndex={-1} className={styles.title}>
+      <RoleText variant="eyebrow-label" className={styles.eyebrow}>
+        Preparation
+      </RoleText>
+      <RoleTitle
+        variant="literary-page-heading"
+        ref={heading}
+        tabIndex={-1}
+        className={styles.title}
+      >
         In the presence of God.
-      </Title>
+      </RoleTitle>
       {selected && (
         <section className={styles.recognition} aria-label="Your state of life">
-          <Text className={styles.eyebrow}>Your state of life</Text>
-          <Text className={styles.stateName}>{selected.title}</Text>
+          <RoleText variant="eyebrow-label" className={styles.eyebrow}>
+            Your state of life
+          </RoleText>
+          <RoleTitle
+            order={2}
+            variant="chapter-heading"
+            className={styles.stateName}
+          >
+            {selected.title}
+          </RoleTitle>
           {stateDescriptions[selected.key] && (
-            <Text className={styles.stateDescription}>
+            <RoleText
+              variant="supporting-text"
+              className={styles.stateDescription}
+            >
               {stateDescriptions[selected.key]}
-            </Text>
+            </RoleText>
           )}
         </section>
       )}
-      <Text className={styles.introduction}>
+      <RoleText variant="sage-guidance">
         Before you look within, turn your heart toward Him.
-      </Text>
+      </RoleText>
       <div className={styles.ornament} aria-hidden="true">
         <span />
       </div>
-      <Text className={styles.eyebrow}>Opening prayer</Text>
-      <Text className={styles.prayer}>
+      <RoleText variant="eyebrow-label" className={styles.eyebrow}>
+        Opening prayer
+      </RoleText>
+      <RoleText variant="prayer">
         Come, Holy Ghost, fill the hearts of Thy faithful and kindle in them the
         fire of Thy love.
-      </Text>
-      <Text className={styles.description}>
+      </RoleText>
+      <RoleText variant="supporting-text" className={styles.description}>
         Reflect honestly before God. Take your time.
-      </Text>
+      </RoleText>
       <div className={styles.guidance}>
         <Bookmark className={styles.bookmark} />
         <div>
-          <Text fw={600}>Mark for reflection</Text>
-          <Text className={styles.guidanceText}>
+          <RoleText variant="supporting-text">Mark for reflection</RoleText>
+          <RoleText variant="supporting-text" className={styles.guidanceText}>
             When a question speaks to your heart, you may use the bookmark
             symbol to keep it for reflection. It is simply a private reminder,
             never a judgment or an admission of sin.
-          </Text>
+          </RoleText>
         </div>
       </div>
       <Anchor
@@ -74,9 +95,11 @@ export default function SpiritualPreparation() {
         component={Link}
         to={href(examinationWorkspacePath)}
       >
-        <span aria-hidden="true">†</span>
-        Continue to the examination
-        <span aria-hidden="true">†</span>
+        <RoleText component="span" variant="primary-menu-choice">
+          <span aria-hidden="true">†</span>
+          Continue to the examination
+          <span aria-hidden="true">†</span>
+        </RoleText>
       </Anchor>
     </Stack>
   )

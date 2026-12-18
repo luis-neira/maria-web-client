@@ -1,7 +1,9 @@
-import { Button, Group, NativeSelect, Text, Title } from '@mantine/core'
+import { Button, Group, NativeSelect } from '@mantine/core'
 import type { CatalogEntry } from '@services/examination-catalog'
 import { type ChangeEvent, useCallback, useRef } from 'react'
 import { Link, useNavigate, useOutletContext } from 'react-router'
+import { theme } from '../../../theme'
+import { RoleText, RoleTitle } from '../../../typography'
 import { commandmentIntroductions } from '../../commandment-introductions'
 import { Bookmark } from '../../components/bookmark'
 import type { Question, Section } from '../../examination-content'
@@ -73,6 +75,10 @@ function SectionReader({
         size="md"
         ref={sectionPicker}
         classNames={{ input: styles.sectionPickerInput }}
+        styles={{
+          input: theme.other?.typography.navigation,
+          label: theme.other?.typography.navigation
+        }}
         miw={0}
         value={overviewPath(entry, currentSection)}
         onChange={handleSectionChange}
@@ -90,24 +96,31 @@ function SectionReader({
           mih="3rem"
           variant="subtle"
         >
-          All sections
+          <RoleText component="span" variant="navigation">
+            All sections
+          </RoleText>
         </Button>
       </Group>
       {introduction && (
-        <Text c="dimmed" size="sm">
+        <RoleText variant="context-label" c="dimmed">
           {introduction.title}
-        </Text>
+        </RoleText>
       )}
-      <Title
+      <RoleTitle
+        variant="chapter-heading"
         key={currentSection.key}
         ref={focusSectionHeading}
         order={2}
         tabIndex={-1}
       >
         {currentSection.title}
-      </Title>
-      {introduction && <Text>{introduction.text}</Text>}
-      {currentSection.citation && <Text>{currentSection.citation}</Text>}
+      </RoleTitle>
+      {introduction && (
+        <RoleText variant="sage-guidance">{introduction.text}</RoleText>
+      )}
+      {currentSection.citation && (
+        <RoleText variant="metadata">{currentSection.citation}</RoleText>
+      )}
       <Questions
         questions={currentSection.questions}
         entry={entry}
@@ -136,7 +149,7 @@ function Questions({
   onToggleMark: ScreenContext['onToggleMark']
 }) {
   if (questions.length === 0) {
-    return <Text>{emptyMessage}</Text>
+    return <RoleText variant="supporting-text">{emptyMessage}</RoleText>
   }
 
   return (
@@ -150,8 +163,8 @@ function Questions({
         }
 
         return (
-          <Text component="li" key={question.key} className={styles.question}>
-            {question.text}
+          <li key={question.key} className={styles.question}>
+            <RoleText variant="examination-question">{question.text}</RoleText>
             <MarkButton
               reflection={reflection}
               marked={
@@ -160,7 +173,7 @@ function Questions({
               }
               onToggleMark={onToggleMark}
             />
-          </Text>
+          </li>
         )
       })}
     </ul>

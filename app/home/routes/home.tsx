@@ -1,7 +1,8 @@
-import { Anchor, Text, Title } from '@mantine/core'
+import { Anchor } from '@mantine/core'
 import { useEffect, useRef, useState } from 'react'
 import { href, Link } from 'react-router'
 import { useExaminationSessionStore } from '../../examination-session-context'
+import { RoleText, RoleTitle } from '../../typography'
 import styles from './home.module.css'
 
 export function meta() {
@@ -41,18 +42,24 @@ export default function Home() {
       aria-labelledby="home-title"
     >
       <div className={styles.homeContent}>
-        <Text className={styles.homeGreeting}>Pax vobiscum</Text>
-        <Title id="home-title" className={styles.homeTitle}>
+        <RoleText variant="latin-greeting" className={styles.homeGreeting}>
+          Pax vobiscum
+        </RoleText>
+        <RoleTitle
+          variant="ceremonial-title"
+          id="home-title"
+          className={styles.homeTitle}
+        >
           Examination of Conscience
-        </Title>
-        <Text component="p" className={styles.homeWelcome}>
+        </RoleTitle>
+        <RoleText variant="sage-guidance" className={styles.homeWelcome}>
           Of all the journeys you may undertake, none is greater than the
           journey toward God.
-        </Text>
-        <Text component="p" className={styles.homeDescription}>
+        </RoleText>
+        <RoleText variant="supporting-text" className={styles.homeDescription}>
           A Catholic guide to examining your conscience in the light of the
           faith.
-        </Text>
+        </RoleText>
         <div className={styles.homeSeparator} aria-hidden="true">
           <span />
         </div>
@@ -66,15 +73,17 @@ export default function Home() {
           onFocus={() => setInteracted(true)}
           onPointerEnter={() => setInteracted(true)}
         >
-          <Anchor
-            component={Link}
-            to={href('/state-of-life')}
-            className={styles.homeLink}
-          >
-            <span aria-hidden="true">†</span>
-            <span>Begin Examination</span>
-            <span aria-hidden="true">†</span>
-          </Anchor>
+          <RoleText variant="primary-menu-choice" component="div">
+            <Anchor
+              component={Link}
+              to={href('/state-of-life')}
+              className={styles.homeLink}
+            >
+              <span aria-hidden="true">†</span>
+              <span>Begin Examination</span>
+              <span aria-hidden="true">†</span>
+            </Anchor>
+          </RoleText>
         </nav>
       </div>
     </section>

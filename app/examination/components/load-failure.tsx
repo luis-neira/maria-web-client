@@ -1,4 +1,5 @@
-import { Button, type ButtonProps, Text } from '@mantine/core'
+import { Button, type ButtonProps } from '@mantine/core'
+import { RoleText } from '../../typography'
 
 export function LoadFailure({
   message,
@@ -13,9 +14,13 @@ export function LoadFailure({
 }) {
   return (
     <div>
-      <Text role="alert">{message}</Text>
+      <RoleText variant="supporting-text" role="alert">
+        {message}
+      </RoleText>
       <Button mt="sm" autoContrast onClick={onRetry} {...retryButtonProps}>
-        {retryLabel}
+        <RoleText component="span" variant="navigation">
+          {retryLabel}
+        </RoleText>
       </Button>
     </div>
   )

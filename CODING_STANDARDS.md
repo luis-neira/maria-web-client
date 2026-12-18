@@ -18,6 +18,8 @@
 
 ## Styling
 
+- Typography (font family, font size, font weight, font style, line height, letter spacing and text transform) comes from the Mantine theme only. Screens do not set typography with Mantine style props such as `fw`, `fz`, `fs`, `lh` or `tt`. CSS Modules may hold layout, spacing, borders and color.
+
 - Prefer Mantine component-specific props for supported variants, sizes, colors, and similar options. Use style props for a few individual properties; consider a stylesheet when more than three or four are needed.
 - Use CSS modules for more extensive component-specific styles. Apply classes to component roots with `className` and to inner elements with the Mantine Styles API `classNames` when needed.
 - Name local CSS module classes in camelCase so they can be accessed with dot notation.

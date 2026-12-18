@@ -1,9 +1,158 @@
 // biome-ignore-all lint/style/useNamingConvention: Mantine variables
-import { Anchor, type CSSVariablesResolver, createTheme } from '@mantine/core'
+import {
+  Anchor,
+  type CSSVariablesResolver,
+  createTheme,
+  Text,
+  Title
+} from '@mantine/core'
+import type { CSSProperties } from 'react'
+
+const literary = '"EB Garamond Variable", serif'
+const functional = '"Source Sans 3 Variable", sans-serif'
+const heading: CSSProperties = {
+  fontFamily: literary,
+  fontSize: 'clamp(1.8rem, 5vw, 2.3rem)',
+  fontWeight: 500,
+  fontStyle: 'normal',
+  lineHeight: 1.2,
+  letterSpacing: '0em',
+  textTransform: 'none'
+}
+const typography: Record<string, CSSProperties> = {
+  'ceremonial-title': {
+    ...heading,
+    fontFamily: '"Cinzel Variable", serif',
+    fontSize: 'clamp(2rem, 6vw, 3.5rem)',
+    textTransform: 'uppercase',
+    letterSpacing: '0.025em'
+  },
+  'chapter-heading': heading,
+  'literary-page-heading': heading,
+  'subordinate-section-heading': { ...heading, fontSize: '1.5rem' },
+  'sage-guidance': {
+    fontFamily: literary,
+    fontSize: '1.5rem',
+    fontWeight: 400,
+    fontStyle: 'normal',
+    lineHeight: 1.5,
+    letterSpacing: 'normal',
+    textTransform: 'none'
+  },
+  'primary-menu-choice': {
+    fontFamily: literary,
+    fontSize: '1.5rem',
+    fontWeight: 500,
+    fontStyle: 'normal',
+    lineHeight: 1.35,
+    letterSpacing: 'normal',
+    textTransform: 'none'
+  },
+  'selected-menu-choice': {
+    fontFamily: literary,
+    fontSize: '1.5rem',
+    fontWeight: 600,
+    fontStyle: 'normal',
+    lineHeight: 1.35,
+    letterSpacing: 'normal',
+    textTransform: 'none'
+  },
+  'latin-greeting': {
+    fontFamily: literary,
+    fontSize: '1.375rem',
+    fontWeight: 400,
+    fontStyle: 'italic',
+    lineHeight: 1.5,
+    letterSpacing: 'normal',
+    textTransform: 'none'
+  },
+  prayer: {
+    fontFamily: literary,
+    fontSize: '1.375rem',
+    fontWeight: 400,
+    fontStyle: 'normal',
+    lineHeight: 1.8,
+    letterSpacing: 'normal',
+    textTransform: 'none'
+  },
+  'examination-question': {
+    fontFamily: literary,
+    fontSize: '1.25rem',
+    fontWeight: 500,
+    fontStyle: 'normal',
+    lineHeight: 1.55,
+    letterSpacing: '0em',
+    textTransform: 'none'
+  },
+  navigation: {
+    fontFamily: functional,
+    fontSize: '1rem',
+    fontWeight: 500,
+    fontStyle: 'normal',
+    lineHeight: 1.65,
+    letterSpacing: 'normal',
+    textTransform: 'none'
+  },
+  'supporting-text': {
+    fontFamily: functional,
+    fontSize: '1rem',
+    fontWeight: 400,
+    fontStyle: 'normal',
+    lineHeight: 1.65,
+    letterSpacing: 'normal',
+    textTransform: 'none'
+  },
+  'context-label': {
+    fontFamily: functional,
+    fontSize: '0.875rem',
+    fontWeight: 500,
+    fontStyle: 'normal',
+    lineHeight: 1.65,
+    letterSpacing: 'normal',
+    textTransform: 'none'
+  },
+  'eyebrow-label': {
+    fontFamily: functional,
+    fontSize: '0.875rem',
+    fontWeight: 500,
+    fontStyle: 'normal',
+    lineHeight: 1.65,
+    letterSpacing: '0.17em',
+    textTransform: 'uppercase'
+  },
+  'progress-indicator': {
+    fontFamily: functional,
+    fontSize: '0.875rem',
+    fontWeight: 500,
+    fontStyle: 'normal',
+    lineHeight: 1.65,
+    letterSpacing: 'normal',
+    textTransform: 'none'
+  },
+  metadata: {
+    fontFamily: functional,
+    fontSize: '0.875rem',
+    fontWeight: 400,
+    fontStyle: 'normal',
+    lineHeight: 1.65,
+    letterSpacing: 'normal',
+    textTransform: 'none'
+  }
+}
 
 export const theme = createTheme({
   components: {
-    Anchor: Anchor.extend({ styles: { root: { cursor: 'pointer' } } })
+    Anchor: Anchor.extend({ styles: { root: { cursor: 'pointer' } } }),
+    Title: Title.extend({
+      styles: (theme, props) => ({
+        root: theme.other.typography[props.variant ?? '']
+      })
+    }),
+    Text: Text.extend({
+      styles: (theme, props) => ({
+        root: theme.other.typography[props.variant ?? '']
+      })
+    })
   },
   colors: {
     venetianRed: [
@@ -21,9 +170,9 @@ export const theme = createTheme({
   },
   primaryColor: 'venetianRed',
   primaryShade: { light: 7, dark: 5 },
-  fontFamily: 'Inter Variable, sans-serif',
+  fontFamily: functional,
   headings: {
-    fontFamily: 'Instrument Serif, serif',
+    fontFamily: literary,
     fontWeight: '400',
     sizes: {
       h1: { fontSize: 'clamp(2.25rem, 6vw, 3rem)', lineHeight: '1.15' },
@@ -45,6 +194,7 @@ export const theme = createTheme({
   defaultRadius: '2px',
   respectReducedMotion: true,
   other: {
+    typography,
     light: {
       surface: '#EDECE7',
       border: '#D6D3CA',

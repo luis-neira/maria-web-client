@@ -1,8 +1,3 @@
-import '@fontsource-variable/cinzel'
-import '@fontsource-variable/eb-garamond'
-import '@fontsource-variable/eb-garamond/wght-italic.css'
-import '@fontsource-variable/source-sans-3'
-import '@fontsource-variable/source-sans-3/wght-italic.css'
 import {
   AppShell,
   Box,
@@ -22,13 +17,9 @@ import {
 import homeStyles from '../home/routes/home.module.css'
 import { AppearanceControl } from '../root'
 import styles from './playground.module.css'
-import {
-  ApprovedTypography,
-  TypographyExperiments,
-  TypographyPattern
-} from './typography'
+import { ApprovedTypography, TypographyPattern } from './typography'
 
-const areas = ['Foundations', 'Components', 'Patterns', 'Experiments'] as const
+const areas = ['Foundations', 'Components', 'Patterns'] as const
 const semanticColors = [
   ['Body', '--mantine-color-body'],
   ['Text', '--mantine-color-text'],
@@ -100,14 +91,6 @@ export default function Playground() {
           <Tabs.Panel value="Patterns" pt="xl">
             <Title order={2}>Patterns</Title>
             <TypographyPattern />
-          </Tabs.Panel>
-          <Tabs.Panel value="Experiments" pt="xl">
-            <Title order={2}>Experiments</Title>
-            <Text>
-              Experiments are proposals, not approved design decisions. They
-              remain isolated until explicitly approved.
-            </Text>
-            <TypographyExperiments />
           </Tabs.Panel>
         </Tabs>
       </Stack>

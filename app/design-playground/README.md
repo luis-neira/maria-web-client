@@ -1,9 +1,5 @@
 # Design playground
 
-Run `npm run dev` and visit `/design-playground`. The development-only route shares the application's appearance control and needs no API. The production Mantine theme and screens remain unchanged.
+The development-only playground is a living reference for the approved design system. Foundations show semantic typography roles and theme values. Patterns show complete compositions using production typography variants. Use the viewport selector to inspect the reference at 320, 375, 390, 768, and 1440 pixels, and the appearance control to switch color schemes.
 
-**Foundations** documents the approved Cinzel, EB Garamond and Source Sans 3 responsibilities and demonstrates the approved examination reading values. The questions are a snapshot from `maria-api/db/seed.sql` and may need updating when the API content changes.
-
-**Patterns** demonstrates the approved Traditional Book Chapter composition and literary hierarchy.
-
-**Experiments → Journey typography experiments** compares provisional ceremonial display, menu and functional settings in screen compositions. Select a study and a 320, 375, 390, 768 or 1440px viewport; scroll horizontally to see wide previews in a narrow browser. The complete composition controls combine the experimental settings. The preview follows the light or dark appearance control. The reading adjustment utility starts with approved reading settings. Changes remain local to the playground.
+The preview renders into an iframe and copies parent styles on load and color-scheme changes. Styles injected later, including lazy route styles or hot updates, require a reload to appear.
