@@ -44,6 +44,8 @@ export function meta() {
 }
 
 export function Layout({ children }: { children: React.ReactNode }) {
+  const { pathname } = useLocation()
+  const isReader = pathname === '/examination' || (pathname.startsWith('/examination/') && pathname !== '/examination/reflections')
   return (
     <html lang="en" {...mantineHtmlProps}>
       <head>
@@ -61,7 +63,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         >
           <Container
             component="main"
-            size="40rem"
+            size={isReader ? '44rem' : '40rem'}
             className={appearanceStyles.shell}
             pb="xl"
             style={{ overflowWrap: 'anywhere' }}

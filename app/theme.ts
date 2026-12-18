@@ -48,6 +48,10 @@ const typography: Record<string, CSSProperties> = {
     letterSpacing: 'normal',
     textTransform: 'none'
   },
+  'selected-menu-choice': {
+    fontFamily: literary, fontSize: '1.5rem', fontWeight: 600, fontStyle: 'normal',
+    lineHeight: 1.35, letterSpacing: 'normal', textTransform: 'none'
+  },
   'latin-greeting': {
     fontFamily: literary,
     fontSize: '1.375rem',

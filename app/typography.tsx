@@ -10,6 +10,7 @@ export type TitleRole =
 export type TextRole =
   | 'sage-guidance'
   | 'primary-menu-choice'
+  | 'selected-menu-choice'
   | 'latin-greeting'
   | 'prayer'
   | 'examination-question'
@@ -21,7 +22,7 @@ export type TextRole =
   | 'metadata'
 
 export function RoleTitle(
-  props: Omit<TitleProps, 'variant'> & { variant: TitleRole }
+  props: Omit<TitleProps, 'variant'> & { variant: TitleRole; component?: 'strong' }
 ) {
   return <Title {...props} />
 }
