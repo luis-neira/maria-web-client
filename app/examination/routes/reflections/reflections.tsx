@@ -1,5 +1,6 @@
-import { Button, Group, Stack, Text, Title } from '@mantine/core'
+import { Button, Group, Stack } from '@mantine/core'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router'
+import { RoleText, RoleTitle } from '../../../typography'
 import type { Question } from '../../examination-content'
 import { focusHeading } from '../../focus-heading'
 import type { MarkedReflection } from '../../session/session'
@@ -55,18 +56,18 @@ export default function Reflections() {
 
   return (
     <Stack gap="lg">
-      <Title key="reflections" ref={focusHeading} tabIndex={-1}>
+      <RoleTitle variant="literary-page-heading" key="reflections" ref={focusHeading} tabIndex={-1}>
         Review Reflections
-      </Title>
+      </RoleTitle>
       {groups.length === 0 && (
-        <Text>No questions have been marked for reflection.</Text>
+        <RoleText variant="supporting-text">No questions have been marked for reflection.</RoleText>
       )}
       {groups.map(({ item, sections }) => (
         <section key={item.key}>
-          <Title order={2}>{item.title}</Title>
+          <RoleTitle variant="chapter-heading" order={2}>{item.title}</RoleTitle>
           {sections.map(group => (
             <section key={group.key}>
-              <Title order={3}>{group.title}</Title>
+              <RoleTitle variant="subordinate-section-heading" order={3}>{group.title}</RoleTitle>
               {group.questions.map(reflection => (
                 <ReflectionQuestion
                   key={reflection.key}
@@ -87,14 +88,14 @@ export default function Reflections() {
           mih="3rem"
           autoContrast
         >
-          Conclude Examination
+          <RoleText component="span" variant="navigation">Conclude Examination</RoleText>
         </Button>
         <Button
           mih="3rem"
           autoContrast
           onClick={() => void navigate(origin ?? '/examination')}
         >
-          Return to examination
+          <RoleText component="span" variant="navigation">Return to examination</RoleText>
         </Button>
       </Group>
     </Stack>
@@ -116,13 +117,13 @@ function ReflectionQuestion({
 
   return (
     <div>
-      <Text>{question.text}</Text>
+      <RoleText variant="examination-question">{question.text}</RoleText>
       <Button
         variant="subtle"
         aria-label={`Remove from reflections: ${question.text}`}
         onClick={handleClick}
       >
-        Remove
+        <RoleText component="span" variant="navigation">Remove</RoleText>
       </Button>
     </div>
   )

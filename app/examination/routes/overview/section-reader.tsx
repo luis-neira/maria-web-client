@@ -2,6 +2,7 @@ import { Button, Group, NativeSelect } from '@mantine/core'
 import type { CatalogEntry } from '@services/examination-catalog'
 import { type ChangeEvent, useCallback, useRef } from 'react'
 import { Link, useNavigate, useOutletContext } from 'react-router'
+import { theme } from '../../../theme'
 import { RoleText, RoleTitle } from '../../../typography'
 import { commandmentIntroductions } from '../../commandment-introductions'
 import { Bookmark } from '../../components/bookmark'
@@ -74,7 +75,7 @@ function SectionReader({
         size="md"
         ref={sectionPicker}
         classNames={{ input: styles.sectionPickerInput }}
-        styles={theme => ({ input: theme.other.typography.navigation, label: theme.other.typography.navigation })}
+        styles={{ input: theme.other!.typography.navigation, label: theme.other!.typography.navigation }}
         miw={0}
         value={overviewPath(entry, currentSection)}
         onChange={handleSectionChange}
