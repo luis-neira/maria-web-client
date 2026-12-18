@@ -1,5 +1,6 @@
-import { Button, Stack, Text, Title } from '@mantine/core'
+import { Button, Stack } from '@mantine/core'
 import { href, Link, Navigate, useLocation } from 'react-router'
+import { RoleText, RoleTitle } from '../../../typography'
 import { focusHeading } from '../../focus-heading'
 import { useExaminationSession } from '../examination-layout'
 
@@ -13,24 +14,24 @@ export default function Conclusion() {
 
   return (
     <Stack align="center" gap="lg" ta="center">
-      <Text c="dimmed">The road ahead</Text>
-      <Title ref={focusHeading} tabIndex={-1}>
+      <RoleText variant="eyebrow-label" c="dimmed">The road ahead</RoleText>
+      <RoleTitle variant="literary-page-heading" ref={focusHeading} tabIndex={-1}>
         Take courage. Trust in His mercy.
-      </Title>
-      <Text>
+      </RoleTitle>
+      <RoleText variant="supporting-text">
         Turn your heart toward God, and entrust yourself to His mercy.
-      </Text>
-      <Title order={2}>Act of Contrition</Title>
-      <Text>
+      </RoleText>
+      <RoleTitle variant="chapter-heading" order={2}>Act of Contrition</RoleTitle>
+      <RoleText variant="prayer">
         The approved traditional prayer will appear here. Its exact wording is
         deferred.
-      </Text>
-      <Text>
+      </RoleText>
+      <RoleText variant="supporting-text">
         Resolve to amend your life and seek sacramental Confession when
         appropriate. This application does not replace the sacrament.
-      </Text>
+      </RoleText>
       <Button component={Link} to={href('/')} mih="3rem" autoContrast>
-        Return Home
+        <RoleText component="span" variant="navigation">Return Home</RoleText>
       </Button>
       <Button
         component={Link}
@@ -39,7 +40,7 @@ export default function Conclusion() {
         mih="3rem"
         variant="subtle"
       >
-        Return to reflections
+        <RoleText component="span" variant="navigation">Return to reflections</RoleText>
       </Button>
     </Stack>
   )
