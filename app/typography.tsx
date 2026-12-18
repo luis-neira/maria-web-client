@@ -10,6 +10,7 @@ export type TitleRole =
 export type TextRole =
   | 'sage-guidance'
   | 'primary-menu-choice'
+  | 'selected-menu-choice'
   | 'latin-greeting'
   | 'prayer'
   | 'examination-question'

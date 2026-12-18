@@ -138,4 +138,3 @@ label:has(input:checked) .dagger {
 }
 
 .optionLabel { display: inline-flex; align-items: center; gap: 0.75rem; }
-.examinationOptions label:has(input:checked) .optionLabel { font-weight: 600; }

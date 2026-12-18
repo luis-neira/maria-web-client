@@ -281,7 +281,7 @@ function OptionGroup({
                 descriptions[key] ? `${name}-${key}-description` : undefined
               }
             />
-            <RoleText component="span" variant="primary-menu-choice" className={styles.optionLabel}>
+            <RoleText component="span" variant={selectedKey === key ? 'selected-menu-choice' : 'primary-menu-choice'} className={styles.optionLabel}>
               <span aria-hidden="true" className={styles.dagger}>†</span>
               {title}
               <span aria-hidden="true" className={styles.dagger}>†</span>
