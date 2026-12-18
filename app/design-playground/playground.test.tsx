@@ -24,21 +24,38 @@ describe('Design playground', () => {
       </MantineProvider>
     )
     expect(screen.getByRole('heading', { name: 'Color palette' })).toBeVisible()
+    expect(
+      screen.getByRole('heading', { name: 'Approved typography foundation' })
+    ).toBeVisible()
+    await user.click(screen.getByRole('tab', { name: 'Patterns' }))
+    expect(
+      screen.getByRole('heading', { name: 'Traditional Book Chapter' })
+    ).toBeVisible()
     await user.click(screen.getByRole('tab', { name: 'Experiments' }))
     expect(
-      screen.getByText(/proposals, not approved design decisions/i)
+      screen.getByRole('heading', { name: 'Journey typography experiments' })
     ).toBeVisible()
-    expect(
-      screen.getByRole('heading', { name: 'Typography experiments' })
-    ).toBeVisible()
+    const family = screen.getByLabelText('Font family')
+    expect(family).toHaveValue('EB Garamond Variable')
+    expect(screen.getByLabelText('Weight')).toHaveValue('500')
     const size = screen.getByLabelText('Font size (rem)')
     await user.clear(size)
     await user.type(size, '2')
-    expect(size).toHaveValue('2')
     await user.click(screen.getByRole('button', { name: 'Reset controls' }))
-    expect(size).toHaveValue('1.125')
-    await user.click(screen.getByRole('tab', { name: 'Foundations' }))
-    expect(screen.getByRole('heading', { name: 'Typography' })).toBeVisible()
+    expect(size).toHaveValue('1.25')
+    await user.selectOptions(family, 'Cinzel Variable')
+    expect(
+      screen.queryByRole('option', { name: 'Italic' })
+    ).not.toBeInTheDocument()
+    expect(screen.getByLabelText('Preview viewport width')).toHaveValue('390')
+    await user.selectOptions(
+      screen.getByLabelText('Preview viewport width'),
+      '1440'
+    )
+    expect(screen.getByTitle('Literary hierarchy preview')).toHaveAttribute(
+      'width',
+      '1440'
+    )
     vi.unstubAllGlobals()
   })
 })

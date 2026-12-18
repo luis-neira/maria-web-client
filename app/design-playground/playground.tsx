@@ -1,3 +1,8 @@
+import '@fontsource-variable/cinzel'
+import '@fontsource-variable/eb-garamond'
+import '@fontsource-variable/eb-garamond/wght-italic.css'
+import '@fontsource-variable/source-sans-3'
+import '@fontsource-variable/source-sans-3/wght-italic.css'
 import {
   AppShell,
   Box,
@@ -17,7 +22,11 @@ import {
 import homeStyles from '../home/routes/home.module.css'
 import { AppearanceControl } from '../root'
 import styles from './playground.module.css'
-import { TypographyExperiments } from './typography'
+import {
+  ApprovedTypography,
+  TypographyExperiments,
+  TypographyPattern
+} from './typography'
 
 const areas = ['Foundations', 'Components', 'Patterns', 'Experiments'] as const
 const semanticColors = [
@@ -54,7 +63,15 @@ export default function Playground() {
       >
         <AppearanceControl />
       </AppShell.Header>
-      <Stack gap="xl">
+      <Stack
+        gap="xl"
+        style={{
+          width: 'min(56rem, calc(100vw - 2rem))',
+          position: 'relative',
+          left: '50%',
+          transform: 'translateX(-50%)'
+        }}
+      >
         <div>
           <Title>Design playground</Title>
           <Text c="dimmed">
@@ -82,7 +99,7 @@ export default function Playground() {
           </Tabs.Panel>
           <Tabs.Panel value="Patterns" pt="xl">
             <Title order={2}>Patterns</Title>
-            <Text>Established compositions will be demonstrated here.</Text>
+            <TypographyPattern />
           </Tabs.Panel>
           <Tabs.Panel value="Experiments" pt="xl">
             <Title order={2}>Experiments</Title>
@@ -129,20 +146,7 @@ function Foundations() {
           ))}
         </SimpleGrid>
       </section>
-      <section>
-        <Title order={2}>Typography</Title>
-        <Text>Body: {theme.fontFamily}</Text>
-        <Text>Headings: {theme.headings.fontFamily}</Text>
-        <Stack gap="sm" mt="md">
-          {[1, 2, 3, 4, 5, 6].map(level => (
-            <Title key={level} order={level as 1 | 2 | 3 | 4 | 5 | 6}>
-              Heading {level}
-            </Title>
-          ))}
-          <Text>Body text for reading and reflection.</Text>
-          <Text c="dimmed">Dimmed supporting text.</Text>
-        </Stack>
-      </section>
+      <ApprovedTypography />
       <section>
         <Title order={2}>Spacing</Title>
         {Object.entries(theme.spacing).map(([name, value]) => (
