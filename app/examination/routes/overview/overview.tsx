@@ -197,7 +197,9 @@ export default function ExaminationOverview() {
         </Button>
         {catalog?.status === 'ready' && catalog.data.length === 0 && (
           <Button component={Link} to={href('/')} mih="3rem" variant="subtle">
-            Return Home
+            <RoleText component="span" variant="navigation">
+              Return Home
+            </RoleText>
           </Button>
         )}
       </Group>
@@ -326,7 +328,9 @@ function ReaderNavigation({
         autoContrast
         variant={next ? 'subtle' : 'filled'}
       >
-        Examination overview
+        <RoleText component="span" variant="navigation">
+          Examination overview
+        </RoleText>
       </Button>
     </Group>
   )
