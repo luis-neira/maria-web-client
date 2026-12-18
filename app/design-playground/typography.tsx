@@ -73,7 +73,8 @@ export function TypographyPattern() {
             Examination
           </RoleTitle>
           <RoleTitle order={4} variant="ceremonial-title">
-            Examination of Conscience
+            Examination of Conscience for Those Who Seek to Live in the Love and
+            Mercy of God
           </RoleTitle>
           <RoleText variant="context-label">Catholic Social Teaching</RoleText>
           <RoleTitle order={4} variant="chapter-heading">

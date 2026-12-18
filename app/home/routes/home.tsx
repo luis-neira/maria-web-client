@@ -80,7 +80,9 @@ export default function Home() {
               className={styles.homeLink}
             >
               <span aria-hidden="true">†</span>
-              <span>Begin Examination</span>
+              <RoleText variant="primary-menu-choice" component="span">
+                Begin Examination
+              </RoleText>
               <span aria-hidden="true">†</span>
             </Anchor>
           </RoleText>
