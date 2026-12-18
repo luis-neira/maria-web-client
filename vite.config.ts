@@ -7,6 +7,12 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [reactRouter()],
     server: {
+      proxy: {
+        '/api': {
+          target: 'http://localhost:3000',
+          changeOrigin: true
+        }
+      },
       allowedHosts: (env.DEV_ALLOWED_HOSTS ?? '')
         .split(',')
         .map(host => host.trim())
