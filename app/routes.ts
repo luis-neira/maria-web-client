@@ -11,6 +11,9 @@ import {
 } from './examination/routes/route-ids'
 
 export default [
+  ...(process.env.NODE_ENV === 'development'
+    ? [route('design-playground', 'design-playground/playground.tsx')]
+    : []),
   index('home/routes/home.tsx'),
   layout(
     'examination/routes/examination-layout.tsx',

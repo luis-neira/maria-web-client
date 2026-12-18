@@ -82,10 +82,13 @@ export default function App() {
 
 export function AppShell() {
   const { state } = useNavigation()
+  const { pathname } = useLocation()
 
   return (
     <>
-      <AppearanceControl />
+      {!(import.meta.env.DEV && pathname === '/design-playground') && (
+        <AppearanceControl />
+      )}
       {state === 'loading' && <LoadingPage pending />}
       <ViewTransition>
         <Outlet />
@@ -103,7 +106,7 @@ export function HydrateFallback() {
   )
 }
 
-function AppearanceControl() {
+export function AppearanceControl() {
   const { pathname } = useLocation()
   const scheme = useComputedColorScheme('light')
   const { setColorScheme } = useMantineColorScheme()

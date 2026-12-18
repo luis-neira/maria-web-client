@@ -1,0 +1,19 @@
+.swatch {
+  height: 3rem;
+  border: 1px solid var(--mantine-color-default-border);
+}
+.measure {
+  display: flex;
+  align-items: center;
+  gap: var(--mantine-spacing-md);
+  margin-top: var(--mantine-spacing-sm);
+}
+.spacing {
+  height: var(--mantine-spacing-md);
+  background: var(--mantine-color-anchor);
+}
+.sample {
+  height: 4rem;
+  background: var(--app-surface);
+  border: 1px solid var(--mantine-color-default-border);
+}
