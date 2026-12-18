@@ -11,6 +11,7 @@ import { useState } from 'react'
 import { Bookmark } from '../examination/components/bookmark'
 import overview from '../examination/routes/overview/overview.module.css'
 import home from '../home/routes/home.module.css'
+import { FontFamilyExploration } from './font-families'
 import styles from './typography.module.css'
 
 const questions = [
@@ -104,6 +105,7 @@ export function TypographyExperiments() {
           the browser to compare.
         </Text>
       </section>
+      <FontFamilyExploration />
       <section>
         <Title order={3}>Current baseline</Title>
         <Text c="dimmed">
