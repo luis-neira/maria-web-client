@@ -44,6 +44,16 @@ The client defaults to `http://localhost:3000` for the API. If your API uses
 another address, set `VITE_MARIA_API_BASE_URL` in the client's `.env` and
 restart the client. Use the base URL without the `/api` suffix.
 
+For a development tunnel, set `DEV_ALLOWED_HOSTS` in the client's `.env` to
+one or more trusted hostnames, separated by commas, then restart the client:
+
+```dotenv
+DEV_ALLOWED_HOSTS=example.my-website.com
+```
+
+Use hostnames without a protocol or port. When unset, Vite's default local
+hosts remain allowed.
+
 ## Preview a build
 
 Run `npm run build` to generate the SPA in `build/client`, then
