@@ -49,8 +49,13 @@ const typography: Record<string, CSSProperties> = {
     textTransform: 'none'
   },
   'selected-menu-choice': {
-    fontFamily: literary, fontSize: '1.5rem', fontWeight: 600, fontStyle: 'normal',
-    lineHeight: 1.35, letterSpacing: 'normal', textTransform: 'none'
+    fontFamily: literary,
+    fontSize: '1.5rem',
+    fontWeight: 600,
+    fontStyle: 'normal',
+    lineHeight: 1.35,
+    letterSpacing: 'normal',
+    textTransform: 'none'
   },
   'latin-greeting': {
     fontFamily: literary,
@@ -167,7 +172,7 @@ export const theme = createTheme({
   primaryShade: { light: 7, dark: 5 },
   fontFamily: functional,
   headings: {
-    fontFamily: 'Instrument Serif, serif',
+    fontFamily: literary,
     fontWeight: '400',
     sizes: {
       h1: { fontSize: 'clamp(2.25rem, 6vw, 3rem)', lineHeight: '1.15' },

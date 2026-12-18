@@ -75,7 +75,10 @@ function SectionReader({
         size="md"
         ref={sectionPicker}
         classNames={{ input: styles.sectionPickerInput }}
-        styles={{ input: theme.other!.typography.navigation, label: theme.other!.typography.navigation }}
+        styles={{
+          input: theme.other?.typography.navigation,
+          label: theme.other?.typography.navigation
+        }}
         miw={0}
         value={overviewPath(entry, currentSection)}
         onChange={handleSectionChange}
@@ -93,7 +96,9 @@ function SectionReader({
           mih="3rem"
           variant="subtle"
         >
-          <RoleText component="span" variant="navigation">All sections</RoleText>
+          <RoleText component="span" variant="navigation">
+            All sections
+          </RoleText>
         </Button>
       </Group>
       {introduction && (
@@ -101,7 +106,8 @@ function SectionReader({
           {introduction.title}
         </RoleText>
       )}
-      <RoleTitle variant="chapter-heading"
+      <RoleTitle
+        variant="chapter-heading"
         key={currentSection.key}
         ref={focusSectionHeading}
         order={2}
@@ -109,8 +115,12 @@ function SectionReader({
       >
         {currentSection.title}
       </RoleTitle>
-      {introduction && <RoleText variant="sage-guidance">{introduction.text}</RoleText>}
-      {currentSection.citation && <RoleText variant="metadata">{currentSection.citation}</RoleText>}
+      {introduction && (
+        <RoleText variant="sage-guidance">{introduction.text}</RoleText>
+      )}
+      {currentSection.citation && (
+        <RoleText variant="metadata">{currentSection.citation}</RoleText>
+      )}
       <Questions
         questions={currentSection.questions}
         entry={entry}
@@ -153,9 +163,9 @@ function Questions({
         }
 
         return (
-          <li key={question.key} className={styles.question}><RoleText variant="examination-question">
-            {question.text}
-            </RoleText><MarkButton
+          <li key={question.key} className={styles.question}>
+            <RoleText variant="examination-question">{question.text}</RoleText>
+            <MarkButton
               reflection={reflection}
               marked={
                 session?.marks.some(mark => mark.key === reflection.key) ??

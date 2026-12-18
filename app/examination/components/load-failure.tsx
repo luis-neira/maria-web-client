@@ -14,9 +14,13 @@ export function LoadFailure({
 }) {
   return (
     <div>
-      <RoleText variant="supporting-text" role="alert">{message}</RoleText>
+      <RoleText variant="supporting-text" role="alert">
+        {message}
+      </RoleText>
       <Button mt="sm" autoContrast onClick={onRetry} {...retryButtonProps}>
-        <RoleText component="span" variant="navigation">{retryLabel}</RoleText>
+        <RoleText component="span" variant="navigation">
+          {retryLabel}
+        </RoleText>
       </Button>
     </div>
   )

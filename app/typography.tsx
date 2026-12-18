@@ -22,7 +22,10 @@ export type TextRole =
   | 'metadata'
 
 export function RoleTitle(
-  props: Omit<TitleProps, 'variant'> & { variant: TitleRole; component?: 'strong' }
+  props: Omit<TitleProps, 'variant'> & {
+    variant: TitleRole
+    component?: 'strong'
+  }
 ) {
   return <Title {...props} />
 }

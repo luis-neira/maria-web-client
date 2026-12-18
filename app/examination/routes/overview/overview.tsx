@@ -12,8 +12,8 @@ import {
   useParams,
   useRevalidator
 } from 'react-router'
-import { RoleText, RoleTitle } from '../../../typography'
 import { clientDependencies } from '../../../client-dependencies'
+import { RoleText, RoleTitle } from '../../../typography'
 import { LoadFailure } from '../../components/load-failure'
 import type { Section } from '../../examination-content'
 import { focusHeading } from '../../focus-heading'
@@ -133,7 +133,11 @@ export default function ExaminationOverview() {
       >
         {entry?.title ?? 'Your Examination'}
       </RoleTitle>
-      {!catalog && <RoleText variant="supporting-text" role="status">Loading examinations…</RoleText>}
+      {!catalog && (
+        <RoleText variant="supporting-text" role="status">
+          Loading examinations…
+        </RoleText>
+      )}
       {catalog?.status === 'error' && (
         <LoadFailure
           message="The examination catalog could not be loaded."
@@ -143,7 +147,9 @@ export default function ExaminationOverview() {
         />
       )}
       {entry && !content && (
-        <RoleText variant="supporting-text" role="status">Loading examination content…</RoleText>
+        <RoleText variant="supporting-text" role="status">
+          Loading examination content…
+        </RoleText>
       )}
       {content?.status === 'error' && (
         <LoadFailure
@@ -166,7 +172,9 @@ export default function ExaminationOverview() {
         }}
       />
       {entry && content?.status === 'ready' && content.data.length === 0 && (
-        <RoleText variant="supporting-text">There are no questions in this examination.</RoleText>
+        <RoleText variant="supporting-text">
+          There are no questions in this examination.
+        </RoleText>
       )}
       {entry && (
         <ReaderNavigation
@@ -183,7 +191,9 @@ export default function ExaminationOverview() {
           mih="3rem"
           variant="subtle"
         >
-          <RoleText component="span" variant="navigation">Review Reflections</RoleText>
+          <RoleText component="span" variant="navigation">
+            Review Reflections
+          </RoleText>
         </Button>
         {catalog?.status === 'ready' && catalog.data.length === 0 && (
           <Button component={Link} to={href('/')} mih="3rem" variant="subtle">
@@ -218,9 +228,13 @@ export function NavigationRow({
         aria-describedby={description ? descriptionId : undefined}
       >
         <span>
-          <RoleText component="span" variant="primary-menu-choice">{title}</RoleText>
+          <RoleText component="span" variant="primary-menu-choice">
+            {title}
+          </RoleText>
           {description && (
-            <RoleText component="span" variant="metadata"
+            <RoleText
+              component="span"
+              variant="metadata"
               id={descriptionId}
               className={styles.detail}
               aria-hidden="true"
@@ -231,17 +245,34 @@ export function NavigationRow({
           {citation && (
             <>
               {' '}
-              <RoleText component="span" variant="metadata" className={styles.detail}>{citation}</RoleText>
+              <RoleText
+                component="span"
+                variant="metadata"
+                className={styles.detail}
+              >
+                {citation}
+              </RoleText>
             </>
           )}
           {visited && (
             <>
               {' '}
-              <RoleText component="span" variant="metadata" className={styles.detail}>Visited</RoleText>
+              <RoleText
+                component="span"
+                variant="metadata"
+                className={styles.detail}
+              >
+                Visited
+              </RoleText>
             </>
           )}
         </span>
-        <RoleText component="span" variant="primary-menu-choice" className={styles.chevron} aria-hidden="true">
+        <RoleText
+          component="span"
+          variant="primary-menu-choice"
+          className={styles.chevron}
+          aria-hidden="true"
+        >
           ›
         </RoleText>
       </Link>
@@ -271,7 +302,9 @@ function ReaderNavigation({
           mih="3rem"
           variant="default"
         >
-          <RoleText component="span" variant="navigation">Previous</RoleText>
+          <RoleText component="span" variant="navigation">
+            Previous
+          </RoleText>
         </Button>
       )}
       {next && (
@@ -281,7 +314,9 @@ function ReaderNavigation({
           mih="3rem"
           autoContrast
         >
-          <RoleText component="span" variant="navigation">Next</RoleText>
+          <RoleText component="span" variant="navigation">
+            Next
+          </RoleText>
         </Button>
       )}
       <Button

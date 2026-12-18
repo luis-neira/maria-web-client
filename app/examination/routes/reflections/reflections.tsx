@@ -56,18 +56,29 @@ export default function Reflections() {
 
   return (
     <Stack gap="lg">
-      <RoleTitle variant="literary-page-heading" key="reflections" ref={focusHeading} tabIndex={-1}>
+      <RoleTitle
+        variant="literary-page-heading"
+        key="reflections"
+        ref={focusHeading}
+        tabIndex={-1}
+      >
         Review Reflections
       </RoleTitle>
       {groups.length === 0 && (
-        <RoleText variant="supporting-text">No questions have been marked for reflection.</RoleText>
+        <RoleText variant="supporting-text">
+          No questions have been marked for reflection.
+        </RoleText>
       )}
       {groups.map(({ item, sections }) => (
         <section key={item.key}>
-          <RoleTitle variant="chapter-heading" order={2}>{item.title}</RoleTitle>
+          <RoleTitle variant="chapter-heading" order={2}>
+            {item.title}
+          </RoleTitle>
           {sections.map(group => (
             <section key={group.key}>
-              <RoleTitle variant="subordinate-section-heading" order={3}>{group.title}</RoleTitle>
+              <RoleTitle variant="subordinate-section-heading" order={3}>
+                {group.title}
+              </RoleTitle>
               {group.questions.map(reflection => (
                 <ReflectionQuestion
                   key={reflection.key}
@@ -88,14 +99,18 @@ export default function Reflections() {
           mih="3rem"
           autoContrast
         >
-          <RoleText component="span" variant="navigation">Conclude Examination</RoleText>
+          <RoleText component="span" variant="navigation">
+            Conclude Examination
+          </RoleText>
         </Button>
         <Button
           mih="3rem"
           autoContrast
           onClick={() => void navigate(origin ?? '/examination')}
         >
-          <RoleText component="span" variant="navigation">Return to examination</RoleText>
+          <RoleText component="span" variant="navigation">
+            Return to examination
+          </RoleText>
         </Button>
       </Group>
     </Stack>
@@ -123,7 +138,9 @@ function ReflectionQuestion({
         aria-label={`Remove from reflections: ${question.text}`}
         onClick={handleClick}
       >
-        <RoleText component="span" variant="navigation">Remove</RoleText>
+        <RoleText component="span" variant="navigation">
+          Remove
+        </RoleText>
       </Button>
     </div>
   )

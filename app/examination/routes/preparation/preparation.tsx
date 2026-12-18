@@ -1,7 +1,7 @@
 import { Anchor, Stack } from '@mantine/core'
-import { RoleText, RoleTitle } from '../../../typography'
 import { useEffect, useRef } from 'react'
 import { href, Link, Navigate, useRouteLoaderData } from 'react-router'
+import { RoleText, RoleTitle } from '../../../typography'
 import { Bookmark } from '../../components/bookmark'
 import { stateDescriptions } from '../../state-descriptions'
 import { type clientLoader, useExaminationSession } from '../examination-layout'

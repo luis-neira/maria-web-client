@@ -3,9 +3,6 @@ import '@fontsource-variable/cinzel'
 import '@fontsource-variable/eb-garamond'
 import '@fontsource-variable/eb-garamond/wght-italic.css'
 import '@fontsource-variable/source-sans-3'
-import '@fontsource/instrument-serif/400.css'
-import '@fontsource/instrument-serif/400-italic.css'
-import '@fontsource-variable/inter'
 import './navigation.css'
 
 import {
@@ -45,7 +42,11 @@ export function meta() {
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const { pathname } = useLocation()
-  const isReader = pathname === '/examination' || (pathname.startsWith('/examination/') && pathname !== '/examination/reflections')
+  const isReader =
+    pathname === '/examination' ||
+    (pathname.startsWith('/examination/') &&
+      pathname !== '/examination/reflections')
+
   return (
     <html lang="en" {...mantineHtmlProps}>
       <head>
@@ -124,7 +125,11 @@ export function AppearanceControl() {
   return (
     <>
       {pathname !== '/' && (
-        <RoleText component="span" variant="metadata" className={appearanceStyles.brand}>
+        <RoleText
+          component="span"
+          variant="metadata"
+          className={appearanceStyles.brand}
+        >
           Examination of Conscience
         </RoleText>
       )}
@@ -137,7 +142,9 @@ export function AppearanceControl() {
           }
           onClick={handleToggle}
         >
-          <RoleText component="span" variant="navigation" aria-hidden="true">{scheme === 'dark' ? '☀' : '☾'}</RoleText>
+          <RoleText component="span" variant="navigation" aria-hidden="true">
+            {scheme === 'dark' ? '☀' : '☾'}
+          </RoleText>
         </button>
         {pathname !== '/' && (
           <Link
@@ -145,7 +152,9 @@ export function AppearanceControl() {
             className={appearanceStyles.control}
             aria-label="Close examination and return home"
           >
-            <RoleText component="span" variant="navigation" aria-hidden="true">×</RoleText>
+            <RoleText component="span" variant="navigation" aria-hidden="true">
+              ×
+            </RoleText>
           </Link>
         )}
       </div>
@@ -187,7 +196,9 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
 
   return (
     <>
-      <RoleTitle order={1} variant="literary-page-heading" mb="md">{message}</RoleTitle>
+      <RoleTitle order={1} variant="literary-page-heading" mb="md">
+        {message}
+      </RoleTitle>
       <RoleText variant="supporting-text">{details}</RoleText>
       {stack && (
         <Code block mt="md" p="md">
