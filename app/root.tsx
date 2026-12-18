@@ -1,4 +1,8 @@
 import '@mantine/core/styles.css'
+import '@fontsource-variable/cinzel'
+import '@fontsource-variable/eb-garamond'
+import '@fontsource-variable/eb-garamond/wght-italic.css'
+import '@fontsource-variable/source-sans-3'
 import '@fontsource/instrument-serif/400.css'
 import '@fontsource/instrument-serif/400-italic.css'
 import '@fontsource-variable/inter'

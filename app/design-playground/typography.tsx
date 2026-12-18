@@ -7,6 +7,7 @@ import {
   Title
 } from '@mantine/core'
 import { useState } from 'react'
+import { RoleText, RoleTitle } from '../typography'
 import { JourneyExperiments } from './journey-experiments'
 import { QuestionList } from './question-list'
 import { readingSections } from './reading-content'
@@ -14,41 +15,71 @@ import {
   functional,
   guidance,
   heading,
-  literary,
   panel,
   prayer,
   ReadingQuestions,
   voice
 } from './typography-foundation'
+import { ViewportPreview } from './viewport-preview'
 
 export function ApprovedTypography() {
   return (
     <section>
       <Title order={3}>Approved typography foundation</Title>
-      <Text>
-        Approved direction for the playground; the production theme has not yet
-        been changed.
-      </Text>
-      <p style={{ fontFamily: '"Cinzel Variable"' }}>
-        Cinzel — ceremonial display typography
-      </p>
-      <p style={{ fontFamily: literary }}>EB Garamond — literary typography</p>
-      <p style={{ fontFamily: functional }}>
-        Source Sans 3 — functional typography
-      </p>
-      <Text>
-        EB Garamond: section heading clamp(1.8rem, 5vw, 2.3rem) / 500 upright;
-        sage 1.5rem / 400 upright; prayer 1.375rem / 400 upright; questions
-        1.25rem / 500 upright; Latin greeting 1.375rem / 400 italic.
-      </Text>
-      <Text>
-        Examination reading: 1.55 line height · 0em spacing · maximum width
-        44rem · left aligned · constant rem size · primary text color.
-      </Text>
-      <div style={{ ...panel, boxSizing: 'border-box' }}>
-        <ReadingQuestions />
-      </div>
+      <TypographySpecimens />
+      <ViewportPreview scrollKey="foundations">
+        <TypographySpecimens />
+      </ViewportPreview>
     </section>
+  )
+}
+
+function TypographySpecimens() {
+  return (
+    <div>
+      <Text>Ceremonial title</Text>
+      <RoleTitle order={4} variant="ceremonial-title">
+        Examination of Conscience
+      </RoleTitle>
+      <Text>Chapter heading</Text>
+      <RoleTitle order={4} variant="chapter-heading">
+        The First Commandment
+      </RoleTitle>
+      <Text>Literary page heading</Text>
+      <RoleTitle order={4} variant="literary-page-heading">
+        In the presence of God
+      </RoleTitle>
+      <Text>Subordinate section heading</Text>
+      <RoleTitle order={4} variant="subordinate-section-heading">
+        Reflections
+      </RoleTitle>
+      <Text>Sage guidance</Text>
+      <RoleText variant="sage-guidance">
+        Consider the place God holds in your life.
+      </RoleText>
+      <Text>Primary menu choice</Text>
+      <RoleText variant="primary-menu-choice">Begin Examination</RoleText>
+      <Text>Latin greeting</Text>
+      <RoleText variant="latin-greeting">Pax vobiscum</RoleText>
+      <Text>Prayer</Text>
+      <RoleText variant="prayer">Our Father, who art in heaven.</RoleText>
+      <Text>Examination question</Text>
+      <RoleText variant="examination-question">
+        Have I made time for prayer?
+      </RoleText>
+      <Text>Navigation</Text>
+      <RoleText variant="navigation">Continue</RoleText>
+      <Text>Supporting text</Text>
+      <RoleText variant="supporting-text">Take your time.</RoleText>
+      <Text>Context label</Text>
+      <RoleText variant="context-label">First Commandment</RoleText>
+      <Text>Eyebrow label</Text>
+      <RoleText variant="eyebrow-label">Before we begin</RoleText>
+      <Text>Progress indicator</Text>
+      <RoleText variant="progress-indicator">Step 1 of 3</RoleText>
+      <Text>Metadata</Text>
+      <RoleText variant="metadata">Visited</RoleText>
+    </div>
   )
 }
 

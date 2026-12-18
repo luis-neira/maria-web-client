@@ -27,6 +27,26 @@ describe('Design playground', () => {
     expect(
       screen.getByRole('heading', { name: 'Approved typography foundation' })
     ).toBeVisible()
+    expect(screen.getByText('Ceremonial title')).toBeVisible()
+    expect(screen.getByText('Chapter heading')).toBeVisible()
+    for (const role of [
+      'Literary page heading',
+      'Subordinate section heading',
+      'Sage guidance',
+      'Primary menu choice',
+      'Latin greeting',
+      'Prayer',
+      'Examination question',
+      'Navigation',
+      'Supporting text',
+      'Context label',
+      'Eyebrow label',
+      'Progress indicator',
+      'Metadata'
+    ]) {
+      expect(screen.getByText(role, { exact: true })).toBeVisible()
+    }
+
     await user.click(screen.getByRole('tab', { name: 'Patterns' }))
     expect(
       screen.getByRole('heading', { name: 'Traditional Book Chapter' })

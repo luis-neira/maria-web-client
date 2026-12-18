@@ -1,8 +1,3 @@
-import '@fontsource-variable/cinzel'
-import '@fontsource-variable/eb-garamond'
-import '@fontsource-variable/eb-garamond/wght-italic.css'
-import '@fontsource-variable/source-sans-3'
-import '@fontsource-variable/source-sans-3/wght-italic.css'
 import {
   AppShell,
   Box,
