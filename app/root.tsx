@@ -15,7 +15,6 @@ import {
   MantineProvider,
   mantineHtmlProps,
   Text,
-  Title,
   useComputedColorScheme,
   useMantineColorScheme
 } from '@mantine/core'
@@ -38,6 +37,7 @@ import { clientDependencies } from './client-dependencies'
 import { ExaminationSessionProvider } from './examination-session-context'
 import navigationStyles from './navigation.module.css'
 import { cssVariablesResolver, theme } from './theme'
+import { RoleText, RoleTitle } from './typography'
 
 export function meta() {
   return [{ title: 'Commandments' }]
@@ -124,9 +124,9 @@ export function AppearanceControl() {
   return (
     <>
       {pathname !== '/' && (
-        <span className={appearanceStyles.brand}>
+        <RoleText component="span" variant="metadata" className={appearanceStyles.brand}>
           Examination of Conscience
-        </span>
+        </RoleText>
       )}
       <div className={appearanceStyles.controls}>
         <button
@@ -137,7 +137,7 @@ export function AppearanceControl() {
           }
           onClick={handleToggle}
         >
-          <span aria-hidden="true">{scheme === 'dark' ? '☀' : '☾'}</span>
+          <RoleText component="span" variant="navigation" aria-hidden="true">{scheme === 'dark' ? '☀' : '☾'}</RoleText>
         </button>
         {pathname !== '/' && (
           <Link
@@ -145,7 +145,7 @@ export function AppearanceControl() {
             className={appearanceStyles.control}
             aria-label="Close examination and return home"
           >
-            <span aria-hidden="true">×</span>
+            <RoleText component="span" variant="navigation" aria-hidden="true">×</RoleText>
           </Link>
         )}
       </div>
@@ -187,8 +187,8 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
 
   return (
     <>
-      <Title mb="md">{message}</Title>
-      <Text component="p">{details}</Text>
+      <RoleTitle order={1} variant="literary-page-heading" mb="md">{message}</RoleTitle>
+      <RoleText variant="supporting-text">{details}</RoleText>
       {stack && (
         <Code block mt="md" p="md">
           {stack}
